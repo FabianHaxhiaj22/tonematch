@@ -243,6 +243,70 @@
       "action": "Fillo me një foto"
     }
   },
+  "share": {
+    "title": "Ndaje rezultatin",
+    "intro": "Një pamje e rezultatit tënd, e krijuar në këtë pajisje. Fotoja jote nuk përfshihet.",
+    "format": "Formati",
+    "story": "Story",
+    "storyHint": "1080 × 1920, për story",
+    "square": "Katror",
+    "squareHint": "1080 × 1080, për postime dhe mesazhe",
+    "previewAlt": "Pamje paraprake e kartës së rezultatit: {summary}",
+    "preparing": "Po përgatitet karta…",
+    "failed": "Karta nuk mund të krijohej në këtë shfletues.",
+    "download": "Shkarko",
+    "share": "Ndaje",
+    "shareTitle": "Rezultati im në ToneMatch",
+    "card": {
+      "eyebrow": "Rezultati yt",
+      "approx": "Ngjyrat janë të përafërta.",
+      "disclaimer": "Këshilla stili të bazuara në analizën e ngjyrave, jo matje shkencore."
+    }
+  },
+  "saved": {
+    "remember": {
+      "action": "Ruaje këtë rezultat",
+      "note": "Ruhen vetëm numrat, jo fotoja jote, në këtë shfletues.",
+      "limit": "Mbahen {max} rezultatet më të fundit.",
+      "done": "U ruajt në këtë shfletues",
+      "open": "Shiko rezultatet e ruajtura",
+      "failed": "Ky shfletues nuk lejoi ruajtjen. Rezultati yt mbetet në këtë faqe.",
+      "full": "Hapësira e ruajtjes në këtë shfletues është plot, ndaj rezultati nuk u ruajt."
+    },
+    "page": {
+      "eyebrow": "Të ruajtura në këtë shfletues",
+      "title": "Rezultatet e mia",
+      "note": "Ruhen vetëm në këtë shfletues, në këtë pajisje. Nëse fshin të dhënat e shfletuesit, fshihen edhe ato. Fotoja jote nuk ruhet kurrë.",
+      "listLabel": "Rezultatet e ruajtura",
+      "confidence": "Besueshmëria {value}%",
+      "open": "Hap",
+      "openLabel": "Hap rezultatin e ruajtur më {date}",
+      "delete": "Fshi",
+      "deleteLabel": "Fshi rezultatin e ruajtur më {date}",
+      "deleted": "Rezultati u fshi.",
+      "deleteAll": "Fshi të gjitha",
+      "allDeleted": "Të gjitha rezultatet e ruajtura u fshinë.",
+      "failed": "Ky shfletues nuk e lejoi ndryshimin.",
+      "empty": {
+        "title": "Ende nuk ka rezultate të ruajtura",
+        "body": "Kur të shohësh rezultatin, zgjidh “Ruaje këtë rezultat” për t’i mbajtur numrat këtu."
+      }
+    },
+    "dialog": {
+      "title": "Të fshihen të gjitha rezultatet e ruajtura?",
+      "body": "Kjo i heq të gjitha rezultatet e ruajtura nga ky shfletues. Ky veprim nuk mund të kthehet mbrapsht.",
+      "confirm": "Fshi të gjitha",
+      "cancel": "Anulo"
+    },
+    "opened": {
+      "savedOn": "Ruajtur më {date}",
+      "back": "Kthehu te rezultatet e mia",
+      "notFound": {
+        "title": "Ky rezultat i ruajtur nuk është më këtu",
+        "body": "Mund të jetë fshirë, ose është ruajtur në një shfletues tjetër."
+      }
+    }
+  },
   "layout": {
     "skipToContent": "Kalo te përmbajtja",
     "nav": {
@@ -256,7 +320,8 @@
     },
     "footer": {
       "note": "Këshilla stili të bazuara në analizën e ngjyrave, jo matje shkencore. Drita dhe kamerat ndikojnë në rezultat.",
-      "copyright": "© ToneMatch"
+      "copyright": "© ToneMatch",
+      "myResults": "Rezultatet e mia"
     },
     "theme": {
       "label": "Tema",

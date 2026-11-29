@@ -92,7 +92,7 @@ Design responses to these:
 | State | Zustand | latest | Small store for the analysis flow. No Redux. |
 | i18n | next-intl | latest | Locales: `en`, `sq`. Messages in `src/i18n/messages/`. Next.js 16 renamed `middleware.ts` to `proxy.ts`, so locale routing lives in `src/proxy.ts` (verify against the next-intl docs when wiring it up). |
 | AI explanation (Phase 2) | Anthropic TypeScript SDK (`@anthropic-ai/sdk`) | latest | Server route only. Model: a small/fast Claude model (e.g. `claude-haiku-5-5`); check current model IDs at docs.claude.com before use. |
-| Share card | Canvas API or `html-to-image` (client-side) | n/a | Generates PNG result cards **in the browser**. Not `next/og`: it renders on the server, which would send results off the device (§2.1) and doesn't work with a static export. |
+| Share card | Canvas API (client-side; chosen in M6c, D-040) | n/a | Generates PNG result cards **in the browser**. Not `next/og`: it renders on the server, which would send results off the device (§2.1) and doesn't work with a static export. |
 | Unit tests | Vitest + Testing Library | latest | Colour math must have high coverage. |
 | E2E tests | Playwright | latest | Uses synthetic fixture images (see §11). |
 | Lint/format | ESLint (flat config) + Prettier, with `eslint-plugin-jsx-a11y` | latest | Decided (see `docs/DECISIONS.md`). `eslint-config-prettier` turns off rules that clash with Prettier. The `lint` script calls `eslint` directly (`next lint` was removed in Next.js 16). ESLint stays on 9.x until jsx-a11y supports 10. |
@@ -136,7 +136,8 @@ Design responses to these:
 ```
 
 - MediaPipe runs in a **Web Worker** so the UI thread doesn't freeze. Since M6b-1 the worker does all pixel work (decode with EXIF orientation, downscale to a 1600 px long side, landmarks, quality gate, skin sampling) and returns numbers only; the page never reads the photo's pixels (D-038).
-- The photo (File, object URL, bitmap, pixels) is released as soon as the analysis finishes; only the numeric result stays, in memory. Nothing goes to `localStorage` except optional numeric results if the user clicks "remember my result", and the colour-theme preference once the user picks Light or Dark (D-037).
+- The photo (File, object URL, bitmap, pixels) is released as soon as the analysis finishes; only the numeric result stays, in memory. Nothing goes to `localStorage` except optional numeric results if the user clicks "Remember this result", and the colour-theme preference once the user picks Light or Dark (D-037).
+- **Saved results** (M6c, D-040): key `tm-results`, a JSON array (newest first, at most `MAX_SAVED` = 20; a 21st save drops the oldest). Each entry is exactly `{ v: 1, id, savedAt (ISO), undertone, depth, mstApprox (1–10, from the depth's row), confidence (0–1), skin: { L, a, b }, answers (the four quiz enums, unanswered left out), notes (M4 note codes) }`, validated with a strict Zod schema on **every read** (`src/lib/saved`); invalid, corrupt or other-version entries are skipped and dropped on the next write. Nothing that could hold an image is accepted. Opening a saved result runs `recommend()` again from these numbers (`buildViewFromInput`), so it shows what the live result showed. Blocked or full storage: saving reports it and never throws.
 
 ---
 
@@ -299,18 +300,23 @@ type Recommendation = {
 ├── public/models/<version>/   # self-hosted MediaPipe wasm + face_landmarker.task (gitignored; filled by models:fetch; D-038)
 ├── scripts/                   # fetch-models.ts (+ models.lock.json checksums), validate-data.ts, render-apple-icon.ts
 ├── src/
-│   ├── app/[locale]/          # pages: /, /analyze, /quiz, /results, /privacy, /about
+│   ├── app/[locale]/          # pages: /, /analyze, /quiz, /results, /my-results, /privacy, /about
 │   ├── app/api/explain/route.ts   # Phase 2
 │   ├── components/            # UI: layout/ (header, footer, language switch, flow step indicator), brand/ (logo, metal gradients), motion/ (LazyMotion root, Reveal), ui/ (button styles; shadcn here when needed)
 │   ├── app/dev/               # dev-only routes (`page.dev.tsx`): exist under `next dev` only, never in production builds
 │   ├── features/landing/      # landing page sections
 │   ├── features/photo/        # PhotoPicker (upload + drop) and photo tips, shared by landing and /analyze
 │   ├── features/analyze/      # photo step, status, quality report, runAnalysis.ts (outside React); landmarkerClient.ts (worker wrapper); camera + calibration (M7)
-│   ├── features/results/      # results page (view, swatches, confidence bar, "start with a photo"); share card (M6c), try-on (Phase 2)
+│   ├── features/results/      # results page (view, swatches, confidence bar, "start with a photo"); try-on (Phase 2)
+│   ├── features/share/        # share card: ShareCard.tsx (Story/Square, preview, Download, Share) and drawCard.ts (canvas painter) (M6c)
+│   ├── features/saved/        # saved results: savedStore.ts (useSyncExternalStore over localStorage), "Remember this result", /my-results list, dialog (M6c)
+│   ├── app/my-results/        # /my-results: saved results, ?id= opens one (M6c)
 │   ├── lib/color/             # colour math (pure)
 │   ├── lib/analysis/          # quality, sampler, depth, undertone, fusion, pipeline (worker entry), config
 │   ├── lib/recommend/         # rules engine (pure)
-│   ├── lib/results/           # results view model: photo summary + answers → what the page shows (pure, D-039)
+│   ├── lib/results/           # results view model: photo summary + answers → what the page shows (pure, D-039); buildViewFromInput rebuilds a saved result
+│   ├── lib/saved/             # saved results: config, strict Zod schema, storage over a Storage-like object (pure, D-040)
+│   ├── lib/share/             # share card: content, sizes, palette, layout → draw operations (pure, D-040)
 │   ├── lib/image/             # photo file checks: format sniffing (JPEG/PNG/WebP, HEIC detection), size limit, analysis size (pure, D-035)
 │   ├── lib/models/            # versioned URLs of the self-hosted MediaPipe files, cache lifetime (D-038)
 │   ├── workers/landmarker.worker.ts   # + landmarker.protocol.ts (message types)
@@ -445,6 +451,7 @@ Weekly npm + GitHub Actions updates, grouped (minor/patch together), separate PR
 ## 13. UX, accessibility & i18n
 
 - Flow: Landing → Guide → Capture/Upload → (Calibrate?) → Quiz (4 taps) → Results → Share.
+- Share card and saved results (M6c, D-040): "Share your result" on the results page offers a Story (1080 × 1920) or Square (1080 × 1080) PNG in the page's language, light Atelier palette only, with no face and no MST value; the preview has alt text, Share appears only when `navigator.canShare({ files })` is true. "Remember this result" is opt-in (nothing is written before the click); `/my-results` (footer link "My results") lists saved results with Open and Delete (announced in an `aria-live` region, focus moves to the next row) and Delete all behind a native modal `<dialog>` (focus kept inside, Escape cancels, Cancel focused first).
 - Progress indicator across steps (Photo · Questions · Result on /analyze, /quiz, /results; earlier steps are links back, D-039); every step skippable back.
 - Results are visual: skin swatch next to metal swatches; tier badges; short reasons.
 - All text in `src/i18n/messages/en.json` and `src/i18n/messages/sq.json`. No hard-coded strings. Albanian copy should be reviewed by a native speaker (the user).
@@ -481,7 +488,7 @@ Claude Code works through these in order. Each milestone = its own branch + PR +
 | M6a ✅ | `feat/m6a-…` | Design tokens, typography, layout shell, landing page with photo upload, `/analyze` photo preview (D-034); theme switch (D-037). |
 | M6b-1 ✅ | `feat/m6b1-analysis` | On `/analyze`: prepare the image (**EXIF orientation applied, downscaled to a 1600 px long side**, D-035), detect landmarks in the worker, quality checks, skin sampling. **The photo is released after analysis**: only numbers remain, and going back to `/analyze` shows "Your photo was analysed and removed" + "Choose another photo". Quality report: blocking issues → "Choose another photo"; warnings → "Analyse anyway" (lowers confidence) or "Choose another photo". The worker and model load **only on `/analyze` after a photo is chosen** (e2e: `/`, `/quiz`, `/results` never request `/models/*`). Versioned model path with long immutable caching. Status messages ("one-time download of about 8 MB", "Finding your face", "Checking the photo"), plus a slow-connection note after `SLOW_LOAD_MS`. Motion (lazy-loaded features, `prefers-reduced-motion` respected): fades and gentle rise-ins only. Unit + e2e tests: EXIF-rotated, darkened and no-face fixtures; every request same-origin; photo gone after analysis. |
 | M6b-2 ✅ | `feat/m6b2-results` | Quiz restyled in Atelier with a step indicator. Results page from the mockup: profile, skin swatch (via `labToSrgb`), confidence, summary, metal tiers with reasons, styles in gold-bordered cards, finish advice, gemstones, notes, disclaimer. "Start with a photo" when there is no analysis. Full-flow e2e with real MediaPipe. Low confidence leads with "Both can work"; the MST strip carries the official CC BY 4.0 credit (D-039). |
-| M6c | `feat/m6c-share` | Share card (canvas, in the browser, no face, en/sq, Download + Share). Opt-in "Remember this result" (numbers only, at most 20, Zod-validated on read) with a `/my-results` page (open, delete one, delete all). |
+| M6c ✅ | `feat/m6c-share` | Share card (canvas, in the browser, no face, en/sq, Download + Share). Opt-in "Remember this result" (numbers only, at most 20, Zod-validated on read) with a `/my-results` page (open, delete one, delete all). Static-export check reported in D-040. |
 | M6d | `feat/m6d-pages` | `/about`, `/guide` (metals and undertones), `/faq`, `/contact` (mailto placeholder); header/footer navigation and a mobile menu. Unfinished copy is marked `⟦…⟧` and `pnpm content:check` lists it. No reviews or testimonials. |
 
 Standing decisions for M6: the contact address stays a placeholder until the owners choose one. New Albanian strings start as `needs-native-review` (D-028). Every commit and every squash merge carries the other author's `Co-authored-by:` trailer, with no AI trailers (§9.3).

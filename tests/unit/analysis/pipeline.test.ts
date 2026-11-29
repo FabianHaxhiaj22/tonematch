@@ -7,19 +7,26 @@ import { loadFixtureImage, loadFixtureLandmarks, solidImage, toPixels } from "./
 
 const fixtureFace = (): DetectedFace => loadFixtureLandmarks().faces[0]!;
 
-describe("analysePhoto (worker pipeline, M6b)", () => {
-  it("analyses the real fixture: one warning (small face) and a numbers-only summary", () => {
-    const img = loadFixtureImage();
-    const r = analysePhoto(img, [fixtureFace()]);
-    expect(r.kind).toBe("analysed");
-    if (r.kind !== "analysed") return;
-    expect(r.warnings.map((w) => w.code)).toEqual(["FACE_TOO_SMALL"]);
+/** Decoding and analysing the real JPEG takes 2–6 s under coverage on a laptop: above Vitest's 5 s default. */
+const REAL_FIXTURE_TIMEOUT_MS = 20_000;
 
-    // Same numbers as running the M3/M4 steps by hand.
-    const px = toPixels(fixtureFace().landmarks, img.width, img.height);
-    const faces = [{ landmarksPx: px, matrix: fixtureFace().matrix }];
-    expect(r.summary).toEqual(summarizePhoto(sampleSkin(img, px), assessQuality(img, faces)));
-  });
+describe("analysePhoto (worker pipeline, M6b)", () => {
+  it(
+    "analyses the real fixture: one warning (small face) and a numbers-only summary",
+    () => {
+      const img = loadFixtureImage();
+      const r = analysePhoto(img, [fixtureFace()]);
+      expect(r.kind).toBe("analysed");
+      if (r.kind !== "analysed") return;
+      expect(r.warnings.map((w) => w.code)).toEqual(["FACE_TOO_SMALL"]);
+
+      // Same numbers as running the M3/M4 steps by hand.
+      const px = toPixels(fixtureFace().landmarks, img.width, img.height);
+      const faces = [{ landmarksPx: px, matrix: fixtureFace().matrix }];
+      expect(r.summary).toEqual(summarizePhoto(sampleSkin(img, px), assessQuality(img, faces)));
+    },
+    REAL_FIXTURE_TIMEOUT_MS,
+  );
 
   it("keeps only a few numbers: no pixels, pixel indices or landmarks survive", () => {
     const r = analysePhoto(loadFixtureImage(), [fixtureFace()]);

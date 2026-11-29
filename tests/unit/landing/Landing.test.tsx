@@ -59,9 +59,12 @@ describe("site header and footer", () => {
     expect(screen.getByRole("group", { name: "Language" })).toBeInTheDocument();
   });
 
-  it("footer: guidance note, no links to pages that don't exist yet", () => {
+  it("footer: guidance note and only links to pages that exist (My results, M6c)", () => {
     render(<SiteFooter />);
     expect(screen.getByRole("contentinfo")).toHaveTextContent("not a measurement");
-    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    const links = screen.getAllByRole("link");
+    expect(links.map((l) => [l.textContent, l.getAttribute("href")])).toEqual([
+      ["My results", "/my-results"],
+    ]);
   });
 });

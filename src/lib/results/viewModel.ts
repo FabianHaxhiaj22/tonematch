@@ -11,12 +11,13 @@ import { DEPTH_SCALE, type DepthLabel } from "@/lib/analysis/config";
 import type { PhotoSummary } from "@/lib/analysis/score";
 import { scorePhoto } from "@/lib/analysis/score";
 import type { QuizAnswers, UndertoneLabel } from "@/lib/analysis/undertone";
-import { labToSrgb, rgbToHex } from "@/lib/color";
+import { labToSrgb, rgbToHex, type Lab } from "@/lib/color";
 import {
   direction,
   fromScoreResult,
   recommend,
   type RecommendationNote,
+  type RecommendInput,
 } from "@/lib/recommend/engine";
 import {
   CATEGORIES,
@@ -95,13 +96,35 @@ export function toPercent(confidence: number): number {
   return Math.round(Math.min(1, Math.max(0, confidence)) * 100);
 }
 
+/**
+ * The engine input for a photo summary and quiz answers (M4's scoring). Together with the skin
+ * colour this is all a result needs: a saved result (M6c) stores these numbers and is rebuilt
+ * from them with `buildViewFromInput`.
+ */
+export function resultInput(summary: PhotoSummary, answers: QuizAnswers): RecommendInput {
+  return fromScoreResult(scorePhoto(summary, answers));
+}
+
+/** The live result: score the photo summary with the answers, then build the view. */
 export function buildResultsView(
   summary: PhotoSummary,
   answers: QuizAnswers,
   data: RecommendData,
 ): ResultsView {
-  const score = scorePhoto(summary, answers);
-  const rec = recommend(fromScoreResult(score), data);
+  return buildViewFromInput(resultInput(summary, answers), summary.skin, data);
+}
+
+/**
+ * The view from the engine input and the sampled skin colour: runs `recommend` and adds what only
+ * the page needs. Used for the live result and for a saved one opened again (M6c), so both show
+ * exactly the same thing.
+ */
+export function buildViewFromInput(
+  input: RecommendInput,
+  skin: Lab,
+  data: RecommendData,
+): ResultsView {
+  const rec = recommend(input, data);
   const uncertain = rec.notes.includes(UNCERTAIN_NOTE);
 
   const metalsById = new Map(data.metals.map((m) => [m.id, m]));
@@ -129,7 +152,7 @@ export function buildResultsView(
     depth: rec.depth,
     mstApprox: rec.mstApprox,
     confidencePercent: toPercent(rec.confidence),
-    skinHex: rgbToHex(labToSrgb(summary.skin)),
+    skinHex: rgbToHex(labToSrgb(skin)),
     mstSteps: DEPTH_SCALE.length,
     summaryKey: uncertain ? null : rec.summaryKey,
     finishKey: rec.finishKey,
