@@ -10,7 +10,7 @@ import { ShareCard } from "@/features/share/ShareCard";
 import { useT } from "@/i18n/useT";
 import type { ResultsView as View } from "@/lib/results";
 import { ConfidenceBar } from "./ConfidenceBar";
-import { MST_LICENCE_URL, MST_SOURCE_URL } from "./config";
+import { MstCredit } from "./MstCredit";
 import { GemShape, SkinSwatch, SwatchPair } from "./Swatches";
 
 /** Message keys stored in the data files (validated by `pnpm validate:data`). */
@@ -113,20 +113,7 @@ export function ResultsView({
                 <span>{t("results.mst.start")}</span>
                 <span>{view.mstSteps}</span>
               </div>
-              <p className="mt-2 text-xs text-muted">
-                {t("results.mst.credit")}{" "}
-                <a href={MST_SOURCE_URL} className="whitespace-nowrap underline underline-offset-2">
-                  {t("results.mst.source")}
-                </a>{" "}
-                · {t("results.mst.licence")}{" "}
-                <a
-                  href={MST_LICENCE_URL}
-                  rel="license"
-                  className="whitespace-nowrap underline underline-offset-2"
-                >
-                  {t("results.mst.licenceName")}
-                </a>
-              </p>
+              <MstCredit className="mt-2" />
             </div>
 
             <div className="mt-10 border-t border-line pt-6">

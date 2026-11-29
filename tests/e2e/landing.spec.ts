@@ -49,17 +49,16 @@ test.describe("landing page", () => {
     expect(await noHorizontalScroll(page)).toBe(true);
   });
 
-  test("skip link and section links work from the keyboard", async ({ page }) => {
+  test("skip link, header links and the guide link work", async ({ page }) => {
     await page.goto("/");
     await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page.locator("#main")).toBeFocused();
-    await page
-      .getByRole("navigation", { name: "Main" })
-      .getByRole("link", { name: "Privacy" })
-      .click();
-    await expect(page).toHaveURL(/#privacy$/);
+    await page.getByRole("region", { name: "How it works" }).getByRole("link").click();
+    await expect(page).toHaveURL("/guide");
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "FAQ" }).click();
+    await expect(page).toHaveURL("/faq");
   });
 
   test("explains HEIC instead of accepting it", async ({ page }) => {

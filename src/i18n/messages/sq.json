@@ -311,8 +311,10 @@
     "skipToContent": "Kalo te përmbajtja",
     "nav": {
       "label": "Navigimi kryesor",
-      "howItWorks": "Si funksionon",
-      "privacy": "Privatësia"
+      "guide": "Udhëzuesi",
+      "about": "Rreth nesh",
+      "faq": "Pyetje",
+      "menu": "Menyja"
     },
     "languageShort": {
       "en": "EN",
@@ -321,7 +323,12 @@
     "footer": {
       "note": "Këshilla stili të bazuara në analizën e ngjyrave, jo matje shkencore. Drita dhe kamerat ndikojnë në rezultat.",
       "copyright": "© ToneMatch",
-      "myResults": "Rezultatet e mia"
+      "myResults": "Rezultatet e mia",
+      "navLabel": "Lidhje të sajtit",
+      "about": "Rreth nesh",
+      "guide": "Udhëzuesi",
+      "faq": "Pyetje të shpeshta",
+      "contact": "Kontakt"
     },
     "theme": {
       "label": "Tema",
@@ -354,7 +361,8 @@
           "title": "Merr paletën tënde",
           "body": "Metale të renditura për ty, me stile, gurë të çmuar dhe një vlerësim të ndershëm se sa i sigurt është rezultati."
         }
-      }
+      },
+      "guideLink": "Lexo udhëzuesin për metalet dhe nëntonet"
     },
     "privacy": {
       "eyebrow": "Premtimi i privatësisë",
@@ -467,5 +475,219 @@
       "decodeTitle": "Nuk mundëm ta lexojmë këtë foto",
       "decode": "Shfletuesi nuk mundi ta hapë këtë skedar. Të lutem zgjidh një foto tjetër JPG, PNG ose WebP."
     }
+  },
+  "meta": {
+    "about": {
+      "title": "Rreth nesh · ToneMatch",
+      "description": "Kush jemi, pse e krijuam ToneMatch dhe si e lexon tonin e lëkurës pa e nxjerrë kurrë foton nga pajisja jote."
+    },
+    "guide": {
+      "title": "Metalet dhe nëntonet · ToneMatch",
+      "description": "Çfarë është nëntoni dhe kufizimet e tij, shkalla Monk Skin Tone, shtatë metalet, dymbëdhjetë gurët e çmuar dhe si ta lexosh rezultatin."
+    },
+    "faq": {
+      "title": "Pyetje të shpeshta · ToneMatch",
+      "description": "Përgjigje për privatësinë, saktësinë, dritën, fotot nga iPhone dhe përdorimin e ToneMatch."
+    },
+    "contact": {
+      "title": "Kontakt · ToneMatch",
+      "description": "Si të lidhesh me ekipin e ToneMatch."
+    }
+  },
+  "about": {
+    "eyebrow": "Rreth nesh",
+    "title": "Historia jonë",
+    "lede": "ToneMatch është një udhëzues ngjyrash për bizhuteritë, i krijuar nga dy studentë të shkencave kompjuterike në Tiranë. E lexon tonin dhe nëntonin e lëkurës sate nga një selfie, drejtpërdrejt në pajisjen tënde.",
+    "who": {
+      "title": "Kush jemi",
+      "body": "Jemi dy studentë të shkencave kompjuterike në Tiranë. ToneMatch është projekti ynë për portofol dhe e ndërtojmë së bashku, nga ideja e parë deri te çdo test."
+    },
+    "people": {
+      "label": "Ekipi",
+      "github": "GitHub",
+      "fabian": {
+        "name": "Fabian Haxhiaj",
+        "photo": "⟦Foto e Fabianit⟧",
+        "bio": "⟦Fabiani: një biografi e shkurtër (studimet, interesat, roli në ToneMatch)⟧",
+        "links": "⟦Fabiani: lidhje të tjera, p.sh. LinkedIn ose portofoli⟧"
+      },
+      "erdiona": {
+        "name": "Erdiona Tola",
+        "photo": "⟦Foto e Erdionës⟧",
+        "bio": "⟦Erdiona: një biografi e shkurtër (studimet, interesat, roli në ToneMatch)⟧",
+        "links": "⟦Erdiona: lidhje të tjera, p.sh. LinkedIn ose portofoli⟧"
+      }
+    },
+    "why": {
+      "title": "Pse e krijuam",
+      "body": "Këshilla se cilat metale të rrinë mirë ka kudo, por rrallë të thonë pse, dhe aplikacionet që analizojnë një selfie shpesh e ngarkojnë atë në internet. Ne donim një udhëzues që e shpjegon arsyetimin, që është i sinqertë se sa i sigurt është dhe që nuk ka nevojë kurrë ta nxjerrë foton nga telefoni yt.",
+      "personal": "⟦Arsyeja jonë personale për ToneMatch, në një ose dy fjali⟧"
+    },
+    "how": {
+      "title": "Si funksionon",
+      "body": "Zgjedh një selfie të bërë në dritën e ditës. Shfletuesi yt gjen fytyrën, kontrollon dritën dhe qartësinë e fotos dhe lexon ngjyrën e faqeve dhe të ballit. Katër pyetje të shpejta shtojnë atë që fotoja nuk e tregon dot. ToneMatch i bashkon të dyja në një nënton dhe një thellësi, me një vlerësim të ndershëm të besueshmërisë, pastaj të sugjeron metale, stile dhe gurë të çmuar. Janë këshilla stili, jo matje shkencore.",
+      "link": "Lexo udhëzuesin e plotë"
+    },
+    "privacy": {
+      "title": "Privatësia në radhë të parë",
+      "body": "Analiza bëhet tërësisht në shfletuesin tënd. Fotoja jote nuk ngarkohet kurrë dhe hiqet nga faqja sapo mbaron analiza: mbeten vetëm disa numra ngjyrash, në atë faqe. Asgjë nuk ruhet, përveç nëse zgjedh “Ruaje këtë rezultat”, dhe atëherë ruhen vetëm ata numra, në shfletuesin tënd.",
+      "link": "Pyetjet për privatësinë"
+    },
+    "ai": {
+      "title": "Si e ndërtojmë",
+      "body": "E ndërtojmë ToneMatch me zhvillim të asistuar nga inteligjenca artificiale, duke përdorur Claude Code si asistent programimi. Arkitektura, vendimet, rishikimet dhe testimi janë tonat. Çdo ndryshim kalon përmes një pull request-i që e rishikojmë ne, me kontrolle dhe teste automatike, para se të bashkohet."
+    },
+    "cta": {
+      "title": "Provoje me foton tënde"
+    }
+  },
+  "guide": {
+    "eyebrow": "Udhëzues",
+    "title": "Metalet dhe nëntonet",
+    "lede": "Çfarë shikon ToneMatch, çfarë mund dhe çfarë nuk mund të tregojë një foto, dhe si ta lexosh rezultatin.",
+    "toc": "Në këtë faqe",
+    "undertone": {
+      "title": "Çfarë është nëntoni?",
+      "body": "Toni i lëkurës është sa e çelët ose e zeshkët duket ajo. Nëntoni është nuanca poshtë sipërfaqes: më e ftohtë (rozë), më e ngrohtë (e artë ose si pjeshkë) ose neutrale, diku në mes. Rrezitja ndryshon sa e zeshkët duket lëkura, por zakonisht jo nëntonin e saj.",
+      "rule": "Këshillat për bizhuteritë shpesh ndjekin një rregull të thjeshtë stili: nëntoneve të ngrohta u rri mirë ari i verdhë dhe ari rozë, atyre të ftohta argjendi, ari i bardhë dhe platini. Shumë njerëz e gjejnë të dobishëm, por është një zakon stili, jo një ligj i natyrës.",
+      "limitsTitle": "Kufizimet e tij",
+      "limits": {
+        "lighting": "Drita ndryshon ngjyrat. Dielli i mesditës, qielli me re, drita e mbrëmjes dhe një llambë e bëjnë të njëjtën lëkurë të duket ndryshe.",
+        "cameras": "Kamerat e telefonave i rregullojnë ngjyrat vetë: balanca e së bardhës, HDR, zbutja e lëkurës dhe filtrat i ndryshojnë tonet e lëkurës.",
+        "guidance": "Prandaj ToneMatch jep këshilla stili me një vlerësim besueshmërie, jo matje shkencore. Syri yt dhe ajo që të pëlqen të veshësh kanë po aq rëndësi."
+      }
+    },
+    "depth": {
+      "title": "Thellësia dhe shkalla Monk Skin Tone",
+      "body": "Thellësia tregon sa e çelët ose e zeshkët duket lëkura jote në foto. ToneMatch e emërton me një nga gjashtë etiketat dhe tregon përafërsisht ku ndodhet në shkallën Monk Skin Tone (MST), një shkallë me dhjetë tone lëkure me licencë të hapur.",
+      "labels": "Gjashtë etiketat e thellësisë",
+      "approx": "Vlera MST është gjithmonë e përafërt: një foto nuk e kap dot lëkurën saktësisht, ndaj merre si një pozicion të përafërt. Thellësia ndikon vetëm te këshillat për sipërfaqen dhe stilin (me shkëlqim ose mat, delikate ose e spikatur), kurrë te metalet apo gurët e çmuar që sugjerohen.",
+      "identity": "Thellësia tregon sa e çelët ose e zeshkët duket lëkura jote në këtë foto. Nuk thotë asgjë për atë se kush je apo nga vjen, dhe ToneMatch nuk përpiqet kurrë ta hamendësojë këtë.",
+      "range": "MST {from}–{to}",
+      "single": "MST {value}"
+    },
+    "metals": {
+      "title": "Shtatë metalet",
+      "intro": "Ngjyrat tregojnë nuanca tipike. Metalet e vërteta ndryshojnë sipas aliazhit, përpunimit dhe dritës.",
+      "family": {
+        "warm": "Familja e ngrohtë",
+        "cool": "Familja e ftohtë",
+        "mixed": "Të dyja familjet"
+      },
+      "items": {
+        "yellow-gold": "Metali klasik i ngrohtë, i pasur dhe i artë. Shkëlqen me nëntonet e ngrohta dhe u rri mirë edhe atyre neutrale.",
+        "silver": "I ndritshëm, i ftohtë dhe i lehtë për t'u veshur çdo ditë. Shkëlqen me nëntonet e ftohta dhe u rri mirë edhe atyre neutrale.",
+        "rose-gold": "Ar me pak bakër, për një ngrohtësi të butë rozë. Shkëlqen me nëntonet e ngrohta dhe është metali i ngrohtë më i butë për nëntonet e ftohta.",
+        "white-gold": "Ar i bërë i bardhë e i ndritshëm, zakonisht me një shtresë veshëse. Shkëlqen me nëntonet e ftohta dhe u rri mirë edhe atyre neutrale.",
+        "copper-brass": "Nuanca tokësore dhe të ngrohta, të shpeshta në bizhuteritë e modës. Shkëlqejnë me nëntonet e ngrohta, sidomos si detaje.",
+        "platinum": "Një metal natyrshëm i bardhë dhe i rëndë, me një shkëlqim të qetë. Shkëlqen me nëntonet e ftohta dhe u rri mirë edhe atyre neutrale.",
+        "mixed-metals": "Metale të ngrohta dhe të ftohta të veshura bashkë. Shkëlqejnë me nëntonet neutrale dhe u lejojnë të gjithë të tjerëve të veshin të dyja familjet njëherësh."
+      }
+    },
+    "gems": {
+      "title": "Dymbëdhjetë gurët e çmuar",
+      "intro": "Çdo gur priret nga e ngrohta ose nga e ftohta. Me një nënton neutral të rrinë mirë shumica e gurëve, sidomos ngjyrat e thella të gurëve të çmuar dhe pastelet e buta. Ngjyrat e treguara janë tipike, jo të sakta.",
+      "palette": {
+        "warm": "Paleta e ngrohtë",
+        "cool": "Paleta e ftohtë",
+        "balanced": "E ekuilibruar"
+      }
+    },
+    "reading": {
+      "title": "Si ta lexosh rezultatin",
+      "tiersTitle": "Tri grupe metalesh",
+      "tiers": {
+        "best": "Përputhjet më të lehta: ndjekin prirjen e lëkurës sate.",
+        "good": "Të rrinë mirë edhe këto, një zgjedhje më e butë se të parat.",
+        "care": "Përputhje më pak të natyrshme, jo një ndalim. Vishi si detaje ose të kombinuara me metalet e tua më të mira."
+      },
+      "confidence": "Përqindja tregon sa i sigurt është ToneMatch, bazuar në cilësinë e fotos dhe në sa përputhen fotoja dhe përgjigjet e tua. Nuk arrin kurrë 100%: një foto telefoni lë gjithmonë pak dyshim.",
+      "both": "Nën {value}% besueshmëri, ToneMatch nuk e vendos asnjë familje metalesh para tjetrës: i tregon të dyja si zgjedhje të mira, me këshilla për një rezultat më të qartë. Kur fotoja dhe përgjigjet e tua nuk përputhen, ta thotë edhe këtë.",
+      "neutralTitle": "Pse neutrali është përgjigje e vërtetë",
+      "neutral": "Shumë njerëz janë diku mes të ftohtës dhe të ngrohtës. Një rezultat neutral do të thotë që të rrinë mirë të dyja familjet e metaleve, dhe kombinimi i tyre funksionon bukur. Nuk është aplikacioni që dorëzohet: është një nga pesë leximet, nga i ftohtë, te neutral, deri te i ngrohtë."
+    },
+    "tips": {
+      "intro": "Një foto e mirë jep një rezultat më të qartë. ToneMatch kontrollon dritën, qartësinë, madhësinë e fytyrës dhe pozicionin e kokës, por nuk i sheh dot filtrat apo efektet e zbukurimit, ndaj këto këshilla kanë rëndësi."
+    },
+    "cta": {
+      "title": "Shiko çfarë të rri mirë"
+    }
+  },
+  "faq": {
+    "eyebrow": "Pyetje të shpeshta",
+    "title": "Pyetje dhe përgjigje",
+    "lede": "Përgjigje të shkurtra për privatësinë, saktësinë dhe përdorimin e ToneMatch.",
+    "more": "Nuk e gjete përgjigjen?",
+    "contactLink": "Na shkruaj",
+    "groups": {
+      "privacy": "Privatësia",
+      "result": "Rezultati yt",
+      "photos": "Fotot",
+      "app": "Përdorimi i ToneMatch"
+    },
+    "items": {
+      "photo": {
+        "q": "A largohet fotoja ime nga pajisja?",
+        "a": "Jo. Analiza bëhet tërësisht në shfletuesin tënd, në pajisjen tënde. Fotoja nuk ngarkohet kurrë dhe hiqet nga faqja sapo mbaron analiza. Mbeten vetëm disa numra ngjyrash, në atë faqe të shfletuesit."
+      },
+      "saved": {
+        "q": "Çfarë ruhet dhe ku?",
+        "a": "Asgjë, përveç nëse zgjedh ta ruash. Nëse zgjedh “Ruaje këtë rezultat”, numrat e tij (kurrë fotoja) ruhen në këtë shfletues, në këtë pajisje, deri në {max} rezultatet më të fundit. Nëse zgjedh temën E çelët ose E errët, mbahet mend edhe kjo zgjedhje. Asgjë nuk ruhet në një server dhe nuk ka llogari."
+      },
+      "delete": {
+        "q": "Si i fshij rezultatet e ruajtura?",
+        "a": "Hap Rezultatet e mia (lidhja është në fund të çdo faqeje) për të fshirë një rezultat ose të gjitha. Edhe fshirja e të dhënave të këtij sajti në shfletues i heq ato. Që të harrohet zgjedhja e temës, zgjidh Sipas sistemit."
+      },
+      "accuracy": {
+        "q": "Sa i saktë është ToneMatch?",
+        "a": "Jep këshilla stili, jo matje shkencore. Drita ndryshon pamjen e lëkurës dhe kamerat e telefonave i rregullojnë ngjyrat vetë, ndaj ToneMatch e bashkon foton me katër pyetje dhe tregon sa i sigurt është. Merre rezultatin si një pikënisje të dobishme dhe besoji edhe syrit tënd."
+      },
+      "differ": {
+        "q": "Pse dy foto më dhanë rezultate të ndryshme?",
+        "a": "Çdo foto bëhet në një dritë tjetër, dhe kamerat e telefonave e rregullojnë vetë balancën e së bardhës dhe ekspozimin, ndaj e njëjta lëkurë mund të duket më e ngrohtë në një foto dhe më e ftohtë në një tjetër. Drita e ditës nga një dritare, pa blic dhe pa filtra, jep rezultatet më të qëndrueshme. Nëse rezultatet ndryshojnë vazhdimisht, mund të të rrinë mirë të dyja familjet e metaleve."
+      },
+      "both": {
+        "q": "Pse thotë që mund të të rrinë mirë të dyja familjet e metaleve?",
+        "a": "Për dy arsye. Disa njerëz kanë nënton neutral, të cilit i rrinë mirë si metalet e ngrohta, ashtu edhe ato të ftohta. Dhe kur fotoja nuk është e qartë, ose fotoja dhe përgjigjet tregojnë drejtime të ndryshme, ToneMatch nuk shtiret si i sigurt: i tregon të dyja familjet si zgjedhje të mira dhe të sugjeron si të marrësh një rezultat më të qartë."
+      },
+      "mst": {
+        "q": "Çfarë është shkalla Monk Skin Tone?",
+        "a": "Një shkallë me dhjetë tone lëkure, e krijuar nga Ellis Monk dhe e ndarë me licencë të hapur. ToneMatch e përdor për të treguar përafërsisht ku ndodhet thellësia e lëkurës sate, gjithmonë si vlerë e përafërt. Tregon sa e çelët ose e zeshkët duket lëkura jote në foto, asgjë më shumë."
+      },
+      "lighting": {
+        "q": "Cila dritë është më e mira?",
+        "a": "Drita e ditës nga një dritare, duke qëndruar përballë saj, pa diell të drejtpërdrejtë në fytyrë. Llambat, blici dhe drita me ngjyrë e ngjyrosin lëkurën. Nëse një foto duket shumë e errët, shumë e ndritshme ose me ngjyrë, ToneMatch ta thotë dhe mund të zgjedhësh një foto tjetër."
+      },
+      "calibration": {
+        "q": "Çfarë është kalibrimi me fletë të bardhë?",
+        "a": "Nëse mban pranë fytyrës një fletë të thjeshtë të bardhë, aplikacioni mund ta korrigjojë ngjyrën e dritës. Ky opsion vjen në një version të mëvonshëm. Deri atëherë, drita e ditës nga një dritare jep ngjyrat më të besueshme."
+      },
+      "heic": {
+        "q": "Pse nuk pranohet fotoja ime nga iPhone?",
+        "a": "Disa foto në iPhone ruhen si HEIC, një format që shumica e shfletuesve nuk e hapin dot. Fotot e zgjedhura nga biblioteka Photos zakonisht shndërrohen automatikisht në JPG, por skedarët nga aplikacioni Files ose nga një Mac mund të mos shndërrohen. Nëse të shfaqet mesazhi për HEIC, zgjidh një JPG ose PNG, ose për fotot e reja vendos te Settings → Camera → Formats opsionin “Most Compatible”."
+      },
+      "makeup": {
+        "q": "A duhet të kem grim në faqe?",
+        "a": "Nëse mundesh, bëje foton pa grim në faqe. Ruzhi dhe bronzeri ua ndryshojnë ngjyrën, dhe ToneMatch lexon ngjyrën e faqeve dhe të ballit. Nuk e dallon dot grimin nga lëkura, ndaj do ta lexonte si ngjyrë të lëkurës sate."
+      },
+      "languages": {
+        "q": "Cilat gjuhë dhe tema ka?",
+        "a": "Anglisht dhe shqip: ndërroji me EN / SQ në krye të çdo faqeje. Butoni i temës pranë tij ofron E çelët, E errët ose Sipas sistemit, që ndjek cilësimin e pajisjes sate."
+      },
+      "free": {
+        "q": "A është falas? A më duhet llogari?",
+        "a": "Falas për t'u përdorur, pa nevojë për llogari. Mjafton të zgjedhësh një foto për të filluar."
+      }
+    }
+  },
+  "contact": {
+    "eyebrow": "Kontakt",
+    "title": "Na shkruaj",
+    "lede": "Pyetje, ide, apo diçka që nuk funksionoi siç pritej? Na dërgo një email.",
+    "emailLabel": "Email",
+    "noForm": "Në këtë faqe nuk ka formular: lidhja hap aplikacionin tënd të emailit.",
+    "noPhotos": "Të lutem, mos na dërgo foto të tuat: ToneMatch nuk ka nevojë kurrë për to.",
+    "faqHint": "Shumë pyetje e kanë tashmë përgjigjen te Pyetjet e shpeshta.",
+    "faqLink": "Lexo pyetjet e shpeshta"
   }
 }

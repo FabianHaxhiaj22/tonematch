@@ -36,9 +36,12 @@ const offending = (text: string, banned: RegExp[] = BANNED) =>
 
 /**
  * The photo tips may advise against makeup on the cheeks before the photo (D-025, SPEC §3,
- * D-034); they are never part of a recommendation. Race and ethnicity stay banned there too.
+ * D-034), and so may the FAQ answer about it (M6d, D-041); neither is ever part of a
+ * recommendation. Race and ethnicity stay banned there too.
  */
 const PHOTO_TIPS = "photo.tips.";
+const PHOTO_ADVICE = [PHOTO_TIPS, "faq.items.makeup."];
+const isPhotoAdvice = (key: string) => PHOTO_ADVICE.some((prefix) => key.startsWith(prefix));
 
 /** Every message key a recommendation can lead the UI to show. */
 function shownKeys(r: Recommendation): string[] {
@@ -114,15 +117,15 @@ describe("recommendation output never mentions race, ethnicity or makeup", () =>
     for (const r of ALL_OUTPUTS) expect(offending(JSON.stringify(r))).toEqual([]);
   });
 
-  it("every message in both files (photo tips: race and ethnicity only)", () => {
+  it("every message in both files (photo advice: race and ethnicity only)", () => {
     for (const [key, text] of [...Object.entries(EN), ...Object.entries(SQ)]) {
-      expect(offending(text, key.startsWith(PHOTO_TIPS) ? RACE : BANNED), key).toEqual([]);
+      expect(offending(text, isPhotoAdvice(key) ? RACE : BANNED), key).toEqual([]);
     }
   });
 
-  it("no recommendation can lead to a photo tip", () => {
+  it("no recommendation can lead to photo advice", () => {
     for (const r of ALL_OUTPUTS) {
-      for (const key of shownKeys(r)) expect(key.startsWith(PHOTO_TIPS), key).toBe(false);
+      for (const key of shownKeys(r)) expect(isPhotoAdvice(key), key).toBe(false);
     }
   });
 
