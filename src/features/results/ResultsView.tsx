@@ -1,11 +1,12 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { NoticeIcon } from "@/components/icons";
 import { CONTAINER } from "@/components/layout/container";
 import { SECTION_STAGGER_S } from "@/components/motion/config";
 import { Reveal } from "@/components/motion/Reveal";
-import { BUTTON_TEXT } from "@/components/ui/buttons";
 import type { MessageKey } from "@/i18n/messages";
+import { ShareCard } from "@/features/share/ShareCard";
 import { useT } from "@/i18n/useT";
 import type { ResultsView as View } from "@/lib/results";
 import { ConfidenceBar } from "./ConfidenceBar";
@@ -18,12 +19,26 @@ const key = (k: string) => k as MessageKey;
 /**
  * The results page (M6b-2), from the Atelier mockup (D-034): profile and confidence, the
  * one-line summary, metals by tier with skin + metal swatches, the styles in one gold card per
- * category, finish advice, gemstones and notes; the disclaimer is the site footer's note (D-039).
+ * category, finish advice, gemstones, the share card (M6c) and notes; the disclaimer is the site
+ * footer's note (D-039).
  * Sections fade in one after another (nothing moves with prefers-reduced-motion). The view is
  * never server-rendered (the analysis only exists in this tab), so animating it on appearance
  * never hides a first paint.
  */
-export function ResultsView({ view, onStartAgain }: { view: View; onStartAgain: () => void }) {
+export function ResultsView({
+  view,
+  endAction,
+  eyebrow,
+  remember,
+}: {
+  view: View;
+  /** The last action: "Start again" for the live result, "Back to my results" for a saved one. */
+  endAction: ReactNode;
+  /** Replaces the "Step 3 · Your result" eyebrow (a saved result shows "Saved on …"). */
+  eyebrow?: string;
+  /** "Remember this result", beside the share card (live result only). */
+  remember?: ReactNode;
+}) {
   const t = useT();
   const step = (i: number) => ({ index: i, stagger: SECTION_STAGGER_S });
   const undertone = t(key(`undertone.${view.undertone}`));
@@ -40,7 +55,7 @@ export function ResultsView({ view, onStartAgain }: { view: View; onStartAgain: 
             {...step(0)}
             className="lg:self-start lg:[@media(min-height:46rem)]:sticky lg:[@media(min-height:46rem)]:top-8"
           >
-            <p className="eyebrow text-accent">{t("results.eyebrow")}</p>
+            <p className="eyebrow text-accent">{eyebrow ?? t("results.eyebrow")}</p>
             {view.uncertain ? (
               <h1 className="mt-3 font-display text-[clamp(3rem,7vw,5rem)] leading-[1.05] font-normal">
                 {t("results.uncertainTitle")}
@@ -257,8 +272,18 @@ export function ResultsView({ view, onStartAgain }: { view: View; onStartAgain: 
         </section>
       </Reveal>
 
-      {/* ── Notes and start again (the disclaimer is the footer's note, D-039) ─────── */}
+      {/* ── Share card and "Remember this result" (M6c) ──────────────────────────── */}
       <Reveal {...step(6)}>
+        <div
+          className={`${CONTAINER} grid gap-12 pt-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-x-20`}
+        >
+          <ShareCard view={view} />
+          {remember && <div className="lg:pt-20">{remember}</div>}
+        </div>
+      </Reveal>
+
+      {/* ── Notes and the last action (the disclaimer is the footer's note, D-039) ─── */}
+      <Reveal {...step(7)}>
         <div
           className={`${CONTAINER} flex flex-col gap-8 py-16 lg:flex-row lg:items-end lg:justify-between`}
         >
@@ -276,13 +301,7 @@ export function ResultsView({ view, onStartAgain }: { view: View; onStartAgain: 
               </section>
             )}
           </div>
-          <button
-            type="button"
-            onClick={onStartAgain}
-            className={`${BUTTON_TEXT} self-start lg:self-auto`}
-          >
-            {t("results.startAgain")}
-          </button>
+          <div className="self-start lg:self-auto">{endAction}</div>
         </div>
       </Reveal>
     </>

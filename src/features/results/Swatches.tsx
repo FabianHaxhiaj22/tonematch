@@ -44,6 +44,27 @@ export function SwatchPair({ skin, metal }: { skin: string; metal: readonly stri
   );
 }
 
+/**
+ * The faceted octagon of a gemstone, in a 64 × 64 box: the outline, then facets as white or black
+ * overlays (light from the top left), drawn on the data colour. Shared by the page (SVG) and the
+ * share card (canvas), so both show the same stone.
+ */
+export const GEM_BOX = 64;
+export const GEM_OUTLINE = "20,3 44,3 61,20 61,44 44,61 20,61 3,44 3,20";
+export const GEM_FACETS: readonly { points: string; fill: "#fff" | "#000"; opacity: number }[] = [
+  // Crown facets: light from the top left, shade to the bottom right.
+  { points: "20,3 44,3 40,15 24,15", fill: "#fff", opacity: 0.38 },
+  { points: "3,20 20,3 24,15 15,24", fill: "#fff", opacity: 0.28 },
+  { points: "3,44 3,20 15,24 15,40", fill: "#fff", opacity: 0.12 },
+  { points: "61,20 61,44 49,40 49,24", fill: "#000", opacity: 0.14 },
+  { points: "44,61 61,44 49,40 40,49", fill: "#000", opacity: 0.24 },
+  { points: "20,61 44,61 40,49 24,49", fill: "#000", opacity: 0.2 },
+  // Table.
+  { points: "24,15 40,15 49,24 49,40 40,49 24,49 15,40 15,24", fill: "#fff", opacity: 0.16 },
+];
+/** The outline's hairline: black at this opacity. */
+export const GEM_STROKE_OPACITY = 0.22;
+
 /** A faceted octagon in the gemstone's colour. */
 export function GemShape({ color }: { color: string }) {
   return (
@@ -52,29 +73,14 @@ export function GemShape({ color }: { color: string }) {
       focusable="false"
       width="60"
       height="60"
-      viewBox="0 0 64 64"
+      viewBox={`0 0 ${GEM_BOX} ${GEM_BOX}`}
       data-swatch={color}
     >
-      <polygon points="20,3 44,3 61,20 61,44 44,61 20,61 3,44 3,20" fill={color} />
-      {/* Crown facets: light from the top left, shade to the bottom right. */}
-      <polygon points="20,3 44,3 40,15 24,15" fill="#fff" fillOpacity=".38" />
-      <polygon points="3,20 20,3 24,15 15,24" fill="#fff" fillOpacity=".28" />
-      <polygon points="3,44 3,20 15,24 15,40" fill="#fff" fillOpacity=".12" />
-      <polygon points="61,20 61,44 49,40 49,24" fill="#000" fillOpacity=".14" />
-      <polygon points="44,61 61,44 49,40 40,49" fill="#000" fillOpacity=".24" />
-      <polygon points="20,61 44,61 40,49 24,49" fill="#000" fillOpacity=".2" />
-      {/* Table. */}
-      <polygon
-        points="24,15 40,15 49,24 49,40 40,49 24,49 15,40 15,24"
-        fill="#fff"
-        fillOpacity=".16"
-      />
-      <polygon
-        points="20,3 44,3 61,20 61,44 44,61 20,61 3,44 3,20"
-        fill="none"
-        stroke="#000"
-        strokeOpacity=".22"
-      />
+      <polygon points={GEM_OUTLINE} fill={color} />
+      {GEM_FACETS.map((f) => (
+        <polygon key={f.points} points={f.points} fill={f.fill} fillOpacity={f.opacity} />
+      ))}
+      <polygon points={GEM_OUTLINE} fill="none" stroke="#000" strokeOpacity={GEM_STROKE_OPACITY} />
     </svg>
   );
 }

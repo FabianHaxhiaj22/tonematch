@@ -13,6 +13,8 @@ import { COOL_SKIN, SPLIT, WARM_SKIN, all } from "./fixtures";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+// The share card draws on a canvas, which jsdom lacks (tests/unit/share covers it).
+vi.mock("@/features/share/drawCard", () => ({ renderCard: () => new Promise(() => {}) }));
 
 /** Put the flow in the state the quiz leaves it: an accepted analysis plus answers. */
 function arrive(summary: PhotoSummary, answers: QuizAnswers) {

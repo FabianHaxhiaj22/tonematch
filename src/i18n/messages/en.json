@@ -243,6 +243,70 @@
       "action": "Start with a photo"
     }
   },
+  "share": {
+    "title": "Share your result",
+    "intro": "A picture of your result, made on this device. Your photo isn't on it.",
+    "format": "Format",
+    "story": "Story",
+    "storyHint": "1080 × 1920, for stories",
+    "square": "Square",
+    "squareHint": "1080 × 1080, for posts and messages",
+    "previewAlt": "Preview of your result card: {summary}",
+    "preparing": "Preparing your card…",
+    "failed": "The card couldn't be made in this browser.",
+    "download": "Download",
+    "share": "Share",
+    "shareTitle": "My ToneMatch result",
+    "card": {
+      "eyebrow": "Your result",
+      "approx": "Colours are approximate.",
+      "disclaimer": "Style guidance based on colour analysis, not a measurement."
+    }
+  },
+  "saved": {
+    "remember": {
+      "action": "Remember this result",
+      "note": "Saves the numbers only (never your photo) in this browser.",
+      "limit": "Keeps your {max} most recent.",
+      "done": "Saved in this browser",
+      "open": "See my saved results",
+      "failed": "This browser didn't allow saving. Your result is still here on this page.",
+      "full": "This browser's storage is full, so the result couldn't be saved."
+    },
+    "page": {
+      "eyebrow": "Saved in this browser",
+      "title": "My results",
+      "note": "Stored only in this browser on this device. Clearing your browser data removes them. Your photo is never saved.",
+      "listLabel": "Saved results",
+      "confidence": "Confidence {value}%",
+      "open": "Open",
+      "openLabel": "Open result from {date}",
+      "delete": "Delete",
+      "deleteLabel": "Delete result from {date}",
+      "deleted": "Result deleted.",
+      "deleteAll": "Delete all",
+      "allDeleted": "All saved results deleted.",
+      "failed": "This browser didn't allow the change.",
+      "empty": {
+        "title": "No saved results yet",
+        "body": "When you see your result, choose “Remember this result” to keep its numbers here."
+      }
+    },
+    "dialog": {
+      "title": "Delete all saved results?",
+      "body": "This removes every saved result from this browser. It can't be undone.",
+      "confirm": "Delete all",
+      "cancel": "Cancel"
+    },
+    "opened": {
+      "savedOn": "Saved on {date}",
+      "back": "Back to my results",
+      "notFound": {
+        "title": "This saved result isn't here any more",
+        "body": "It may have been deleted, or saved in another browser."
+      }
+    }
+  },
   "layout": {
     "skipToContent": "Skip to content",
     "nav": {
@@ -256,7 +320,8 @@
     },
     "footer": {
       "note": "Style guidance based on colour analysis, not a measurement. Lighting and cameras affect results.",
-      "copyright": "© ToneMatch"
+      "copyright": "© ToneMatch",
+      "myResults": "My results"
     },
     "theme": {
       "label": "Theme",

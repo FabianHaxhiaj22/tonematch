@@ -10,11 +10,11 @@ ToneMatch reads the **depth** (light → deep) and **undertone** (cool, neutral 
 
 - **Your photo never leaves your device.** Face detection and colour analysis run in the browser (WebAssembly in a Web Worker). Nothing is uploaded or stored.
 - The face model and its runtime are **self-hosted** and checksum-verified, so no third-party server is contacted at runtime.
-- No accounts, no tracking of results. A planned, opt-in AI explanation would only ever receive numbers (colour values and quiz answers), never an image.
+- No accounts, no tracking of results. "Remember this result" is opt-in and keeps only the numbers, in your own browser. A planned, opt-in AI explanation would only ever receive numbers (colour values and quiz answers), never an image.
 
 ## How it works
 
-The whole flow below runs in the browser: upload, analysis with a quality report, the quiz, and a results page with metal tiers, styles and gemstones. The shareable result card and the camera are the next milestones (see [Project status](#project-status)).
+The whole flow below runs in the browser: upload, analysis with a quality report, the quiz, a results page with metal tiers, styles and gemstones, a shareable result card and saved results. The camera is the next milestone (see [Project status](#project-status)).
 
 ```mermaid
 flowchart LR
@@ -34,6 +34,7 @@ flowchart LR
 3. The colour engine converts the samples to **CIELAB**. **Depth** comes mostly from lightness and is expressed as an approximate value on the [Monk Skin Tone scale](https://skintone.google/); **undertone** comes from the hue angle.
 4. A short **quiz** (vein colour, skin in daylight, gold vs silver, white vs cream) is combined with the photo. When the two disagree, or the photo is unclear, confidence drops and the result says so.
 5. A **rules engine** over validated JSON data turns the result into metal tiers (best, also good, use with care), style suggestions and gemstones. When it isn't confident, it shows both warm and cool metals instead of guessing.
+6. A **result card** (Story 1080 × 1920 or Square 1080 × 1080 PNG, English or Albanian) is drawn on a canvas in the browser, with no photo on it, to download or share. **"Remember this result"** keeps the numbers (never the photo) in this browser, up to 20, listed on a "My results" page where each can be opened or deleted.
 
 ## Honest limitations
 
@@ -49,7 +50,7 @@ Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS 4 · 
 
 ## Project status
 
-Current release: **v0.2.0**. The full flow works on the device: photo upload and analysis with a quality report, the quiz, and the results page (undertone, depth, confidence, metals, styles and gemstones); the shareable result card comes next.
+Current release: **v0.2.0**. The full flow works on the device: photo upload and analysis with a quality report, the quiz, the results page (undertone, depth, confidence, metals, styles and gemstones), a shareable result card and saved results; the camera comes next.
 
 - [x] Repository, tooling, CI and release automation
 - [x] Colour engine (sRGB → CIELAB, chroma, hue, ITA)
@@ -60,7 +61,7 @@ Current release: **v0.2.0**. The full flow works on the device: photo upload and
 - [x] Visual design, site layout and landing page with photo upload (English and Albanian)
 - [x] On-device photo analysis with a quality report; the photo is discarded right after
 - [x] Results page: profile, confidence, metals with swatches, styles, gemstones (English and Albanian)
-- [ ] Shareable result card and "remember this result"
+- [x] Shareable result card and "remember this result" (English and Albanian)
 - [ ] Live camera capture and white-paper calibration flow
 - [ ] Full English/Albanian interface, accessibility pass and privacy page
 - [ ] Public deployment and v1.0.0

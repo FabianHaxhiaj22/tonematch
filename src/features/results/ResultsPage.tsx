@@ -5,7 +5,11 @@ import { useMemo } from "react";
 import { CONTAINER_NARROW } from "@/components/layout/container";
 import { FlowSteps } from "@/components/layout/FlowSteps";
 import { MotionRoot } from "@/components/motion/MotionRoot";
-import { buildResultsView } from "@/lib/results";
+import { BUTTON_TEXT } from "@/components/ui/buttons";
+import { RememberResult } from "@/features/saved/RememberResult";
+import { useT } from "@/i18n/useT";
+import { buildViewFromInput, resultInput } from "@/lib/results";
+import { toSavedContent } from "@/lib/saved";
 import { selectSummary, useAnalysisStore } from "@/store/analysis";
 import { useFlowStore } from "@/store/flow";
 import { useQuizStore } from "@/store/quiz";
@@ -17,17 +21,23 @@ import { StartWithPhoto } from "./StartWithPhoto";
  * /results (M6b-2). Built in the browser from what this tab holds: the numbers kept from the
  * photo analysis and the quiz answers (both memory only). Without an analysis (a reload, or
  * arriving here directly) it asks the user to start with a photo. Changing an answer and coming
- * back recomputes the results.
+ * back recomputes the results. "Remember this result" saves the same numbers (M6c), and opening
+ * them on /my-results rebuilds the same view.
  */
 export function ResultsPage() {
+  const t = useT();
   const router = useRouter();
   const summary = useAnalysisStore(selectSummary);
   const answers = useQuizStore((s) => s.answers);
   const startOver = useFlowStore((s) => s.startOver);
-  const view = useMemo(
-    () => (summary ? buildResultsView(summary, answers, RECOMMEND_DATA) : null),
-    [summary, answers],
-  );
+  const result = useMemo(() => {
+    if (!summary) return null;
+    const input = resultInput(summary, answers);
+    return {
+      view: buildViewFromInput(input, summary.skin, RECOMMEND_DATA),
+      saved: toSavedContent(input, summary.skin, answers),
+    };
+  }, [summary, answers]);
 
   function startAgain() {
     startOver();
@@ -37,9 +47,17 @@ export function ResultsPage() {
   return (
     <>
       <FlowSteps current="result" />
-      {view ? (
+      {result ? (
         <MotionRoot>
-          <ResultsView view={view} onStartAgain={startAgain} />
+          <ResultsView
+            view={result.view}
+            remember={<RememberResult content={result.saved} />}
+            endAction={
+              <button type="button" onClick={startAgain} className={BUTTON_TEXT}>
+                {t("results.startAgain")}
+              </button>
+            }
+          />
         </MotionRoot>
       ) : (
         <div className={`${CONTAINER_NARROW} py-12 md:py-20`}>
