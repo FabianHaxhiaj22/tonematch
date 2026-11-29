@@ -245,7 +245,7 @@
   },
   "share": {
     "title": "Ndaje rezultatin",
-    "intro": "Një pamje e rezultatit tënd, e krijuar në këtë pajisje. Fotoja jote nuk është në të.",
+    "intro": "Një pamje e rezultatit tënd, e krijuar në këtë pajisje. Fotoja jote nuk përfshihet.",
     "format": "Formati",
     "story": "Story",
     "storyHint": "1080 × 1920, për story",
@@ -255,7 +255,7 @@
     "preparing": "Po përgatitet karta…",
     "failed": "Karta nuk mund të krijohej në këtë shfletues.",
     "download": "Shkarko",
-    "share": "Ndaj",
+    "share": "Ndaje",
     "shareTitle": "Rezultati im në ToneMatch",
     "card": {
       "eyebrow": "Rezultati yt",
@@ -266,7 +266,7 @@
   "saved": {
     "remember": {
       "action": "Ruaje këtë rezultat",
-      "note": "Ruhen vetëm numrat (kurrë fotoja jote) në këtë shfletues.",
+      "note": "Ruhen vetëm numrat, jo fotoja jote, në këtë shfletues.",
       "limit": "Mbahen {max} rezultatet më të fundit.",
       "done": "U ruajt në këtë shfletues",
       "open": "Shiko rezultatet e ruajtura",
@@ -280,9 +280,9 @@
       "listLabel": "Rezultatet e ruajtura",
       "confidence": "Besueshmëria {value}%",
       "open": "Hap",
-      "openLabel": "Hap rezultatin e {date}",
+      "openLabel": "Hap rezultatin e ruajtur më {date}",
       "delete": "Fshi",
-      "deleteLabel": "Fshi rezultatin e {date}",
+      "deleteLabel": "Fshi rezultatin e ruajtur më {date}",
       "deleted": "Rezultati u fshi.",
       "deleteAll": "Fshi të gjitha",
       "allDeleted": "Të gjitha rezultatet e ruajtura u fshinë.",
@@ -293,8 +293,8 @@
       }
     },
     "dialog": {
-      "title": "T’i fshij të gjitha rezultatet e ruajtura?",
-      "body": "Kjo i heq të gjitha rezultatet e ruajtura nga ky shfletues. Nuk mund të zhbëhet.",
+      "title": "Të fshihen të gjitha rezultatet e ruajtura?",
+      "body": "Kjo i heq të gjitha rezultatet e ruajtura nga ky shfletues. Ky veprim nuk mund të kthehet mbrapsht.",
       "confirm": "Fshi të gjitha",
       "cancel": "Anulo"
     },
