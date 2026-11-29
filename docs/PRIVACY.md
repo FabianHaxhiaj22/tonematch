@@ -13,6 +13,7 @@
 | Share card PNG (M6c, D-040) | Drawn on a canvas in the browser from the result's strings and colours (no photo, no MST value); offered as a download or to the system share sheet | Not stored by the app. The object URL is revoked when the card is replaced or the page is left. The downloaded file is the user's |
 | Web Share (M6c) | Only when the user taps **Share** (shown only if the browser can share files): the PNG goes to the share target the user picks in their system sheet | The app doesn't see or record what happens next; cancelling sends nothing |
 | Colour-theme preference ("light" or "dark") | Stays in the browser | In `localStorage` (`tm-theme`) only after the user picks Light or Dark; removed when they pick System (D-037) |
+| Contact (`/contact`, M6d, D-041) | A `mailto:` link: the user’s own email app opens with our address; the page has no form and sends nothing itself | Nothing in the app. Emails reach the owners’ mailbox only if the user sends one; the page asks people not to send photos |
 | Numbers + quiz answers (Phase 2, opt-in) | Sent to `/api/explain` → Claude API, for the AI explanation | Not logged by the app |
 
 Never collected: images, race or ethnicity, names, account data (until Phase 3).

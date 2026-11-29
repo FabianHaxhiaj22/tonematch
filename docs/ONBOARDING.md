@@ -114,6 +114,8 @@ pnpm build
 pnpm exec playwright install chromium # once (Ubuntu/Debian: add --with-deps)
 pnpm e2e                              # runs against the production build
 ```
+Not part of CI: `pnpm content:check` lists copy still marked as a placeholder (`⟦…⟧`, e.g. bios on `/about`, the contact address); `--strict` fails while any remain, which must pass before v1.0.0 (SPEC §14).
+
 Dev server: `pnpm dev` → http://localhost:3000. Dev-only debug pages live under `/dev/…` (`page.dev.tsx`, e.g. `/dev/landmarks` from M2) and don't exist in production builds.
 
 ## 7. Workflow
