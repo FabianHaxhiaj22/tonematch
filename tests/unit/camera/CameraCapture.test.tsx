@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { CameraCapture } from "@/features/camera/CameraCapture";
 import { setAnalyserForTests } from "@/features/analyze/runAnalysis";
 import type { PreviewCheck } from "@/lib/camera";
@@ -33,12 +33,12 @@ let enumerateDevices: ReturnType<typeof vi.fn>;
 let tracks: FakeTrack[];
 let previews: PreviewCall[];
 let drawImage: ReturnType<typeof vi.fn>;
-let play: ReturnType<typeof vi.fn>;
+let play: Mock<() => Promise<void>>;
 
 const READY: PreviewCheck = {
   faces: 1,
   issues: [],
-  face: { box: { x: 0.3, y: 0.25, width: 0.4, height: 0.5 }, sideLumaRatio: 0.95 },
+  face: { box: { x: 0.3, y: 0.25, width: 0.4, height: 0.5 }, cheekLightnessDiff: 1 },
 };
 const NO_FACE: PreviewCheck = { faces: 0, issues: [], face: null };
 

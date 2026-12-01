@@ -45,11 +45,13 @@ export function CalibrationStep({
   summary,
   onUse,
   onSkip,
+  onChooseAnother,
 }: {
   photo: FlowPhoto;
   summary: PhotoSummary;
   onUse: (calibrated: PhotoSummary) => void;
   onSkip: () => void;
+  onChooseAnother: () => void;
 }) {
   const t = useT();
   const [state, setState] = useState<StepState>({ name: "idle" });
@@ -178,6 +180,9 @@ export function CalibrationStep({
           className={state.name === "measured" ? BUTTON_TEXT : BUTTON_PRIMARY}
         >
           {t("analyze.calibrate.skip")}
+        </button>
+        <button type="button" onClick={onChooseAnother} className={BUTTON_TEXT}>
+          {t("analyze.another")}
         </button>
       </div>
     </div>

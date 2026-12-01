@@ -94,10 +94,10 @@ describe("camera constraints and devices", () => {
 
 const face = (
   box: Partial<NonNullable<PreviewCheck["face"]>["box"]> = {},
-  ratio: number | null = 0.95,
+  diff: number | null = 1,
 ) => ({
   box: { x: 0.3, y: 0.25, width: 0.4, height: 0.5, ...box },
-  sideLumaRatio: ratio,
+  cheekLightnessDiff: diff,
 });
 const check = (over: Partial<PreviewCheck> = {}): PreviewCheck => ({
   faces: 1,
@@ -120,12 +120,12 @@ describe("hintFor (live hints, D-042)", () => {
     ["face too high", check({ face: face({ y: 0 }) }), "centre"],
     ["too dark", check({ issues: ["TOO_DARK"] }), "dark"],
     ["too bright", check({ issues: ["TOO_BRIGHT"] }), "bright"],
-    ["side light", check({ face: face({}, 0.6) }), "window"],
+    ["side light (one cheek darker)", check({ face: face({}, 12) }), "window"],
     ["lamp colour", check({ issues: ["COLOR_CAST"] }), "window"],
     ["head turned", check({ issues: ["HEAD_TILTED"] }), "straight"],
     ["blur alone is ignored", check({ issues: ["BLURRY"] }), "ready"],
     ["all good", check(), "ready"],
-    ["halves too small to judge", check({ face: face({}, null) }), "ready"],
+    ["cheeks too small to judge", check({ face: face({}, null) }), "ready"],
   ])("%s → %s", (_, c, hint) => {
     expect(hintFor(c)).toBe(hint);
   });

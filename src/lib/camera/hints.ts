@@ -7,7 +7,7 @@ import type { QualityCode } from "@/lib/analysis/quality";
 import {
   FACE_MAX_CENTRE_OFFSET_FRACTION,
   FACE_MAX_WIDTH_FRACTION,
-  FACE_MIN_SIDE_LUMA_RATIO,
+  FACE_MAX_CHEEK_LIGHTNESS_DIFF,
   HINT_STABLE_CHECKS,
   PREVIEW_CHECK_DUTY_FACTOR,
   PREVIEW_CHECK_MAX_INTERVAL_MS,
@@ -26,8 +26,8 @@ export type PreviewCheck = {
   /** The single face, when there is exactly one. */
   face: {
     box: NormalizedBox;
-    /** Darker face half's median luma ÷ brighter half's; null when the halves are too small. */
-    sideLumaRatio: number | null;
+    /** |ΔL*| between the cheeks' median lightness; null when the cheeks are too small to judge. */
+    cheekLightnessDiff: number | null;
   } | null;
 };
 
@@ -59,7 +59,8 @@ export function hintFor(check: PreviewCheck): CameraHint {
   if (face && offCentre(face.box)) return "centre";
   if (has("TOO_DARK")) return "dark";
   if (has("TOO_BRIGHT")) return "bright";
-  const uneven = face?.sideLumaRatio != null && face.sideLumaRatio < FACE_MIN_SIDE_LUMA_RATIO;
+  const uneven =
+    face?.cheekLightnessDiff != null && face.cheekLightnessDiff > FACE_MAX_CHEEK_LIGHTNESS_DIFF;
   if (uneven || has("COLOR_CAST")) return "window";
   if (has("HEAD_TILTED")) return "straight";
   return "ready";

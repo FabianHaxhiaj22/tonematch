@@ -260,6 +260,15 @@ describe("PhotoStep (/analyze)", () => {
     expect(calibrations[0]!.point).toEqual({ x: 0.46, y: 0.54 });
   });
 
+  it("calibration step: 'Choose another photo' releases it and goes back to the picker", async () => {
+    await reachCalibration();
+    fireEvent.click(screen.getByRole("button", { name: "Choose another photo" }));
+    expect(useFlowStore.getState().photo).toBeNull();
+    expect(useAnalysisStore.getState().phase).toEqual({ status: "idle" });
+    expect(h1()).toHaveTextContent("Choose a photo");
+    expect(push).not.toHaveBeenCalled();
+  });
+
   it("calibration by keyboard without moving checks the centre", async () => {
     await reachCalibration();
     fireEvent.click(photoButton(), { detail: 0 });

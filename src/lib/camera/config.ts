@@ -2,6 +2,7 @@
  * Live camera capture (M7, SPEC §3, D-042). Named, commented constants only (SPEC §15 rule 8).
  * Timing and size values are heuristics chosen for mid-range and low-end phones.
  */
+import { CHEEK_DISAGREEMENT_DELTA_E } from "@/lib/analysis/config";
 
 /**
  * Camera request: the front camera, at most about Full HD. The captured frame is downscaled to
@@ -51,17 +52,19 @@ export const FACE_MAX_WIDTH_FRACTION = 0.8;
 export const FACE_MAX_CENTRE_OFFSET_FRACTION = 0.18;
 
 /**
- * Uneven light: the darker half of the face (left vs right of the nose) has a median luma below
- * this fraction of the brighter half. Side light from a window or lamp often gives 0.6–0.7; a face
- * lit from the front stays above 0.8. Heuristic; calibrate on real phones.
+ * Uneven light: the cheeks' median lightness differs by more than this (|ΔL*|). The same number
+ * as the analysis' cheek-disagreement limit (CHEEK_DISAGREEMENT_DELTA_E, ΔE 6), applied to the
+ * lightness part only, so the hint asks to face the window for the side light that the analysis
+ * would count against the photo. (A first version compared the two halves of the whole face
+ * oval; hair and jaw shadow made a studio portrait read as side-lit, D-042.)
  */
-export const FACE_MIN_SIDE_LUMA_RATIO = 0.75;
+export const FACE_MAX_CHEEK_LIGHTNESS_DIFF = CHEEK_DISAGREEMENT_DELTA_E;
 
 /**
- * Fewest face pixels per half needed to judge uneven light; below this (a tiny face in a small
+ * Fewest pixels per cheek needed to judge uneven light; below this (a small face in the 320 px
  * preview frame) the check is skipped.
  */
-export const FACE_SIDE_MIN_PIXELS = 50;
+export const FACE_CHEEK_MIN_PIXELS = 40;
 
 /** JPEG quality for the captured frame. 0.95 keeps colour blocks smooth; the file stays small. */
 export const CAPTURE_JPEG_QUALITY = 0.95;

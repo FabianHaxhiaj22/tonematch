@@ -203,6 +203,7 @@ export function PhotoStep() {
                   summary={view.phase.summary}
                   onUse={finish}
                   onSkip={() => finish()}
+                  onChooseAnother={chooseAnother}
                 />
               </div>
             </>

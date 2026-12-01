@@ -1,13 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { FACE_OVAL_RING } from "@/lib/analysis/config";
-import { checkPreviewFrame, sideLumaRatio } from "@/lib/camera/preview";
+import { CHEEK_DISAGREEMENT_DELTA_E } from "@/lib/analysis/config";
+import { sampleSkin } from "@/lib/analysis/sampler";
 import { hintFor } from "@/lib/camera";
-import { noisy, solidImage, syntheticPoseFace } from "../analysis/helpers";
+import { checkPreviewFrame, cheekLightnessDiff } from "@/lib/camera/preview";
+import {
+  loadFixtureImage,
+  loadFixtureLandmarks,
+  noisy,
+  solidImage,
+  syntheticPoseFace,
+  toPixels,
+} from "../analysis/helpers";
 
 const SKIN = { r: 196, g: 150, b: 124 };
 const WALL = { r: 128, g: 128, b: 128 };
 
-/** A 240 × 320 preview frame with a frontal face, lit evenly or from one side. */
+/** A 240 × 320 preview frame with a frontal face, lit evenly or with the left half shaded. */
 function frame(opts: { faceWidthFraction?: number; shade?: number } = {}) {
   const shade = opts.shade ?? 1;
   const tex = noisy(SKIN, 6);
@@ -20,7 +28,7 @@ function frame(opts: { faceWidthFraction?: number; shade?: number } = {}) {
       faceWidthFraction: opts.faceWidthFraction ?? 0.55,
       skin: (x, y) => {
         const c = tex(x, y);
-        const k = x < 120 ? shade : 1; // left half darker
+        const k = x < 120 ? shade : 1;
         return { r: Math.round(c.r * k), g: Math.round(c.g * k), b: Math.round(c.b * k) };
       },
     },
@@ -35,14 +43,14 @@ describe("checkPreviewFrame (live check in the worker, D-042)", () => {
     expect(c.faces).toBe(1);
     expect(c.issues).not.toContain("FACE_TOO_SMALL");
     expect(c.face!.box.x + c.face!.box.width / 2).toBeCloseTo(0.5, 1);
-    expect(c.face!.sideLumaRatio).toBeGreaterThan(0.9);
+    expect(c.face!.cheekLightnessDiff).toBeLessThan(2);
     expect(hintFor(c)).toBe("ready");
   });
 
-  it("a face in side light: the darker half is reported, and the hint says to face the window", () => {
-    const f = frame({ shade: 0.55 });
+  it("side light: one cheek much darker, and the hint says to face the window", () => {
+    const f = frame({ shade: 0.6 });
     const c = checkPreviewFrame(f.img, f.faces);
-    expect(c.face!.sideLumaRatio).toBeLessThan(0.7);
+    expect(c.face!.cheekLightnessDiff).toBeGreaterThan(10);
     expect(hintFor(c)).toBe("window");
   });
 
@@ -75,17 +83,18 @@ describe("checkPreviewFrame (live check in the worker, D-042)", () => {
   });
 });
 
-describe("sideLumaRatio", () => {
-  it("is null when either half is too small to judge", () => {
-    const f = frame();
-    const oval = FACE_OVAL_RING.map((i) => f.landmarks[i]!);
-    expect(sideLumaRatio(f.img, oval, -10)).toBeNull(); // everything on the right
-    expect(sideLumaRatio(f.img, oval, 10_000)).toBeNull(); // everything on the left
+describe("cheekLightnessDiff", () => {
+  it("is null when the cheeks are too small to judge", () => {
+    const f = frame({ faceWidthFraction: 0.05 });
+    expect(cheekLightnessDiff(f.img, f.landmarks)).toBeNull();
   });
 
-  it("is null for a black face (no light to compare)", () => {
-    const f = frame();
-    const oval = FACE_OVAL_RING.map((i) => f.landmarks[i]!);
-    expect(sideLumaRatio(solidImage(240, 320, { r: 0, g: 0, b: 0 }), oval, 120)).toBeNull();
-  });
+  it("agrees with the analysis on the real portrait: side-lit, so the hint asks to face the window", () => {
+    // The NASA studio portrait is lit from one side: the analysis flags unevenLighting (cheek
+    // ΔE ≈ 10, ΔL* ≈ 8), so the live hint should say so too.
+    const img = loadFixtureImage();
+    const px = toPixels(loadFixtureLandmarks().faces[0]!.landmarks, img.width, img.height);
+    expect(sampleSkin(img, px).unevenLighting).toBe(true);
+    expect(cheekLightnessDiff(img, px)).toBeGreaterThan(CHEEK_DISAGREEMENT_DELTA_E);
+  }, 20_000);
 });
