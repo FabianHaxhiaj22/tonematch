@@ -1,8 +1,8 @@
 /**
  * The photo analysis on /analyze (M6b-1). Holds the progress while the worker runs and then the
  * result: a quality report and a numbers-only photo summary (src/lib/analysis/pipeline.ts). The
- * photo itself is released as soon as the analysis finishes (./flow), so after that this store
- * is all that's left of it. Memory only, never storage; gone on reload or "Start again".
+ * photo itself is released when the photo step ends (after the optional white-paper step, M7) or
+ * the user leaves /analyze (./flow), so after that this store is all that's left of it. Memory only, never storage; gone on reload or "Start again".
  */
 import { create } from "zustand";
 import type { BlockingReason, PhotoAnalysis } from "@/lib/analysis/pipeline";
@@ -36,6 +36,8 @@ type AnalysisState = {
   fail: (reason: AnalysisFailure) => void;
   /** "Analyse anyway": accept the warnings of a photo under review. */
   acceptWarnings: () => void;
+  /** White-paper calibration (M7): replace a usable result's summary with the calibrated one. */
+  applyCalibration: (summary: PhotoSummary) => void;
   reset: () => void;
 };
 
@@ -68,6 +70,10 @@ export const useAnalysisStore = create<AnalysisState>()((set, get) => ({
   acceptWarnings: () => {
     const { phase } = get();
     if (phase.status === "review") set({ phase: { ...phase, status: "done" } });
+  },
+  applyCalibration: (summary) => {
+    const { phase } = get();
+    if (phase.status === "done" || phase.status === "review") set({ phase: { ...phase, summary } });
   },
   reset: () => set({ phase: IDLE }),
 }));

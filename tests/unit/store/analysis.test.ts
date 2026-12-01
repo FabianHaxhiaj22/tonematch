@@ -1,6 +1,13 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { selectSummary, useAnalysisStore } from "@/store/analysis";
-import { NO_FACE, PASSED, SMALL_AND_DARK, SUMMARY, WARNINGS } from "../analyze/fakes";
+import {
+  CALIBRATED_SUMMARY,
+  NO_FACE,
+  PASSED,
+  SMALL_AND_DARK,
+  SUMMARY,
+  WARNINGS,
+} from "../analyze/fakes";
 
 const SIZE = { width: 1280, height: 1600 };
 const s = () => useAnalysisStore.getState();
@@ -51,6 +58,23 @@ describe("analysis store", () => {
     s().acceptWarnings();
     expect(s().phase.status).toBe("blocked");
     expect(selectSummary(s())).toBeNull();
+  });
+
+  it("applyCalibration replaces a usable result's summary, and nothing else (M7)", () => {
+    s().finish(PASSED, SIZE);
+    s().applyCalibration(CALIBRATED_SUMMARY);
+    expect(s().phase).toEqual({
+      status: "done",
+      warnings: [],
+      summary: CALIBRATED_SUMMARY,
+      size: SIZE,
+    });
+    s().finish(SMALL_AND_DARK, SIZE);
+    s().applyCalibration(CALIBRATED_SUMMARY);
+    expect(s().phase).toMatchObject({ status: "review", summary: CALIBRATED_SUMMARY });
+    s().finish(NO_FACE, SIZE);
+    s().applyCalibration(CALIBRATED_SUMMARY);
+    expect(s().phase).toEqual({ status: "blocked", reason: "NO_FACE", size: SIZE });
   });
 
   it("records failures", () => {

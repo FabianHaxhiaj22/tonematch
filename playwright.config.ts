@@ -1,11 +1,16 @@
 import { defineConfig, devices } from "@playwright/test";
+import { FAKE_CAMERA_FILE } from "./tests/e2e/support/fakeCamera";
 
 // E2E runs against the production build (`pnpm build` first), as in CI (SPEC §9.5).
 const PORT = 3100;
 const BASE_URL = `http://localhost:${PORT}`;
 
+/** Camera tests (M7) launch their own Chromium with a fake webcam playing a generated video. */
+const CAMERA_SPEC = /camera\.spec\.ts/;
+
 export default defineConfig({
   testDir: "tests/e2e",
+  globalSetup: "./tests/e2e/global-setup.ts",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
@@ -15,7 +20,26 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   // Chromium only for now; WebKit (mobile Safari) is added later (SPEC §9.5).
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] }, testIgnore: CAMERA_SPEC },
+    {
+      name: "camera",
+      testMatch: CAMERA_SPEC,
+      use: {
+        ...devices["Desktop Chrome"],
+        // The full Chromium build in headless mode: the default headless shell has no camera
+        // capture (getUserMedia rejects with NotSupportedError even with a fake device; D-042).
+        channel: "chromium",
+        launchOptions: {
+          // No --use-fake-ui-for-media-stream: tests grant or withhold the permission themselves.
+          args: [
+            "--use-fake-device-for-media-stream",
+            `--use-file-for-fake-video-capture=${FAKE_CAMERA_FILE}`,
+          ],
+        },
+      },
+    },
+  ],
   webServer: {
     command: `pnpm start --port ${PORT}`,
     url: BASE_URL,

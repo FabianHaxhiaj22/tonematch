@@ -262,3 +262,24 @@ describe("metalBackground", () => {
     expect(mixed).toContain("linear-gradient(135deg, #d4af37 0% 50%, #c0c0c0 50% 100%)");
   });
 });
+
+describe("ResultsPage: calibrated with white paper (M7)", () => {
+  const calibrated: PhotoSummary = {
+    ...WARM_SKIN,
+    evidence: { ...WARM_SKIN.evidence, calibrated: true },
+  };
+
+  it("says so under the confidence, which can go above the uncalibrated 85% cap", () => {
+    arrive(calibrated, all("warm"));
+    renderPage();
+    expect(screen.getByText("Colours corrected with white paper.")).toBeInTheDocument();
+    const percent = Number(main().querySelector("[data-percent]")!.getAttribute("data-percent"));
+    expect(percent).toBeGreaterThan(85);
+  });
+
+  it("an uncalibrated result doesn't mention it", () => {
+    arrive(WARM_SKIN, all("warm"));
+    renderPage();
+    expect(screen.queryByText("Colours corrected with white paper.")).not.toBeInTheDocument();
+  });
+});

@@ -6,6 +6,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page, type Request } from "@playwright/test";
 import { MODEL_PATHS } from "../../src/lib/models/paths";
+import { CALIBRATE_TITLE, calibrationPhoto, tapPhoto } from "./support/flow";
 import * as photos from "./support/photos";
 import { ANALYSIS_DONE_TIMEOUT_MS } from "./support/timeouts";
 
@@ -78,7 +79,7 @@ test.describe("loading the model", () => {
     expect(modelRequests).toEqual([]);
 
     await choose(page, photos.closeUp());
-    await expect(heading(page)).toHaveText("Your photo was analysed and removed", ANALYSIS_DONE);
+    await expect(heading(page)).toHaveText(CALIBRATE_TITLE, ANALYSIS_DONE);
     expect(modelRequests.length).toBeGreaterThan(0);
     for (const path of modelRequests) expect(path.startsWith(`${MODEL_PATHS.base}/`)).toBe(true);
   });
@@ -92,7 +93,7 @@ test.describe("loading the model", () => {
     expect(MODEL_PATHS.base).toMatch(/^\/models\/\d+\.\d+\.\d+-[0-9a-f]{8}$/);
   });
 
-  test("every request stays on this origin, through analysis and on to the quiz", async ({
+  test("every request stays on this origin, through analysis, calibration and on to the quiz", async ({
     page,
     baseURL,
   }) => {
@@ -102,9 +103,10 @@ test.describe("loading the model", () => {
       if (!url.startsWith(`${baseURL}/`) && !/^(data|blob):/.test(url)) foreign.push(url);
     });
     await page.goto("/");
-    await choose(page, photos.closeUp());
-    await expect(heading(page)).toHaveText("Your photo was analysed and removed", ANALYSIS_DONE);
-    await page.getByRole("link", { name: "Continue to the questions" }).click();
+    await choose(page, photos.withPaper());
+    await expect(heading(page)).toHaveText(CALIBRATE_TITLE, ANALYSIS_DONE);
+    await tapPhoto(page, photos.TAP.paper); // calibration runs in the worker too
+    await button(page, "Use these colours").click();
     await expect(page).toHaveURL("/quiz");
     await page.waitForLoadState("networkidle");
     expect(foreign).toEqual([]);
@@ -112,7 +114,7 @@ test.describe("loading the model", () => {
 });
 
 test.describe("status while analysing", () => {
-  test("shows each stage, then releases the photo", async ({ page }) => {
+  test("shows each stage; the photo is released when the photo step ends", async ({ page }) => {
     const release = await holdModels(page);
     await page.goto("/");
     await choose(page, photos.portrait());
@@ -127,7 +129,24 @@ test.describe("status while analysing", () => {
     release();
     await expect(heading(page)).toHaveText("Check your photo", ANALYSIS_DONE);
     await expect(preview(page)).toHaveCount(0);
+    // Still held, for the optional white-paper step (M7, D-042).
+    expect(await blobAlive(page, url!)).toBe(true);
+    await button(page, "Analyse anyway").click();
+    await expect(heading(page)).toHaveText(CALIBRATE_TITLE);
+    await expect(calibrationPhoto(page).locator("img")).toHaveAttribute("src", url!);
+    await button(page, "Skip this step").click();
+    await expect(page).toHaveURL("/quiz");
     expect(await blobAlive(page, url!)).toBe(false);
+  });
+
+  test("leaving /analyze on the white-paper step releases the photo", async ({ page }) => {
+    await page.goto("/analyze");
+    await choose(page, photos.closeUp());
+    await expect(heading(page)).toHaveText(CALIBRATE_TITLE, ANALYSIS_DONE);
+    const url = await calibrationPhoto(page).locator("img").getAttribute("src");
+    await page.getByRole("link", { name: "ToneMatch" }).click();
+    await expect(page).toHaveURL("/");
+    await expect.poll(() => blobAlive(page, url!)).toBe(false);
   });
 
   test("adds a note when the first download is slow", async ({ page }) => {
@@ -139,7 +158,7 @@ test.describe("status while analysing", () => {
     // SLOW_LOAD_MS (8 s) later:
     await expect(status(page)).toContainText("This is taking a while", { timeout: 15_000 });
     release();
-    await expect(heading(page)).toHaveText("Your photo was analysed and removed", ANALYSIS_DONE);
+    await expect(heading(page)).toHaveText(CALIBRATE_TITLE, ANALYSIS_DONE);
   });
 
   test("leaving the flow mid-analysis drops the photo and the analysis", async ({ page }) => {
@@ -157,15 +176,20 @@ test.describe("status while analysing", () => {
 });
 
 test.describe("quality report", () => {
-  test("a photo that passes: analysed and removed, then on to the questions", async ({ page }) => {
+  test("a photo that passes: the white-paper step, skipped, then on to the questions", async ({
+    page,
+  }) => {
     await page.goto("/analyze");
     await choose(page, photos.closeUp());
-    await expect(heading(page)).toHaveText("Your photo was analysed and removed", ANALYSIS_DONE);
+    await expect(heading(page)).toHaveText(CALIBRATE_TITLE, ANALYSIS_DONE);
     await expect(page.getByText("The photo passed every check.")).toBeVisible();
     await expect(heading(page)).toBeFocused();
     await axe(page);
-    await page.getByRole("link", { name: "Continue to the questions" }).click();
+    await button(page, "Skip this step").click();
     await expect(page).toHaveURL("/quiz");
+    await page.goBack();
+    await expect(heading(page)).toHaveText("Your photo was analysed and removed");
+    await expect(page.locator('img[src^="blob:"]')).toHaveCount(0);
   });
 
   test("warnings: 'Analyse anyway' goes on; coming back says the photo was removed", async ({
@@ -183,6 +207,8 @@ test.describe("quality report", () => {
     await axe(page);
 
     await button(page, "Analyse anyway").click();
+    await expect(heading(page)).toHaveText(CALIBRATE_TITLE);
+    await button(page, "Skip this step").click();
     await expect(page).toHaveURL("/quiz");
     await page.goBack();
     await expect(heading(page)).toHaveText("Your photo was analysed and removed");
@@ -196,7 +222,7 @@ test.describe("quality report", () => {
     await expect(heading(page)).toHaveText("Choose a photo");
     await expect(heading(page)).toBeFocused();
     await choose(page, photos.closeUp()); // the picker on /analyze works again
-    await expect(heading(page)).toHaveText("Your photo was analysed and removed", ANALYSIS_DONE);
+    await expect(heading(page)).toHaveText(CALIBRATE_TITLE, ANALYSIS_DONE);
   });
 
   test("a darkened photo is reported as too dark", async ({ page }) => {
@@ -227,6 +253,9 @@ test.describe("quality report", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "sq");
     await axe(page);
     await button(page, "Analizoje gjithsesi").click();
+    await expect(heading(page)).toHaveText("Korrigjo ngjyrat (opsionale)");
+    await axe(page);
+    await button(page, "Anashkalo këtë hap").click();
     await expect(heading(page)).toHaveText("Disa pyetje të shpejta");
   });
 
@@ -247,12 +276,12 @@ test.describe("image preparation", () => {
   test("applies EXIF orientation before analysis", async ({ page }) => {
     await page.goto("/analyze");
     await choose(page, photos.closeUp());
-    await expect(heading(page)).toHaveText("Your photo was analysed and removed", ANALYSIS_DONE);
+    await expect(heading(page)).toHaveText(CALIBRATE_TITLE, ANALYSIS_DONE);
     const upright = await analysedSize(page);
 
     await button(page, "Choose another photo").click();
     await choose(page, photos.exifRotated());
-    await expect(heading(page)).toHaveText("Your photo was analysed and removed", ANALYSIS_DONE);
+    await expect(heading(page)).toHaveText(CALIBRATE_TITLE, ANALYSIS_DONE);
     // Stored sideways with Orientation = 6: analysed upright, at the same size as the original.
     expect(await analysedSize(page)).toBe(upright);
     const [w, h] = upright!.split("x").map(Number);
@@ -262,7 +291,7 @@ test.describe("image preparation", () => {
     // found, which is why the size is what this test checks).
     await button(page, "Choose another photo").click();
     await choose(page, photos.sidewaysWithoutExif());
-    await expect(heading(page)).toHaveText("Your photo was analysed and removed", ANALYSIS_DONE);
+    await expect(heading(page)).toHaveText(CALIBRATE_TITLE, ANALYSIS_DONE);
     expect(await analysedSize(page)).toBe(`${h}x${w}`);
   });
 

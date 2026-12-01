@@ -14,7 +14,7 @@ ToneMatch reads the **depth** (light → deep) and **undertone** (cool, neutral 
 
 ## How it works
 
-The whole flow below runs in the browser: upload, analysis with a quality report, the quiz, a results page with metal tiers, styles and gemstones, a shareable result card and saved results. A guide to metals and undertones, an FAQ and About and Contact pages explain it. The camera is the next milestone (see [Project status](#project-status)).
+The whole flow below runs in the browser: a photo from your files or the live camera, analysis with a quality report, an optional colour correction with a sheet of white paper, the quiz, a results page with metal tiers, styles and gemstones, a shareable result card and saved results. A guide to metals and undertones, an FAQ and About and Contact pages explain it.
 
 ```mermaid
 flowchart LR
@@ -50,7 +50,7 @@ Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS 4 · 
 
 ## Project status
 
-Current release: **v0.3.0**. The full flow works on the device: photo upload and analysis with a quality report, the quiz, the results page (undertone, depth, confidence, metals, styles and gemstones), a shareable result card and saved results, plus a guide to metals and undertones, an FAQ, and About and Contact pages; the camera comes next.
+Current release: **v0.3.0**. The full flow works on the device: a photo from your files or the live camera, analysis with a quality report, optional white-paper calibration, the quiz, the results page (undertone, depth, confidence, metals, styles and gemstones), a shareable result card and saved results, plus a guide to metals and undertones, an FAQ, and About and Contact pages. Next: the full English/Albanian interface, an accessibility pass and the privacy page.
 
 - [x] Repository, tooling, CI and release automation
 - [x] Colour engine (sRGB → CIELAB, chroma, hue, ITA)
@@ -59,11 +59,11 @@ Current release: **v0.3.0**. The full flow works on the device: photo upload and
 - [x] Depth, undertone and confidence scoring, plus the undertone quiz (English and Albanian)
 - [x] Recommendation engine and data (metals, styles, gemstones)
 - [x] Visual design, site layout and landing page with photo upload (English and Albanian)
-- [x] On-device photo analysis with a quality report; the photo is discarded right after
+- [x] On-device photo analysis with a quality report; the photo is discarded as soon as the photo step ends
 - [x] Results page: profile, confidence, metals with swatches, styles, gemstones (English and Albanian)
 - [x] Shareable result card and "remember this result" (English and Albanian)
 - [x] Guide to metals and undertones, FAQ, About and Contact pages, site navigation (English and Albanian)
-- [ ] Live camera capture and white-paper calibration flow
+- [x] Live camera capture with live tips, and white-paper calibration (English and Albanian)
 - [ ] Full English/Albanian interface, accessibility pass and privacy page
 - [ ] Public deployment and v1.0.0
 - [ ] Later: face-shape advice, AR try-on preview, optional AI explanation (numbers only), multi-photo averaging

@@ -81,18 +81,32 @@ export function WarningsReport({
 }
 
 /** Shown after the photo was analysed: passed, or warnings accepted. */
-export function DoneReport({ accepted }: { accepted: boolean }) {
+/** "The photo passed every check" or "you chose to analyse it anyway". */
+export function CheckOutcome({ accepted }: { accepted: boolean }) {
+  const t = useT();
+  return (
+    <p className="flex items-start gap-3 text-lg">
+      {accepted ? (
+        <NoticeIcon className="mt-1 shrink-0 text-accent" />
+      ) : (
+        <CheckIcon className="mt-1 shrink-0 text-accent" />
+      )}
+      {accepted ? t("analyze.done.accepted") : t("analyze.done.passed")}
+    </p>
+  );
+}
+
+export function DoneReport({ accepted, calibrated }: { accepted: boolean; calibrated: boolean }) {
   const t = useT();
   return (
     <Reveal>
-      <p className="flex items-start gap-3 text-lg">
-        {accepted ? (
-          <NoticeIcon className="mt-1 shrink-0 text-accent" />
-        ) : (
+      <CheckOutcome accepted={accepted} />
+      {calibrated && (
+        <p className="mt-4 flex items-start gap-3 text-lg">
           <CheckIcon className="mt-1 shrink-0 text-accent" />
-        )}
-        {accepted ? t("analyze.done.accepted") : t("analyze.done.passed")}
-      </p>
+          {t("analyze.done.calibrated")}
+        </p>
+      )}
       <p className="mt-4 flex items-start gap-3 text-sm text-muted">
         <LockIcon className="mt-0.5 shrink-0 text-accent" />
         {t("analyze.done.body")}

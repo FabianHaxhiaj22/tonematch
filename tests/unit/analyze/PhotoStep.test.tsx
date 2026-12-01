@@ -6,21 +6,51 @@ import { setAnalyserForTests } from "@/features/analyze/runAnalysis";
 import { useAnalysisStore } from "@/store/analysis";
 import { useFlowStore } from "@/store/flow";
 import { useLocaleStore } from "@/store/locale";
-import { fakeAnalyser, NO_FACE, PASSED, SMALL_AND_DARK, type Call } from "./fakes";
+import {
+  CALIBRATED,
+  CALIBRATED_SUMMARY,
+  fakeAnalyser,
+  NO_FACE,
+  PASSED,
+  SMALL_AND_DARK,
+  type CalibrateCall,
+  type Call,
+} from "./fakes";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
 let calls: Call[];
+let calibrations: CalibrateCall[];
 const photo = () => new File(["x"], "me.jpg", { type: "image/jpeg" });
 const h1 = () => screen.getByRole("heading", { level: 1 });
 const flush = () => act(async () => {});
+const photoButton = () => screen.getByRole("button", { name: /Your photo: tap the white paper/ });
+
+/** The photo is 100 × 200 px on screen at the top-left corner (jsdom has no layout). */
+function placePhoto() {
+  const img = photoButton().querySelector("img")!;
+  vi.spyOn(img, "getBoundingClientRect").mockReturnValue({
+    left: 0,
+    top: 0,
+    width: 100,
+    height: 200,
+  } as DOMRect);
+}
+
+async function reachCalibration() {
+  const call = renderWithPhoto();
+  call.resolve(PASSED);
+  await flush();
+  placePhoto();
+}
 
 beforeEach(() => {
   vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:photo");
   vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
   const fake = fakeAnalyser();
   calls = fake.calls;
+  calibrations = fake.calibrations;
   setAnalyserForTests(fake.analyser);
   push.mockReset();
   act(() => {
@@ -78,15 +108,24 @@ describe("PhotoStep (/analyze)", () => {
     expect(screen.getByRole("status")).toHaveTextContent("This is taking a while.");
   });
 
-  it("a passed photo: removed, with a link on to the questions", async () => {
+  it("a passed photo: the optional white-paper step, then 'Skip' releases it and goes on", async () => {
     const call = renderWithPhoto();
     call.resolve(PASSED);
     await flush();
-    expect(h1()).toHaveTextContent("Your photo was analysed and removed");
+    expect(h1()).toHaveTextContent("Correct the colours (optional)");
     expect(h1()).toHaveFocus();
-    expect(screen.queryByRole("img")).not.toBeInTheDocument();
-    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:photo");
     expect(screen.getByText("The photo passed every check.")).toBeInTheDocument();
+    // The photo is still held for the tap, and nothing was released yet.
+    expect(photoButton()).toBeInTheDocument();
+    expect(URL.revokeObjectURL).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Skip this step" }));
+    expect(useFlowStore.getState().photo).toBeNull();
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:photo");
+    expect(push).toHaveBeenCalledWith("/quiz");
+    // Coming back: analysed and removed, uncalibrated.
+    expect(h1()).toHaveTextContent("Your photo was analysed and removed");
+    expect(screen.queryByText("Colours corrected with white paper.")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Continue to the questions" })).toHaveAttribute(
       "href",
       "/quiz",
@@ -107,11 +146,22 @@ describe("PhotoStep (/analyze)", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Analyse anyway" }));
     expect(useAnalysisStore.getState().phase.status).toBe("done");
-    expect(push).toHaveBeenCalledWith("/quiz");
-    expect(h1()).toHaveTextContent("Your photo was analysed and removed");
+    expect(push).not.toHaveBeenCalled();
+    expect(h1()).toHaveTextContent("Correct the colours (optional)");
     expect(
       screen.getByText("You chose to analyse it anyway, so your result will be less certain."),
     ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Skip this step" }));
+    expect(push).toHaveBeenCalledWith("/quiz");
+  });
+
+  it("'Analyse anyway' without the photo (released meanwhile) goes straight to the quiz", async () => {
+    const call = renderWithPhoto();
+    call.resolve(SMALL_AND_DARK);
+    await flush();
+    act(() => useFlowStore.getState().clearPhoto());
+    fireEvent.click(screen.getByRole("button", { name: "Analyse anyway" }));
+    expect(push).toHaveBeenCalledWith("/quiz");
   });
 
   it("warnings: 'Choose another photo' goes back to the picker", async () => {
@@ -145,7 +195,7 @@ describe("PhotoStep (/analyze)", () => {
     expect(calls).toHaveLength(2);
     calls[1]!.resolve(PASSED);
     await flush();
-    expect(h1()).toHaveTextContent("Your photo was analysed and removed");
+    expect(h1()).toHaveTextContent("Correct the colours (optional)");
   });
 
   it("an unreadable photo says so and offers another", async () => {
@@ -165,6 +215,102 @@ describe("PhotoStep (/analyze)", () => {
       "data-analysed-size",
       "768x880",
     );
+  });
+
+  it("offers the camera next to the upload", () => {
+    render(<PhotoStep />);
+    expect(screen.getByRole("heading", { name: "Use your camera" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Take a photo" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Choose a photo")).toBeInTheDocument();
+  });
+
+  it("calibration: a tap is sent as fractions of the photo; before/after; 'Use these colours'", async () => {
+    await reachCalibration();
+    fireEvent.click(photoButton(), { detail: 1, clientX: 25, clientY: 150 });
+    expect(screen.getByRole("status")).toHaveTextContent("Checking the paper…");
+    expect(calibrations).toHaveLength(1);
+    expect(calibrations[0]!.point).toEqual({ x: 0.25, y: 0.75 });
+    expect(calibrations[0]!.photo).toBe(useFlowStore.getState().photo!.file);
+    expect(screen.getByTestId("calibration-marker")).toHaveStyle({ left: "25%", top: "75%" });
+
+    calibrations[0]!.resolve(CALIBRATED);
+    await flush();
+    expect(screen.getByRole("status")).toHaveTextContent("The colours are corrected.");
+    expect(screen.getByText("Before and after")).toBeInTheDocument();
+    expect(screen.getByText("Paper")).toBeInTheDocument();
+    expect(screen.getByText("Your skin")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Use these colours" }));
+    const phase = useAnalysisStore.getState().phase;
+    expect(phase.status === "done" && phase.summary).toEqual(CALIBRATED_SUMMARY);
+    expect(useFlowStore.getState().photo).toBeNull();
+    expect(push).toHaveBeenCalledWith("/quiz");
+    expect(h1()).toHaveTextContent("Your photo was analysed and removed");
+    expect(screen.getByText("Colours corrected with white paper.")).toBeInTheDocument();
+  });
+
+  it("calibration by keyboard: arrows move the marker, Enter checks that point", async () => {
+    await reachCalibration();
+    const button = photoButton();
+    fireEvent.keyDown(button, { key: "ArrowLeft" });
+    fireEvent.keyDown(button, { key: "ArrowDown" });
+    fireEvent.keyDown(button, { key: "Tab" }); // not a move: ignored
+    expect(screen.getByTestId("calibration-marker")).toHaveStyle({ left: "46%", top: "54%" });
+    fireEvent.click(button, { detail: 0 }); // what Enter/Space dispatch
+    expect(calibrations[0]!.point).toEqual({ x: 0.46, y: 0.54 });
+  });
+
+  it("calibration step: 'Choose another photo' releases it and goes back to the picker", async () => {
+    await reachCalibration();
+    fireEvent.click(screen.getByRole("button", { name: "Choose another photo" }));
+    expect(useFlowStore.getState().photo).toBeNull();
+    expect(useAnalysisStore.getState().phase).toEqual({ status: "idle" });
+    expect(h1()).toHaveTextContent("Choose a photo");
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("calibration by keyboard without moving checks the centre", async () => {
+    await reachCalibration();
+    fireEvent.click(photoButton(), { detail: 0 });
+    expect(calibrations[0]!.point).toEqual({ x: 0.5, y: 0.5 });
+  });
+
+  it.each([
+    ["ON_FACE", "That's your face. Tap the white paper instead."],
+    ["TOO_DARK", "That spot is too dark to use as white."],
+    ["CLIPPED", "That spot is so bright that its colour is lost."],
+    ["GAINS_OUT_OF_RANGE", "That spot doesn't look like white paper."],
+    ["OUTSIDE_IMAGE", "That spot doesn't look like white paper."],
+    ["NOT_ANALYSED", "We couldn't check that spot."],
+  ] as const)("calibration rejects %s with a friendly message", async (reason, text) => {
+    await reachCalibration();
+    fireEvent.click(photoButton(), { detail: 1, clientX: 50, clientY: 50 });
+    calibrations[0]!.resolve({ ok: false, reason });
+    await flush();
+    expect(screen.getByRole("status")).toHaveTextContent(text);
+    expect(screen.queryByRole("button", { name: "Use these colours" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Skip this step" })).toBeInTheDocument();
+  });
+
+  it("calibration: a worker failure is reported, and the next tap tries again", async () => {
+    await reachCalibration();
+    fireEvent.click(photoButton(), { detail: 1, clientX: 50, clientY: 50 });
+    calibrations[0]!.reject(new Error("crashed"));
+    await flush();
+    expect(screen.getByRole("status")).toHaveTextContent("We couldn't check that spot.");
+    fireEvent.keyDown(photoButton(), { key: "ArrowUp" });
+    expect(screen.getByRole("status")).toHaveTextContent("");
+    fireEvent.click(photoButton(), { detail: 1, clientX: 10, clientY: 10 });
+    expect(calibrations).toHaveLength(2);
+  });
+
+  it("calibration: taps while a check runs are ignored", async () => {
+    await reachCalibration();
+    fireEvent.click(photoButton(), { detail: 1, clientX: 50, clientY: 50 });
+    fireEvent.click(photoButton(), { detail: 1, clientX: 60, clientY: 60 });
+    fireEvent.keyDown(photoButton(), { key: "ArrowUp" }); // moves the marker, keeps checking
+    expect(calibrations).toHaveLength(1);
+    expect(screen.getByRole("status")).toHaveTextContent("Checking the paper…");
   });
 
   it("speaks Albanian", async () => {

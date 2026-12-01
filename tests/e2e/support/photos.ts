@@ -121,3 +121,75 @@ export function withExifOrientation(jpg: Buffer, orientation: number): Buffer {
   header.writeUInt16BE(payload.length + 2, 2);
   return Buffer.concat([jpg.subarray(0, 2), header, payload, jpg.subarray(2)]);
 }
+
+// ─── M7: calibration targets and the fake camera frame (D-042) ──────────────────────────────
+
+/** A rectangle in fractions of the image, filled with one colour. */
+type Patch = { x0: number; y0: number; x1: number; y1: number; rgb: [number, number, number] };
+
+/**
+ * Pasted next to the face, below the shoulders' line: a sheet of white paper, a dark card (too
+ * dark to calibrate) and a glare spot (clipped). None touches the face. The whole frame, paper
+ * included, is then tinted by WARM_LIGHT, so the paper shows the scene's light the way real paper
+ * would, and calibration takes the tint out of the skin too.
+ */
+export const PATCHES = {
+  paper: { x0: 0.04, y0: 0.72, x1: 0.28, y1: 0.95, rgb: [240, 240, 240] },
+  dark: { x0: 0.74, y0: 0.8, x1: 0.96, y1: 0.95, rgb: [34, 33, 36] },
+  glare: { x0: 0.8, y0: 0.04, x1: 0.96, y1: 0.16, rgb: [255, 255, 255] },
+} satisfies Record<string, Patch>;
+
+/** Where to tap each patch, and the face (fractions of the image, for both helpers below). */
+export const TAP = {
+  paper: { x: 0.16, y: 0.84 },
+  dark: { x: 0.85, y: 0.88 },
+  glare: { x: 0.88, y: 0.1 },
+  face: { x: 0.5, y: 0.42 },
+} as const;
+
+function crop(src: Rgba, x0: number, y0: number, w: number, h: number): Rgba {
+  const data = new Uint8Array(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    const from = ((y0 + y) * src.width + x0) * 4;
+    data.set(src.data.subarray(from, from + w * 4), y * w * 4);
+  }
+  return { width: w, height: h, data };
+}
+
+function paste(img: Rgba, patches: readonly Patch[]): Rgba {
+  for (const p of patches) {
+    for (let y = Math.round(p.y0 * img.height); y < Math.round(p.y1 * img.height); y++) {
+      for (let x = Math.round(p.x0 * img.width); x < Math.round(p.x1 * img.width); x++) {
+        img.data.set([...p.rgb, 255], (y * img.width + x) * 4);
+      }
+    }
+  }
+  return img;
+}
+
+/**
+ * Per-channel factors of a mild warm lamp (blue down 12%): enough for a visible before/after on
+ * the white-paper step, below the colour-cast warning (checked on the fixture: no COLOR_CAST).
+ */
+export const WARM_LIGHT = [1, 0.97, 0.88] as const;
+
+function tint(img: Rgba, k: readonly [number, number, number]): Rgba {
+  for (let i = 0; i < img.data.length; i += 4) {
+    img.data[i] = Math.round(img.data[i]! * k[0]);
+    img.data[i + 1] = Math.round(img.data[i + 1]! * k[1]);
+    img.data[i + 2] = Math.round(img.data[i + 2]! * k[2]);
+  }
+  return img;
+}
+
+/**
+ * The portrait cropped to 3 : 4 around the face (768 × 1024, the face's width as in closeUp, so no
+ * quality warnings), with the three patches, under WARM_LIGHT. Used as the fake camera's picture.
+ */
+export function cameraFrame(): Rgba {
+  const src = decodeFixture();
+  return tint(paste(crop(src, 256, 80, 768, 1024), Object.values(PATCHES)), WARM_LIGHT);
+}
+
+/** The camera frame as an uploaded JPEG: for calibration tests without the camera. */
+export const withPaper = (): TestPhoto => photo("with-paper.jpg", encode(cameraFrame()));

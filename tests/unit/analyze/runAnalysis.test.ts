@@ -2,10 +2,23 @@ import { act } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SLOW_LOAD_MS } from "@/features/analyze/config";
 import { LandmarkerError } from "@/features/analyze/landmarkerClient";
-import { retryAnalysis, runAnalysis, setAnalyserForTests } from "@/features/analyze/runAnalysis";
+import {
+  finishPhotoStep,
+  getAnalyser,
+  retryAnalysis,
+  runAnalysis,
+  setAnalyserForTests,
+} from "@/features/analyze/runAnalysis";
 import { useAnalysisStore } from "@/store/analysis";
 import { useFlowStore } from "@/store/flow";
-import { fakeAnalyser, PASSED, SMALL_AND_DARK, type Call } from "./fakes";
+import {
+  CALIBRATED_SUMMARY,
+  fakeAnalyser,
+  NO_FACE,
+  PASSED,
+  SMALL_AND_DARK,
+  type Call,
+} from "./fakes";
 
 let calls: Call[];
 const phase = () => useAnalysisStore.getState().phase;
@@ -33,7 +46,7 @@ afterEach(() => {
 });
 
 describe("runAnalysis", () => {
-  it("sends the photo file, follows the stages and releases the photo when done", async () => {
+  it("sends the photo file, follows the stages and keeps a usable photo for the white-paper step", async () => {
     const p = choose();
     const run = runAnalysis(p);
     expect(calls).toHaveLength(1);
@@ -43,8 +56,47 @@ describe("runAnalysis", () => {
     calls[0]!.resolve(SMALL_AND_DARK, { width: 1200, height: 1600 });
     await run;
     expect(phase()).toMatchObject({ status: "review", size: { width: 1200, height: 1600 } });
+    expect(flowPhoto()).toBe(p);
+    expect(URL.revokeObjectURL).not.toHaveBeenCalled();
+  });
+
+  it("releases a blocked photo at once", async () => {
+    const p = choose();
+    const run = runAnalysis(p);
+    calls[0]!.resolve(NO_FACE);
+    await run;
+    expect(phase()).toMatchObject({ status: "blocked", reason: "NO_FACE" });
     expect(flowPhoto()).toBeNull();
     expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:x");
+  });
+
+  it("finishPhotoStep: keeps a calibrated summary if given, then releases the photo", async () => {
+    const p = choose();
+    const run = runAnalysis(p);
+    calls[0]!.resolve(PASSED);
+    await run;
+    finishPhotoStep(CALIBRATED_SUMMARY);
+    expect(phase()).toMatchObject({ status: "done", summary: CALIBRATED_SUMMARY });
+    expect(flowPhoto()).toBeNull();
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:x");
+  });
+
+  it("finishPhotoStep without a summary (skip) keeps the first result", async () => {
+    const run = runAnalysis(choose());
+    calls[0]!.resolve(PASSED);
+    await run;
+    finishPhotoStep();
+    expect(phase()).toMatchObject({
+      status: "done",
+      summary: PASSED.kind === "analysed" && PASSED.summary,
+    });
+    expect(flowPhoto()).toBeNull();
+  });
+
+  it("getAnalyser returns the analyser in use", () => {
+    const fake = fakeAnalyser();
+    setAnalyserForTests(fake.analyser);
+    expect(getAnalyser()).toBe(fake.analyser);
   });
 
   it("doesn't start twice for the same photo", async () => {

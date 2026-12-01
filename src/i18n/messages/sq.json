@@ -86,7 +86,7 @@
     "lowPhotoConfidence": "Fotoja na dha pak informacion, ndaj përgjigjet e tua kanë më shumë peshë.",
     "noQuizAnswers": "Ky rezultat bazohet vetëm në foto. Nëse u përgjigjesh pyetjeve, rezultati bëhet më i besueshëm.",
     "bothCanWork": "Të dyja familjet e metaleve mund të të rrinë mirë, ndaj zgjidh atë që të pëlqen.",
-    "bothCanWorkUncertain": "Të dyja familjet e metaleve mund të të rrinë mirë. Për një rezultat më të qartë, bëj sërish foton në dritën e ditës, mbaj pranë fytyrës një fletë të bardhë për kalibrim dhe përgjigju pyetjeve që ke anashkaluar."
+    "bothCanWorkUncertain": "Të dyja familjet e metaleve mund të të rrinë mirë. Për një rezultat më të qartë, bëj sërish foton në dritën e ditës me një fletë të bardhë pranë fytyrës, prek fletën për të korrigjuar ngjyrat dhe përgjigju pyetjeve që ke anashkaluar."
   },
   "metals": {
     "yellow-gold": "Ar i verdhë",
@@ -209,7 +209,8 @@
     "confidence": {
       "label": "Besueshmëria",
       "value": "{value}%",
-      "hint": "Sa të sigurt jemi, bazuar në foton dhe përgjigjet e tua."
+      "hint": "Sa të sigurt jemi, bazuar në foton dhe përgjigjet e tua.",
+      "calibrated": "Ngjyrat u korrigjuan me ndihmën e fletës së bardhë."
     },
     "metals": {
       "title": "Metalet për ty"
@@ -402,8 +403,41 @@
         "glasses": "Hiq syzet, edhe ato me xhama me ngjyrë.",
         "hair": "Mbaji flokët larg faqeve dhe ballit.",
         "cheeks": "Nëse mundesh, pa grim në faqe: grimi ua ndryshon ngjyrën.",
-        "straight": "Vetëm ti në foto, duke parë drejt kamerës."
+        "straight": "Vetëm ti në foto, duke parë drejt kamerës.",
+        "paper": "Për ngjyra më të sakta, mbaj një fletë të thjeshtë të bardhë pranë fytyrës."
       }
+    }
+  },
+  "camera": {
+    "title": "Përdor kamerën",
+    "intro": "Bëj një selfie këtu në vend që të zgjedhësh një foto. Videoja mbetet në këtë pajisje dhe kamera fiket sapo bën foton.",
+    "start": "Bëj një foto",
+    "retry": "Provo sërish kamerën",
+    "starting": "Po ndizet kamera…",
+    "videoLabel": "Pamja e drejtpërdrejtë nga kamera jote",
+    "hintsLoading": "Po përgatiten këshillat e drejtpërdrejta…",
+    "capture": "Bëj foton",
+    "flip": "Ndërro kamerën",
+    "close": "Mbyll kamerën",
+    "paused": "Kamera u fik ndërsa ishe larg kësaj faqeje.",
+    "hints": {
+      "noFace": "Vendose fytyrën brenda ovalit.",
+      "oneFace": "Të lutem, vetëm një fytyrë në foto.",
+      "closer": "Afrohu pak.",
+      "back": "Largohu pak.",
+      "centre": "Çoje fytyrën në mes të ovalit.",
+      "dark": "Ka shumë pak dritë. Afrohu te një dritare.",
+      "bright": "Ka shumë dritë. Largohu nga dielli i drejtpërdrejtë.",
+      "window": "Kthehu nga dritarja, që drita të bjerë njëlloj mbi fytyrë.",
+      "straight": "Shiko drejt nga kamera.",
+      "ready": "Duket mirë. Bëj foton kur të jesh gati."
+    },
+    "errors": {
+      "denied": "Qasja te kamera është e bllokuar. Për ta përdorur, lejoje kamerën për këtë sajt te cilësimet e shfletuesit, ose zgjidh një foto.",
+      "notFound": "Nuk gjetëm kamerë në këtë pajisje. Zgjidh një foto.",
+      "inUse": "Kamera po përdoret nga një aplikacion ose faqe tjetër. Mbylle dhe provo sërish, ose zgjidh një foto.",
+      "unsupported": "Ky shfletues nuk mund ta përdorë kamerën në këtë faqe. Zgjidh një foto.",
+      "unknown": "Kamera nuk u ndez. Provo sërish, ose zgjidh një foto."
     }
   },
   "analyze": {
@@ -450,7 +484,7 @@
         },
         "COLOR_CAST": {
           "title": "Drita ka një nuancë ngjyre",
-          "tip": "Llambat dhe drita me ngjyrë e ndryshojnë ngjyrën e lëkurës. Drita e ditës nga dritarja është më e mira."
+          "tip": "Llambat dhe drita me ngjyrë e ndryshojnë ngjyrën e lëkurës. Drita e ditës nga dritarja është më e mira. Nëse në foto ka një fletë të bardhë, mund t'i korrigjosh ngjyrat në hapin tjetër."
         },
         "BLURRY": {
           "title": "Fotoja duket e turbullt",
@@ -466,7 +500,8 @@
       "title": "Fotoja jote u analizua dhe u hoq",
       "body": "Ruhen vetëm disa numra ngjyrash, në këtë faqe. Fshihen kur fillon nga e para ose kur mbyll faqen.",
       "passed": "Fotoja kaloi të gjitha kontrollet.",
-      "accepted": "Zgjodhe ta analizosh gjithsesi, ndaj rezultati do të jetë më pak i sigurt."
+      "accepted": "Zgjodhe ta analizosh gjithsesi, ndaj rezultati do të jetë më pak i sigurt.",
+      "calibrated": "Ngjyrat u korrigjuan me ndihmën e fletës së bardhë."
     },
     "failed": {
       "loadTitle": "Analiza nuk mundi të nisë",
@@ -474,6 +509,29 @@
       "retry": "Provo përsëri",
       "decodeTitle": "Nuk mundëm ta lexojmë këtë foto",
       "decode": "Shfletuesi nuk mundi ta hapë këtë skedar. Të lutem zgjidh një foto tjetër JPG, PNG ose WebP."
+    },
+    "calibrate": {
+      "title": "Korrigjo ngjyrat (opsionale)",
+      "intro": "A ka në foto një fletë të thjeshtë të bardhë? Prek fletën dhe ToneMatch korrigjon ngjyrën e dritës. Kjo mund ta bëjë rezultatin më të besueshëm.",
+      "howTo": "Prek vetë fletën, larg shkëlqimit dhe hijeve. Nuk ka fletë në foto? Anashkaloje këtë hap.",
+      "photoLabel": "Fotoja jote: prek fletën e bardhë. Me tastierë, lëviz shenjuesin me shigjetat dhe shtyp Enter.",
+      "checking": "Po kontrollohet fleta…",
+      "corrected": "Ngjyrat u korrigjuan. Krahasoji më poshtë.",
+      "compare": "Para dhe pas",
+      "paper": "Fleta",
+      "skin": "Lëkura jote",
+      "before": "Para",
+      "after": "Pas",
+      "result": "Tani fleta duket e bardhë neutrale, dhe ngjyra e lëkurës sate korrigjohet në të njëjtën mënyrë.",
+      "use": "Përdor këto ngjyra",
+      "skip": "Anashkalo këtë hap",
+      "errors": {
+        "dark": "Ajo pikë është shumë e errët për t'u përdorur si e bardhë. Prek një pjesë më të ndritshme të fletës.",
+        "clipped": "Ajo pikë është aq e ndritshme sa ngjyra e saj humbet. Prek një pjesë të fletës pa shkëlqim.",
+        "notPaper": "Ajo pikë nuk duket si fletë e bardhë. Prek vetë fletën.",
+        "onFace": "Aty është fytyra jote. Prek fletën e bardhë.",
+        "failed": "Nuk e kontrolluam dot atë pikë. Provo sërish, ose anashkaloje këtë hap."
+      }
     }
   },
   "meta": {
@@ -601,7 +659,7 @@
         "good": "Të rrinë mirë edhe këto, një zgjedhje më e butë se të parat.",
         "care": "Përputhje më pak të natyrshme, jo një ndalim. Mbaji si detaje ose të kombinuara me metalet që të rrinë më mirë."
       },
-      "confidence": "Përqindja tregon sa i sigurt është ToneMatch, bazuar në cilësinë e fotos dhe në sa përputhen fotoja dhe përgjigjet e tua. Nuk arrin kurrë 100%: një foto telefoni lë gjithmonë pak dyshim.",
+      "confidence": "Përqindja tregon sa i sigurt është ToneMatch, bazuar në cilësinë e fotos dhe në sa përputhen fotoja dhe përgjigjet e tua. Pa kalibrimin me fletë të bardhë mbetet në {max}% ose më poshtë: ngjyrat e kamerës së telefonit lënë gjithmonë pak dyshim.",
       "both": "Nën {value}% besueshmëri, ToneMatch nuk e vendos asnjë familje metalesh para tjetrës: i tregon të dyja si zgjedhje të mira, me këshilla për një rezultat më të qartë. Kur fotoja dhe përgjigjet e tua nuk përputhen, ta thotë edhe këtë.",
       "neutralTitle": "Pse neutrali është përgjigje e vërtetë",
       "neutral": "Shumë njerëz janë diku mes të ftohtës dhe të ngrohtës. Një rezultat neutral do të thotë që të rrinë mirë të dyja familjet e metaleve, dhe kombinimi i tyre funksionon bukur. Nuk është aplikacioni që dorëzohet: është një nga pesë leximet, nga i ftohtë, te neutral, deri te i ngrohtë."
@@ -660,7 +718,7 @@
       },
       "calibration": {
         "q": "Çfarë është kalibrimi me fletë të bardhë?",
-        "a": "Nëse mban pranë fytyrës një fletë të thjeshtë të bardhë, aplikacioni mund ta korrigjojë ngjyrën e dritës. Ky opsion vjen në një version të mëvonshëm. Deri atëherë, drita e ditës nga një dritare jep ngjyrat më të besueshme."
+        "a": "Mbaj një fletë të thjeshtë të bardhë pranë fytyrës kur bën foton. Pas analizës, prek fletën në foto: ToneMatch e përdor për të korrigjuar ngjyrën e dritës, gjë që mund ta bëjë rezultatin më të besueshëm. Është opsionale dhe mund ta anashkalosh."
       },
       "heic": {
         "q": "Pse nuk pranohet fotoja ime nga iPhone?",
