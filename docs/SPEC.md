@@ -510,8 +510,9 @@ Standing decisions for M6: the contact address stays a placeholder until the own
 - [ ] `pnpm content:check --strict` passes: no `⟦…⟧` placeholder is left (bios, photos, links on `/about`, the contact address; M6d, D-041).
 - [ ] Every `src/i18n/review/sq.json` entry is `reviewed`.
 - [ ] The privacy text (`/privacy`, M8) has been reviewed by someone qualified (§12).
+- [ ] Real-phone testing on Vercel preview deployments (open since M7, D-042; the camera was tested by the owners on a laptop on 2026-12-01): the camera on iOS Safari and Android Chrome (permission prompt, inline playback, rotating the phone, front and back camera, the live hints, capture and the white-paper step), and the HEIC checks below.
 
-**M7 phone testing must cover HEIC** (D-035): how iOS Safari delivers photos from the Photos library vs the Files app (JPEG or HEIC), and Android/desktop drag and drop. Until then HEIC gets a friendly "choose a JPG or PNG" message.
+**Phone testing must cover HEIC** (D-035; moved from M7 to the Vercel-preview phone tests in the M9 checklist above): how iOS Safari delivers photos from the Photos library vs the Files app (JPEG or HEIC), and Android/desktop drag and drop. Until then HEIC gets a friendly "choose a JPG or PNG" message.
 
 ---
 

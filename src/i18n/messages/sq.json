@@ -210,7 +210,7 @@
       "label": "Besueshmëria",
       "value": "{value}%",
       "hint": "Sa të sigurt jemi, bazuar në foton dhe përgjigjet e tua.",
-      "calibrated": "Ngjyrat u korrigjuan me fletë të bardhë."
+      "calibrated": "Ngjyrat u korrigjuan me ndihmën e fletës së bardhë."
     },
     "metals": {
       "title": "Metalet për ty"
@@ -422,14 +422,14 @@
     "paused": "Kamera u fik ndërsa ishe larg kësaj faqeje.",
     "hints": {
       "noFace": "Vendose fytyrën brenda ovalit.",
-      "oneFace": "Të lutem, vetëm një fytyrë në kuadër.",
+      "oneFace": "Të lutem, vetëm një fytyrë në foto.",
       "closer": "Afrohu pak.",
       "back": "Largohu pak.",
       "centre": "Çoje fytyrën në mes të ovalit.",
-      "dark": "Është shumë errët. Afrohu te një dritare.",
+      "dark": "Ka shumë pak dritë. Afrohu te një dritare.",
       "bright": "Ka shumë dritë. Largohu nga dielli i drejtpërdrejtë.",
       "window": "Kthehu nga dritarja, që drita të bjerë njëlloj mbi fytyrë.",
-      "straight": "Shiko drejt në kamerë.",
+      "straight": "Shiko drejt nga kamera.",
       "ready": "Duket mirë. Bëj foton kur të jesh gati."
     },
     "errors": {
@@ -501,7 +501,7 @@
       "body": "Ruhen vetëm disa numra ngjyrash, në këtë faqe. Fshihen kur fillon nga e para ose kur mbyll faqen.",
       "passed": "Fotoja kaloi të gjitha kontrollet.",
       "accepted": "Zgjodhe ta analizosh gjithsesi, ndaj rezultati do të jetë më pak i sigurt.",
-      "calibrated": "Ngjyrat u korrigjuan me fletë të bardhë."
+      "calibrated": "Ngjyrat u korrigjuan me ndihmën e fletës së bardhë."
     },
     "failed": {
       "loadTitle": "Analiza nuk mundi të nisë",
