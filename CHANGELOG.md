@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.3.0](https://github.com/FabianHaxhiaj22/tonematch/compare/v0.2.0...v0.3.0) (2026-12-01)
+
+
+### Features
+
+* about, guide, faq and contact pages with header and footer navigation (M6d) ([#40](https://github.com/FabianHaxhiaj22/tonematch/issues/40)) ([3c34895](https://github.com/FabianHaxhiaj22/tonematch/commit/3c348954349937c1405e695ab569d53bd3a53d77))
+* add design tokens, layout shell and landing page with photo upload (M6a) ([#29](https://github.com/FabianHaxhiaj22/tonematch/issues/29)) ([7102fa0](https://github.com/FabianHaxhiaj22/tonematch/commit/7102fa08b530c6394cc7b629041f33b6f75d1029))
+* analyse the photo on /analyze with a quality report, then release it (M6b-1) ([#34](https://github.com/FabianHaxhiaj22/tonematch/issues/34)) ([a208a3d](https://github.com/FabianHaxhiaj22/tonematch/commit/a208a3d9b94585d062913e1047fc713afa88a81b))
+* results page, quiz in Atelier and a flow step indicator (M6b-2) ([#35](https://github.com/FabianHaxhiaj22/tonematch/issues/35)) ([adb7e92](https://github.com/FabianHaxhiaj22/tonematch/commit/adb7e9261f1cad60c5d6ca1293bc8ea9d1a821e7))
+* share card and saved results with a /my-results page (M6c) ([#36](https://github.com/FabianHaxhiaj22/tonematch/issues/36)) ([9a75451](https://github.com/FabianHaxhiaj22/tonematch/commit/9a75451a3c57f2462ec223c9f7bc90204befc79d))
+
+
+### Bug Fixes
+
+* add a Light / Dark / System theme switch that overrides the system setting ([#32](https://github.com/FabianHaxhiaj22/tonematch/issues/32)) ([90e0e79](https://github.com/FabianHaxhiaj22/tonematch/commit/90e0e7951d1b6ece593cc9dbf124ab3eb2ed88d0))
+* give e2e analysis waits a shared 60 s timeout ([#39](https://github.com/FabianHaxhiaj22/tonematch/issues/39)) ([b4b17de](https://github.com/FabianHaxhiaj22/tonematch/commit/b4b17de9d054414a6b87be556122ee83d3a9f7ee))
+
 ## [0.2.0](https://github.com/FabianHaxhiaj22/tonematch/compare/v0.1.0...v0.2.0) (2026-11-22)
 
 
