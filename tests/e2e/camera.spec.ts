@@ -17,6 +17,7 @@ import {
   tapPhoto,
 } from "./support/flow";
 import * as photos from "./support/photos";
+import { useDarkScheme } from "./support/theme";
 import { ANALYSIS_DONE_TIMEOUT_MS } from "./support/timeouts";
 
 const A11Y_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
@@ -177,7 +178,7 @@ test.describe("with the camera allowed", () => {
   test("camera view: axe in light, dark and Albanian; no horizontal scrolling at 360 px", async () => {
     await openCamera(page);
     await axe(page);
-    await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+    await useDarkScheme(page);
     await axe(page);
     await page.getByRole("button", { name: /Shqip/ }).click();
     await expect(button(page, "Bëj foton")).toBeVisible();
@@ -199,7 +200,7 @@ test.describe("with the camera blocked", () => {
     await expect(button(page, "Try the camera again")).toBeVisible();
     expect(await cameraState(page)).toMatchObject({ live: 0 });
     await axe(page);
-    await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+    await useDarkScheme(page);
     await axe(page);
     await page.getByRole("button", { name: /Shqip/ }).click();
     await expect(
@@ -262,7 +263,7 @@ test.describe("the white-paper step (uploaded photo)", () => {
     await tapPhoto(page, photos.TAP.paper);
     await expect(page.getByText("Before and after")).toBeVisible();
     await axe(page);
-    await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+    await useDarkScheme(page);
     await axe(page);
     await page.getByRole("button", { name: /Shqip/ }).click();
     await expect(h1(page)).toHaveText("Korrigjo ngjyrat (opsionale)");
