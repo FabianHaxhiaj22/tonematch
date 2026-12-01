@@ -6,7 +6,9 @@
 
 | Data | Where it goes | Stored? |
 |---|---|---|
-| Photo / camera frames | Processed in the browser only (MediaPipe WASM in a Web Worker) | No. Discarded after analysis |
+| Photo (chosen or taken with the camera) | Processed in the browser only (MediaPipe WASM in a Web Worker) | No. Held in memory only while the photo step lasts: released at once if it can't be used, otherwise when the user finishes or skips the optional white-paper step, chooses another photo, or leaves `/analyze` (M7, D-042). Never written to storage |
+| Camera (M7, D-042) | Used only after the user presses **Take a photo**: video only, never the microphone. The live view plays in the page; for the live tips, a small copy of the picture (320 px) goes to the Web Worker at most every 0.8 s and is discarded after each check, and only codes and a few numbers come back. Taking the photo turns one frame into the photo above | No. Every camera track stops as soon as the photo is taken, when the user closes the camera or leaves the page, when the tab is hidden, and on any error. No frame is stored or sent anywhere |
+| White-paper calibration (M7) | The user taps the paper in their photo; the tap position goes to the Web Worker, which measures that spot and returns colour numbers | No. Only the corrected colour numbers are kept, like any result |
 | Skin colour numbers (L*, a*, b*, scores) | Stay in the browser | In memory for the tab. In `localStorage` only if the user clicks "Remember this result" (below) |
 | Quiz answers | Stay in the browser | Same as above |
 | Saved results ("Remember this result", M6c, D-040) | Stay in the browser, under `localStorage` key `tm-results` | Only after the user clicks the button. Each entry holds a random id, the date saved, undertone, depth, approximate MST, confidence, skin L*/a*/b*, the four quiz answers and note codes; nothing else is accepted (strict schema checked on every read), so no image or free text can be stored. At most 20; saving a 21st drops the oldest. Removed by Delete / Delete all on `/my-results` or by clearing browser data. Never sent anywhere |

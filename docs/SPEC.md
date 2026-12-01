@@ -40,10 +40,10 @@ Design responses to these:
 
 ### Phase 1: MVP (portfolio-ready)
 - Landing page explaining how it works, with a privacy promise ("your photo never leaves your device").
-- Photo input: file upload **and** live camera capture (`getUserMedia`), front camera default.
+- Photo input: file upload **and** live camera capture (`getUserMedia`), front camera default. Built in M7 (D-042): an explicit "Take a photo" button next to the upload, an oval face guide, live hints from a throttled check of a small frame in the worker, a camera switch when there are two, friendly errors with the upload as the fallback; every track stops right after capture.
 - Lighting/photo guide screen (face a window, no flash, no filters, remove glasses, hair off face, no makeup on the cheeks if possible: blush and bronzer change their colour; D-025).
 - Photo quality checks: exactly 1 face, face large enough, brightness range, colour cast detection, blur estimate.
-- Optional white-paper calibration (tap a white region → white balance gains).
+- Optional white-paper calibration (tap a white region → white balance gains). Built in M7 (D-042) as a step after a usable analysis, before the photo is released, with a before/after preview and "Skip this step".
 - Skin sampling from cheeks + forehead via MediaPipe Face Landmarker.
 - Colour analysis in CIELAB → depth (MST 1–10 approximation) + undertone score.
 - 4-question undertone questionnaire (every question has a "not sure / doesn't apply" option), fused with the photo score.
@@ -136,7 +136,7 @@ Design responses to these:
 ```
 
 - MediaPipe runs in a **Web Worker** so the UI thread doesn't freeze. Since M6b-1 the worker does all pixel work (decode with EXIF orientation, downscale to a 1600 px long side, landmarks, quality gate, skin sampling) and returns numbers only; the page never reads the photo's pixels (D-038).
-- The photo (File, object URL, bitmap, pixels) is released as soon as the analysis finishes; only the numeric result stays, in memory. Nothing goes to `localStorage` except optional numeric results if the user clicks "Remember this result", and the colour-theme preference once the user picks Light or Dark (D-037).
+- The photo (File, object URL, bitmap, pixels) is released when the photo step ends: at once for a blocked or unreadable photo, otherwise when the optional white-paper step is used or skipped, another photo is chosen, or the user is anywhere but `/analyze` (M7, D-042); only the numeric result stays, in memory. The worker also answers `preview` (a small camera frame → the codes behind a live hint) and `calibrate` (the held photo + a tapped point → the white patch and a calibrated summary); both return numbers only. Nothing goes to `localStorage` except optional numeric results if the user clicks "Remember this result", and the colour-theme preference once the user picks Light or Dark (D-037).
 - **Saved results** (M6c, D-040): key `tm-results`, a JSON array (newest first, at most `MAX_SAVED` = 20; a 21st save drops the oldest). Each entry is exactly `{ v: 1, id, savedAt (ISO), undertone, depth, mstApprox (1–10, from the depth's row), confidence (0–1), skin: { L, a, b }, answers (the four quiz enums, unanswered left out), notes (M4 note codes) }`, validated with a strict Zod schema on **every read** (`src/lib/saved`); invalid, corrupt or other-version entries are skipped and dropped on the next write. Nothing that could hold an image is accepted. Opening a saved result runs `recommend()` again from these numbers (`buildViewFromInput`), so it shows what the live result showed. Blocked or full storage: saving reports it and never throws.
 
 ---
@@ -174,6 +174,7 @@ Not detected, because there is no reliable signal: beauty filters, skin smoothin
 ### 6.3 White balance (`whiteBalance.ts`)
 - **Calibrated mode:** the user taps a white paper region → average linear RGB of a small patch → per-channel gains so the patch becomes neutral. Apply to skin pixels before conversion.
 - **Uncalibrated mode:** no correction by default (gray-world correction distorts skin). Just detect casts and lower confidence.
+- **Calibration step (M7, D-042):** after a usable analysis (passed, or warnings accepted with "Analyse anyway") `/analyze` shows "Correct the colours (optional)" while the photo is still held. The user taps the paper (or moves a marker with the arrow keys and presses Enter); the page sends the point, in fractions of the photo, to the worker, which prepares the photo as for the analysis, refuses a point inside the face outline (skin can pass the patch checks), measures the patch with `measureWhitePatch` (rejects too dark, clipped, or gains outside 0.5–2) and analyses again with the gains (`calibratePhoto`, `src/lib/analysis/calibration.ts`). The page shows the paper and the skin before and after; "Use these colours" keeps the calibrated summary (`calibrated: true`, so the photo cap is 1 and the overall 85% cap no longer applies, §6.6), "Skip this step" keeps the first one. Both release the photo and go to the quiz.
 
 ### 6.4 Colour conversion (`src/lib/color/`)
 - sRGB (0–255) → linear RGB (inverse gamma) → XYZ (D65, standard sRGB matrix) → CIELAB (D65 reference white).
@@ -307,7 +308,8 @@ type Recommendation = {
 │   ├── features/landing/      # landing page sections
 │   ├── features/content/      # /about, /guide, /faq, /contact: page shell, PageMeta (localised title), config (contact address, FAQ groups) (M6d)
 │   ├── features/photo/        # PhotoPicker (upload + drop) and photo tips, shared by landing and /analyze
-│   ├── features/analyze/      # photo step, status, quality report, runAnalysis.ts (outside React); landmarkerClient.ts (worker wrapper); camera + calibration (M7)
+│   ├── features/analyze/      # photo step, status, quality report, white-paper step (CalibrationStep, M7), runAnalysis.ts (outside React); landmarkerClient.ts (worker wrapper)
+│   ├── features/camera/       # CameraCapture: "Take a photo", live view, oval guide, live hints, capture (M7, D-042)
 │   ├── features/results/      # results page (view, swatches, confidence bar, "start with a photo"); try-on (Phase 2)
 │   ├── features/share/        # share card: ShareCard.tsx (Story/Square, preview, Download, Share) and drawCard.ts (canvas painter) (M6c)
 │   ├── features/saved/        # saved results: savedStore.ts (useSyncExternalStore over localStorage), "Remember this result", /my-results list, dialog (M6c)
@@ -321,6 +323,7 @@ type Recommendation = {
 │   ├── lib/content/           # unfinished-copy markers: findPlaceholders, used by content:check (pure, D-041)
 │   ├── lib/guide/             # guide helpers: gemstone palettes from affinity, depth bands from the depth table (pure, D-041)
 │   ├── lib/image/             # photo file checks: format sniffing (JPEG/PNG/WebP, HEIC detection), size limit, analysis size (pure, D-035)
+│   ├── lib/camera/            # camera constraints, error classes, live-hint rules and pacing, the preview-frame check (pure, M7, D-042)
 │   ├── lib/models/            # versioned URLs of the self-hosted MediaPipe files, cache lifetime (D-038)
 │   ├── workers/landmarker.worker.ts   # + landmarker.protocol.ts (message types)
 │   ├── data/                  # metals/styles/gemstones/copy JSON
@@ -446,7 +449,7 @@ Weekly npm + GitHub Actions updates, grouped (minor/patch together), separate PR
 - Security headers: CSP, `Referrer-Policy`, `Permissions-Policy`, `X-Content-Type-Options`, HSTS.
 - `Permissions-Policy` sets `camera=(self)` **site-wide** (this still blocks third-party frames), and turns off unused features (microphone, geolocation, etc.). Don't restrict the camera per route: App Router navigations don't reload the document, so a stricter policy from the landing page would still apply on `/analyze` and block the camera. Only the `/analyze` code ever requests the camera.
 - **Privacy notice page** (`/privacy`, en + sq) explaining on-device processing in plain language. Reference Albania Law No. 124/2024 and GDPR. If accounts or saved results are added (Phase 3), add consent, data export, and deletion. **Have the final privacy text reviewed by someone qualified before a public launch.** Claude Code must not present generated legal text as legal advice.
-- Camera consent: explicit button, clear explanation, works fully without the camera (upload path).
+- Camera consent: explicit button, clear explanation, works fully without the camera (upload path). M7 (D-042): video only, never audio; the camera starts only from the button (the user gesture iOS Safari needs) and every track stops right after capture, on "Close the camera", when the camera component unmounts (leaving or hiding the page), on `pagehide`, when the tab is hidden and on any error. Preview frames for the live hints (320 px, at most every 0.8 s) go to the worker, are closed after each check, and only codes and numbers come back. The `Permissions-Policy` and CSP headers are not sent yet; they are added together in M8 (R-001).
 - Disclaimer on results: "Style guidance based on colour analysis. Lighting and cameras affect results." Since M6b-2 it is part of the site footer's note on every page ("Style guidance based on colour analysis, not a measurement. Lighting and cameras affect results."), so the results page doesn't repeat it (D-039).
 
 ---
@@ -462,7 +465,9 @@ Weekly npm + GitHub Actions updates, grouped (minor/patch together), separate PR
 - WCAG 2.2 AA: contrast, focus states, keyboard nav, alt text, `aria-live` for analysis status, reduced motion.
 - Theme: Light / Dark / System switch in the header (D-037). System follows `prefers-color-scheme`; an explicit choice is remembered in `localStorage` and applied before the first paint.
 - Aesthetic: elegant, jewellery-brand feel (serif display font + clean sans body, warm-neutral palette, subtle metallic gradients). Avoid generic template look. **Chosen direction: "Atelier"** (D-034): ivory, ink and champagne gold, Cormorant Garamond + Jost. Tokens, contrast table and component rules: `docs/DESIGN.md`; `globals.css` tokens are contrast-tested.
-- Photo guide: shown as "Tips for a good photo" next to the upload (landing and `/analyze`) rather than a separate screen before it (D-034); the guide page repeats the tips.
+- Photo guide: shown as "Tips for a good photo" next to the upload (landing and `/analyze`) rather than a separate screen before it (D-034); the guide page repeats the tips. M7 adds one tip: hold a plain sheet of white paper next to your face.
+- Camera (M7, D-042): "Use your camera" under the upload on `/analyze` (not on the landing page). Live view mirrored for front cameras, an oval face guide, one live hint at a time (fit your face in the oval · only one face · move closer · move back · centre your face · too dark · too bright · face the window · look straight · looks good), steadied over two checks so it doesn't flicker; capture, switch camera (two or more cameras) and close. Errors (blocked, no camera, in use, not supported) say what to do and point to the upload.
+- White-paper step (M7): see §6.3. Keyboard: the photo is one button; arrow keys move the marker by 4%, Enter or Space checks it. Rejections are friendly ("That's your face", too dark, glare, not paper). The results page says "Colours corrected with white paper." under the confidence when it was used.
 - Content pages (M6d, D-041): `/about` (who we are, why, how it works, privacy first, AI-assisted development; bios, photos and links are placeholders), `/guide` "Metals & undertones" (undertone and its limits, depth and MST with the CC BY credit, every metal and gemstone from the data, how to read a result, photo tips), `/faq` (native `<details>`, grouped under h2 headings) and `/contact` (a `mailto:` link only: no form, no third party). No reviews or testimonials.
 - Navigation (M6d): the header links Guide · About · FAQ (`aria-current="page"` on the current one); below 768 px they move into a Menu button (`aria-expanded`, Escape closes and returns focus, closes on a link, a tap outside, focus leaving or any route change). The footer links About · Guide · FAQ · Contact · My results; Privacy joins in M8. The landing page's "How it works" links to `/guide`.
 - Page titles and descriptions come from the message files (`meta.*`): English in the server metadata until M8's locale routing, switched in the browser by `<PageMeta>` when the language changes (D-041).
@@ -483,7 +488,7 @@ Claude Code works through these in order. Each milestone = its own branch + PR +
 | M4 | Undertone/depth + quiz + fusion | Scores + confidence; unit tested |
 | M5 | Recommendation engine + data | JSON data validated; rules tested |
 | M6 | Results UI + share card | Polished results page, PNG card |
-| M7 | Camera capture + calibration | Live camera, white-paper tap calibration |
+| M7 ✅ | Camera capture + calibration | Live camera, white-paper tap calibration (D-042) |
 | M8 | i18n, a11y, privacy page, SEO | Albanian + English, axe clean, metadata/OG tags |
 | M9 | Deploy + v1.0.0 | Production on Vercel (or AWS), release-please tag |
 | P2 | Face shape, try-on, AI explanation, multi-photo | Each as its own milestone |
