@@ -51,6 +51,7 @@ export function ResultsPage() {
         <MotionRoot>
           <ResultsView
             view={result.view}
+            calibrated={summary?.evidence.calibrated ?? false}
             remember={<RememberResult content={result.saved} />}
             endAction={
               <button type="button" onClick={startAgain} className={BUTTON_TEXT}>

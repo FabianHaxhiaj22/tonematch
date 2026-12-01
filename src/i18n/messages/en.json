@@ -86,7 +86,7 @@
     "lowPhotoConfidence": "The photo gave us limited information, so your answers count for more.",
     "noQuizAnswers": "This result is based on your photo only. Answering the questions makes it more reliable.",
     "bothCanWork": "Both metal families can work for you, so go with what you love.",
-    "bothCanWorkUncertain": "Both metal families can work for you. For a clearer result, retake your photo in daylight, hold up a sheet of white paper to calibrate, and answer any questions you skipped."
+    "bothCanWorkUncertain": "Both metal families can work for you. For a clearer result, retake your photo in daylight with a sheet of white paper next to your face, tap the paper to correct the colours, and answer any questions you skipped."
   },
   "metals": {
     "yellow-gold": "Yellow gold",
@@ -209,7 +209,8 @@
     "confidence": {
       "label": "Confidence",
       "value": "{value}%",
-      "hint": "How sure we are, from your photo and your answers."
+      "hint": "How sure we are, from your photo and your answers.",
+      "calibrated": "Colours corrected with white paper."
     },
     "metals": {
       "title": "Metals for you"
@@ -402,8 +403,41 @@
         "glasses": "Take off glasses, including tinted ones.",
         "hair": "Keep hair away from your cheeks and forehead.",
         "cheeks": "No makeup on your cheeks if possible: it changes their colour.",
-        "straight": "Just you in the photo, looking straight at the camera."
+        "straight": "Just you in the photo, looking straight at the camera.",
+        "paper": "For truer colours, hold a plain sheet of white paper next to your face."
       }
+    }
+  },
+  "camera": {
+    "title": "Use your camera",
+    "intro": "Take a selfie here instead of choosing a photo. The video stays on this device, and the camera turns off as soon as you take the photo.",
+    "start": "Take a photo",
+    "retry": "Try the camera again",
+    "starting": "Starting the camera…",
+    "videoLabel": "Live view from your camera",
+    "hintsLoading": "Getting the live tips ready…",
+    "capture": "Take the photo",
+    "flip": "Switch camera",
+    "close": "Close the camera",
+    "paused": "The camera turned off while you were away from this page.",
+    "hints": {
+      "noFace": "Fit your face inside the oval.",
+      "oneFace": "Only one face in the picture, please.",
+      "closer": "Move a little closer.",
+      "back": "Move back a little.",
+      "centre": "Move your face to the middle of the oval.",
+      "dark": "Too dark. Move closer to a window.",
+      "bright": "Too bright. Move out of direct sun.",
+      "window": "Face the window, so the light falls evenly on your face.",
+      "straight": "Look straight at the camera.",
+      "ready": "Looks good. Take the photo when you're ready."
+    },
+    "errors": {
+      "denied": "Camera access is blocked. To use it, allow the camera for this site in your browser's settings, or choose a photo instead.",
+      "notFound": "We couldn't find a camera on this device. Choose a photo instead.",
+      "inUse": "The camera is in use by another app or tab. Close it and try again, or choose a photo instead.",
+      "unsupported": "This browser can't use the camera on this page. Choose a photo instead.",
+      "unknown": "The camera didn't start. Try again, or choose a photo instead."
     }
   },
   "analyze": {
@@ -450,7 +484,7 @@
         },
         "COLOR_CAST": {
           "title": "The light is tinted",
-          "tip": "Lamps and coloured light shift skin colours. Daylight from a window works best."
+          "tip": "Lamps and coloured light shift skin colours. Daylight from a window works best. If there's white paper in your photo, you can correct the colours in the next step."
         },
         "BLURRY": {
           "title": "The photo looks blurry",
@@ -466,7 +500,8 @@
       "title": "Your photo was analysed and removed",
       "body": "Only a few colour numbers are kept, in this tab. They're gone when you start again or close the tab.",
       "passed": "The photo passed every check.",
-      "accepted": "You chose to analyse it anyway, so your result will be less certain."
+      "accepted": "You chose to analyse it anyway, so your result will be less certain.",
+      "calibrated": "Colours corrected with white paper."
     },
     "failed": {
       "loadTitle": "The analysis couldn't start",
@@ -474,6 +509,29 @@
       "retry": "Try again",
       "decodeTitle": "We couldn't read this photo",
       "decode": "Your browser couldn't open this file. Please choose another JPG, PNG or WebP photo."
+    },
+    "calibrate": {
+      "title": "Correct the colours (optional)",
+      "intro": "Is there a plain sheet of white paper in your photo? Tap it, and ToneMatch corrects the colour of the light. This can make your result more certain.",
+      "howTo": "Tap the paper itself, away from glare and shadows. No paper in the photo? Skip this step.",
+      "photoLabel": "Your photo: tap the white paper. With a keyboard, move the marker with the arrow keys and press Enter.",
+      "checking": "Checking the paper…",
+      "corrected": "The colours are corrected. Compare them below.",
+      "compare": "Before and after",
+      "paper": "Paper",
+      "skin": "Your skin",
+      "before": "Before",
+      "after": "After",
+      "result": "The paper now reads as neutral white, and your skin colour is corrected the same way.",
+      "use": "Use these colours",
+      "skip": "Skip this step",
+      "errors": {
+        "dark": "That spot is too dark to use as white. Tap a brighter part of the paper.",
+        "clipped": "That spot is so bright that its colour is lost. Tap a part of the paper without glare.",
+        "notPaper": "That spot doesn't look like white paper. Tap the paper itself.",
+        "onFace": "That's your face. Tap the white paper instead.",
+        "failed": "We couldn't check that spot. Try again, or skip this step."
+      }
     }
   },
   "meta": {
@@ -601,7 +659,7 @@
         "good": "They work well too, a softer choice than your top picks.",
         "care": "Less natural matches, not a rule against them. Wear them as accents, or mixed with your best metals."
       },
-      "confidence": "The percentage shows how sure ToneMatch is, from the photo's quality and how well your photo and answers agree. It never reaches 100%: a phone photo always leaves some doubt.",
+      "confidence": "The percentage shows how sure ToneMatch is, from the photo's quality and how well your photo and answers agree. Without white-paper calibration it stays at {max}% or below: a phone camera's colours always leave some doubt.",
       "both": "Below {value}% confidence, ToneMatch doesn't put one metal family ahead of the other: it shows both as good choices, with tips for a clearer result. When your photo and your answers disagree, it says so too.",
       "neutralTitle": "Why neutral is a real answer",
       "neutral": "Many people sit between cool and warm. A neutral result means both metal families suit you, and mixing them works well. It isn't the app giving up: it's one of five readings, from cool through neutral to warm."
@@ -660,7 +718,7 @@
       },
       "calibration": {
         "q": "What is white-paper calibration?",
-        "a": "Holding a plain sheet of white paper next to your face lets the app correct for the colour of the light. It's coming in a later version. Until then, daylight from a window gives the most reliable colours."
+        "a": "Hold a plain sheet of white paper next to your face when you take the photo. After the analysis, tap the paper in your photo: ToneMatch uses it to correct the colour of the light, which can make your result more certain. It's optional, and you can skip it."
       },
       "heic": {
         "q": "Why isn't my iPhone photo accepted?",

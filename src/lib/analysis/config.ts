@@ -215,6 +215,12 @@ export const WB_MAX_CLIPPED_FRACTION = 0.05;
 export const WB_MIN_GAIN = 0.5;
 export const WB_MAX_GAIN = 2;
 
+/**
+ * Calibration step (M7, D-042): one arrow-key press moves the keyboard marker by this fraction of
+ * the photo, so ~25 presses cross it; fine enough to land on a sheet of paper in a selfie.
+ */
+export const CALIBRATION_MARKER_STEP = 0.04;
+
 // ─── Region weights when cheeks are doubtful (M4, DECISIONS D-026) ──────────────────────────
 
 /**

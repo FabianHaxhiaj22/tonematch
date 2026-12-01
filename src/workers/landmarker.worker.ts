@@ -13,17 +13,21 @@
  * "Cannot use 'import.meta' outside a module". If Turbopack ever starts real module workers,
  * this fails loudly with MediaPipe's "ModuleFactory not set" error; switch USE_MODULE_LOADER.
  *
- * Two requests:
+ * Requests:
  * - `analyse` (the app, M6b): photo File in → numbers out. Decoding, EXIF orientation,
  *   downscaling, landmarks, quality checks and skin sampling all happen here, so the pixels never
  *   reach the page. They are dropped when the request finishes (SPEC §5).
+ * - `preview` (M7): a small camera frame in → the face and light checks behind the live hints.
+ * - `calibrate` (M7): photo File + tapped point in → the white patch and a calibrated summary.
  * - `detect` (dev-only /dev/landmarks): landmarks for a bitmap the dev page keeps.
  *
  * Setup follows the official guide:
  * https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker/web_js
  */
 import { FaceLandmarker, FilesetResolver } from "@mediapipe/tasks-vision";
+import { calibratePhoto, type CalibrationPoint } from "@/lib/analysis/calibration";
 import { analysePhoto } from "@/lib/analysis/pipeline";
+import { checkPreviewFrame } from "@/lib/camera/preview";
 import { ANALYSIS_MAX_LONG_SIDE_PX, fitLongSide } from "@/lib/image";
 import { MODEL_PATHS } from "@/lib/models";
 import type {
@@ -135,6 +139,43 @@ async function analyse(id: number, photo: Blob): Promise<void> {
   post({ type: "analysis", id, analysis, width, height });
 }
 
+/** Live camera hint (M7): quality checks on a small preview frame. Numbers only go back. */
+async function preview(id: number, frame: ImageBitmap): Promise<void> {
+  let pixels: ImageData | null;
+  try {
+    const canvas = new OffscreenCanvas(frame.width, frame.height);
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) throw new Error("2D canvas not available in the worker");
+    ctx.drawImage(frame, 0, 0);
+    pixels = ctx.getImageData(0, 0, frame.width, frame.height);
+  } finally {
+    frame.close(); // the frame is never kept (SPEC §5)
+  }
+  const landmarker = await getLandmarker();
+  const faces = toFaces(landmarker.detect(pixels));
+  const check = checkPreviewFrame(
+    pixels,
+    faces.map((f) => ({
+      landmarksPx: f.landmarks.map((p) => ({ x: p.x * pixels!.width, y: p.y * pixels!.height })),
+      matrix: f.matrix,
+    })),
+  );
+  pixels = null;
+  post({ type: "preview", id, check });
+}
+
+/**
+ * White-paper calibration (M7): prepare the photo exactly as `analyse` does, measure the tapped
+ * patch and analyse again with its gains. The pixels are dropped when this returns.
+ */
+async function calibrate(id: number, photo: Blob, point: CalibrationPoint): Promise<void> {
+  let pixels: ImageData | null = await preparePixels(photo);
+  const landmarker = await getLandmarker();
+  const outcome = calibratePhoto(pixels, toFaces(landmarker.detect(pixels)), point);
+  pixels = null;
+  post({ type: "calibration", id, outcome });
+}
+
 function detect(id: number, image: ImageBitmap): void {
   // Dev-only path; loading errors are reported like any other.
   void (async () => {
@@ -173,4 +214,8 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
   if (msg.type === "detect") detect(msg.id, msg.image);
   else if (msg.type === "analyse")
     analyse(msg.id, msg.photo).catch((err) => postError(msg.id, err));
+  else if (msg.type === "preview")
+    preview(msg.id, msg.frame).catch((err) => postError(msg.id, err));
+  else if (msg.type === "calibrate")
+    calibrate(msg.id, msg.photo, msg.point).catch((err) => postError(msg.id, err));
 };

@@ -8,6 +8,7 @@ import type { RgbaImage } from "./image";
 import { assessQuality, type QualityIssue } from "./quality";
 import { sampleSkin } from "./sampler";
 import { summarizePhoto, type PhotoSummary } from "./score";
+import type { WhiteBalanceGains } from "./whiteBalance";
 
 /** A detected face as MediaPipe returns it: landmarks normalised to [0, 1] of the image. */
 export type DetectedFace = {
@@ -28,7 +29,15 @@ export type PhotoAnalysis =
   /** `warnings` empty = the photo passed every check. */
   | { kind: "analysed"; warnings: QualityIssue[]; summary: PhotoSummary };
 
-export function analysePhoto(img: RgbaImage, faces: readonly DetectedFace[]): PhotoAnalysis {
+/**
+ * `opts.gains`: white-balance gains from the calibration step (M7, SPEC §6.3), applied to the
+ * skin pixels before conversion; the summary is then marked calibrated.
+ */
+export function analysePhoto(
+  img: RgbaImage,
+  faces: readonly DetectedFace[],
+  opts: { gains?: WhiteBalanceGains } = {},
+): PhotoAnalysis {
   const facesPx = faces.map((f) => ({
     landmarksPx: f.landmarks.map((p) => ({ x: p.x * img.width, y: p.y * img.height })),
     matrix: f.matrix,
@@ -38,7 +47,7 @@ export function analysePhoto(img: RgbaImage, faces: readonly DetectedFace[]): Ph
   if (blocking) {
     return { kind: "blocked", reason: blocking.code === "NO_FACE" ? "NO_FACE" : "MULTIPLE_FACES" };
   }
-  const summary = summarizePhoto(sampleSkin(img, facesPx[0]!.landmarksPx), quality);
+  const summary = summarizePhoto(sampleSkin(img, facesPx[0]!.landmarksPx, opts), quality);
   if (!summary) return { kind: "blocked", reason: "NOT_ENOUGH_SKIN" };
   return {
     kind: "analysed",

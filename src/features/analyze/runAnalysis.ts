@@ -4,22 +4,36 @@
  * down its effects, so a component-owned analysis would be cut off when the user glances at
  * another page.
  *
- * Privacy (SPEC §5): the photo File goes to the worker, numbers come back, and the photo is
- * released here as soon as the analysis finishes, whatever the outcome. Only a failed *load*
- * keeps it, so "Try again" doesn't make the user pick it again.
+ * Privacy (SPEC §5): the photo File goes to the worker and numbers come back. A blocked or
+ * unreadable photo is released at once; a usable one is kept only for the optional white-paper
+ * step that follows on the same screen and is released when that step ends or the user leaves
+ * /analyze (M7, D-042). A failed *load* keeps it, so "Try again" doesn't make the user pick it again.
  */
+import type { CalibrationOutcome, CalibrationPoint } from "@/lib/analysis/calibration";
+import type { PhotoSummary } from "@/lib/analysis/score";
+import type { PreviewCheck } from "@/lib/camera";
 import { useAnalysisStore } from "@/store/analysis";
 import { useFlowStore, type FlowPhoto } from "@/store/flow";
 import type { AnalysisStage } from "@/workers/landmarker.protocol";
 import { SLOW_LOAD_MS } from "./config";
 import { LandmarkerClient, LandmarkerError, type AnalysisResult } from "./landmarkerClient";
 
-/** What runAnalysis needs from the worker client (a fake in unit tests). */
+/** What the photo step needs from the worker client (a fake in unit tests). */
 export type Analyser = {
   analyse: (photo: Blob, onProgress: (stage: AnalysisStage) => void) => Promise<AnalysisResult>;
+  /** Live camera hint for a small preview frame (M7). */
+  preview: (frame: ImageBitmap) => Promise<PreviewCheck>;
+  /** White-paper calibration of the held photo at a tapped point (M7). */
+  calibrate: (photo: Blob, point: CalibrationPoint) => Promise<CalibrationOutcome>;
 };
 
 let client: Analyser | null = null;
+
+/** The one worker client of this page (created on first use), shared by analysis, camera hints and calibration. */
+export function getAnalyser(): Analyser {
+  client ??= new LandmarkerClient();
+  return client;
+}
 /** Only the latest run may write to the stores. */
 let generation = 0;
 
@@ -42,8 +56,7 @@ export async function runAnalysis(photo: FlowPhoto): Promise<void> {
 
   analysis.start();
   try {
-    client ??= new LandmarkerClient();
-    const result = await client.analyse(photo.file, (stage) => {
+    const result = await getAnalyser().analyse(photo.file, (stage) => {
       if (!current()) return;
       useAnalysisStore.getState().setStage(stage);
       clearTimeout(slowTimer);
@@ -57,7 +70,9 @@ export async function runAnalysis(photo: FlowPhoto): Promise<void> {
     if (!current()) return;
     const { analysis: outcome, width, height } = result;
     useAnalysisStore.getState().finish(outcome, { width, height });
-    useFlowStore.getState().clearPhoto();
+    // A blocked photo is released now. A usable one stays for the optional white-paper step and
+    // is released when that step ends (finishPhotoStep) or the user leaves /analyze (M7, D-042).
+    if (outcome.kind === "blocked") useFlowStore.getState().clearPhoto();
   } catch (err) {
     if (!current()) return;
     const decode = err instanceof LandmarkerError && err.code === "decode";
@@ -67,6 +82,15 @@ export async function runAnalysis(photo: FlowPhoto): Promise<void> {
   } finally {
     clearTimeout(slowTimer);
   }
+}
+
+/**
+ * End the photo step (M7): keep the calibrated summary if there is one, then release the photo.
+ * Called by "Use these colours" and "Skip this step".
+ */
+export function finishPhotoStep(calibrated?: PhotoSummary): void {
+  if (calibrated) useAnalysisStore.getState().applyCalibration(calibrated);
+  useFlowStore.getState().clearPhoto();
 }
 
 /** "Try again" after a failed load: back to idle, then analyse the kept photo. */

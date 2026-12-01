@@ -4,8 +4,10 @@
  * the dev-only `detect` request, or the photo File of `analyse`).
  */
 
+import type { CalibrationOutcome, CalibrationPoint } from "@/lib/analysis/calibration";
 import type { FlatMatrix } from "@/lib/analysis/matrix";
 import type { PhotoAnalysis } from "@/lib/analysis/pipeline";
+import type { PreviewCheck } from "@/lib/camera";
 
 /** One landmark, normalised: x and y in [0, 1] of image width/height; z is relative depth. */
 export type Landmark = { x: number; y: number; z: number };
@@ -27,7 +29,25 @@ export type DetectRequest = { type: "detect"; id: number; image: ImageBitmap };
  */
 export type AnalyseRequest = { type: "analyse"; id: number; photo: Blob };
 
-export type WorkerRequest = DetectRequest | AnalyseRequest;
+/**
+ * Live camera hints (M7): a small preview frame (transferred; closed by the worker) is checked
+ * for the face and the light. Only codes and a few numbers come back (PreviewCheck).
+ */
+export type PreviewRequest = { type: "preview"; id: number; frame: ImageBitmap };
+
+/**
+ * White-paper calibration (M7): the photo still held by the page is decoded and prepared as for
+ * `analyse`, the patch at `point` (fractions of the photo) is measured and the photo is analysed
+ * again with its gains. Numbers only come back.
+ */
+export type CalibrateRequest = {
+  type: "calibrate";
+  id: number;
+  photo: Blob;
+  point: CalibrationPoint;
+};
+
+export type WorkerRequest = DetectRequest | AnalyseRequest | PreviewRequest | CalibrateRequest;
 
 export type DetectResponse = {
   type: "result";
@@ -64,4 +84,14 @@ export type WorkerErrorCode = "decode" | "model" | "unknown";
 
 export type ErrorResponse = { type: "error"; id: number; code: WorkerErrorCode; message: string };
 
-export type WorkerResponse = DetectResponse | AnalyseResponse | ProgressMessage | ErrorResponse;
+export type PreviewResponse = { type: "preview"; id: number; check: PreviewCheck };
+
+export type CalibrateResponse = { type: "calibration"; id: number; outcome: CalibrationOutcome };
+
+export type WorkerResponse =
+  | DetectResponse
+  | AnalyseResponse
+  | PreviewResponse
+  | CalibrateResponse
+  | ProgressMessage
+  | ErrorResponse;

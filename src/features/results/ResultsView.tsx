@@ -30,6 +30,7 @@ export function ResultsView({
   endAction,
   eyebrow,
   remember,
+  calibrated = false,
 }: {
   view: View;
   /** The last action: "Start again" for the live result, "Back to my results" for a saved one. */
@@ -38,6 +39,11 @@ export function ResultsView({
   eyebrow?: string;
   /** "Remember this result", beside the share card (live result only). */
   remember?: ReactNode;
+  /**
+   * The live result was calibrated with white paper (M7): say so under the confidence, which may
+   * then exceed the uncalibrated 85% cap. Saved results keep numbers only, so they don't show it.
+   */
+  calibrated?: boolean;
 }) {
   const t = useT();
   const step = (i: number) => ({ index: i, stagger: SECTION_STAGGER_S });
@@ -125,6 +131,11 @@ export function ResultsView({
               </p>
               <ConfidenceBar percent={view.confidencePercent} />
               <p className="mt-3 text-[0.8125rem] text-muted">{t("results.confidence.hint")}</p>
+              {calibrated && (
+                <p className="mt-2 text-[0.8125rem] text-ink">
+                  {t("results.confidence.calibrated")}
+                </p>
+              )}
             </div>
           </Reveal>
 

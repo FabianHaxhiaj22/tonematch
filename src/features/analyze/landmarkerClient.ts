@@ -3,7 +3,9 @@
  * so the WASM and model only load when a photo is analysed (SPEC §11), and turns messages into
  * Promises.
  */
+import type { CalibrationOutcome, CalibrationPoint } from "@/lib/analysis/calibration";
 import type { PhotoAnalysis } from "@/lib/analysis/pipeline";
+import type { PreviewCheck } from "@/lib/camera";
 import type {
   AnalysisStage,
   DetectResponse,
@@ -122,6 +124,35 @@ export class LandmarkerClient {
         else if (msg.type === "analysis") {
           done({ analysis: msg.analysis, width: msg.width, height: msg.height });
         }
+      },
+    );
+  }
+
+  /**
+   * Live camera hint (M7): check a small preview frame. The bitmap is transferred and closed by
+   * the worker. The first call also loads the model, hence the analysis timeout.
+   */
+  preview(frame: ImageBitmap, timeoutMs = ANALYSIS_TIMEOUT_MS): Promise<PreviewCheck> {
+    return this.request<PreviewCheck>(
+      (id) => ({ request: { type: "preview", id, frame }, transfer: [frame] }),
+      timeoutMs,
+      (msg, done) => {
+        if (msg.type === "preview") done(msg.check);
+      },
+    );
+  }
+
+  /** White-paper calibration (M7): measure the tapped patch and analyse again with its gains. */
+  calibrate(
+    photo: Blob,
+    point: CalibrationPoint,
+    timeoutMs = ANALYSIS_TIMEOUT_MS,
+  ): Promise<CalibrationOutcome> {
+    return this.request<CalibrationOutcome>(
+      (id) => ({ request: { type: "calibrate", id, photo, point }, transfer: [] }),
+      timeoutMs,
+      (msg, done) => {
+        if (msg.type === "calibration") done(msg.outcome);
       },
     );
   }

@@ -10,7 +10,15 @@ import { useT } from "@/i18n/useT";
  * claims to detect them. The cheeks tip is the only UI text allowed to mention makeup: advice
  * before the photo (D-025), never a detection claim; results never mention it (D-026, D-034).
  */
-export const PHOTO_TIPS = ["window", "flash", "glasses", "hair", "cheeks", "straight"] as const;
+export const PHOTO_TIPS = [
+  "window",
+  "flash",
+  "glasses",
+  "hair",
+  "cheeks",
+  "straight",
+  "paper",
+] as const;
 
 /** The tips as a plain list (the disclosure below, and the guide, M6d). */
 export function PhotoTipsList({ className = "" }: { className?: string }) {

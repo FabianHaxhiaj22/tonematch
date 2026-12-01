@@ -10,7 +10,7 @@ import { MstCredit } from "@/features/results/MstCredit";
 import { GemShape, metalBackground } from "@/features/results/Swatches";
 import type { MessageKey } from "@/i18n/messages";
 import { useT } from "@/i18n/useT";
-import { DEPTH_SCALE } from "@/lib/analysis/config";
+import { DEPTH_SCALE, OVERALL_MAX_UNCALIBRATED } from "@/lib/analysis/config";
 import { depthBands, groupByPalette } from "@/lib/guide";
 import { LOW_CONFIDENCE_THRESHOLD } from "@/lib/recommend/config";
 import type { GemstonesFile, MetalsFile, Tier } from "@/lib/recommend/schema";
@@ -188,7 +188,9 @@ export function GuidePage() {
         <div className="mt-10 grid max-w-[42rem] gap-8">
           <div>
             <h3 className={SUBHEADING}>{t("results.confidence.label")}</h3>
-            <p className="mt-2">{t("guide.reading.confidence")}</p>
+            <p className="mt-2">
+              {t("guide.reading.confidence", { max: Math.round(OVERALL_MAX_UNCALIBRATED * 100) })}
+            </p>
           </div>
           <div>
             <h3 className={SUBHEADING}>{t("results.uncertainTitle")}</h3>

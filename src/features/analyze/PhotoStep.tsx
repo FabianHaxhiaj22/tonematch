@@ -8,15 +8,18 @@ import { FlowSteps } from "@/components/layout/FlowSteps";
 import { MotionRoot } from "@/components/motion/MotionRoot";
 import { Reveal } from "@/components/motion/Reveal";
 import { BUTTON_PRIMARY, BUTTON_TEXT } from "@/components/ui/buttons";
+import { CameraCapture } from "@/features/camera/CameraCapture";
 import { PhotoPicker } from "@/features/photo/PhotoPicker";
 import { PhotoTips } from "@/features/photo/PhotoTips";
 import type { MessageKey } from "@/i18n/messages";
 import { useT } from "@/i18n/useT";
+import type { PhotoSummary } from "@/lib/analysis/score";
 import { useAnalysisStore, type AnalysisPhase } from "@/store/analysis";
 import { useFlowStore, type FlowPhoto } from "@/store/flow";
 import { AnalysisStatus } from "./AnalysisStatus";
-import { BlockedReport, DoneReport, WarningsReport } from "./QualityReport";
-import { retryAnalysis, runAnalysis } from "./runAnalysis";
+import { CalibrationStep } from "./CalibrationStep";
+import { BlockedReport, CheckOutcome, DoneReport, WarningsReport } from "./QualityReport";
+import { finishPhotoStep, retryAnalysis, runAnalysis } from "./runAnalysis";
 
 /** What /analyze shows, from the photo (if still held) and the analysis phase. */
 type View =
@@ -26,6 +29,8 @@ type View =
   | { name: "decodeFailed" }
   | { name: "blocked"; phase: Extract<AnalysisPhase, { status: "blocked" }> }
   | { name: "review"; phase: Extract<AnalysisPhase, { status: "review" }> }
+  /** A usable result while the photo is still held: the optional white-paper step (M7). */
+  | { name: "calibrate"; photo: FlowPhoto; phase: Extract<AnalysisPhase, { status: "done" }> }
   | { name: "done"; phase: Extract<AnalysisPhase, { status: "done" }> };
 
 function viewFor(photo: FlowPhoto | null, phase: AnalysisPhase): View {
@@ -35,7 +40,7 @@ function viewFor(photo: FlowPhoto | null, phase: AnalysisPhase): View {
     case "review":
       return { name: "review", phase };
     case "done":
-      return { name: "done", phase };
+      return photo ? { name: "calibrate", photo, phase } : { name: "done", phase };
     case "failed":
       return { name: phase.reason === "decode" || !photo ? "decodeFailed" : "loadFailed" };
     default:
@@ -50,6 +55,7 @@ const TITLES: Record<View["name"], MessageKey> = {
   decodeFailed: "analyze.failed.decodeTitle",
   blocked: "analyze.report.blockedTitle",
   review: "analyze.report.reviewTitle",
+  calibrate: "analyze.calibrate.title",
   done: "analyze.done.title",
 };
 
@@ -88,8 +94,15 @@ export function PhotoStep() {
     headingRef.current?.focus();
   }, [view.name]);
 
+  // With the photo still held, "Analyse anyway" leads to the white-paper step; without it
+  // (released meanwhile), straight to the questions as before.
   function analyseAnyway() {
     acceptWarnings();
+    if (!photo) router.push("/quiz");
+  }
+
+  function finish(calibrated?: PhotoSummary) {
+    finishPhotoStep(calibrated);
     router.push("/quiz");
   }
 
@@ -117,6 +130,9 @@ export function PhotoStep() {
           {view.name === "pick" && (
             <>
               <PhotoPicker />
+              <div className="mt-3">
+                <CameraCapture />
+              </div>
               <PhotoTips className="mt-3" />
             </>
           )}
@@ -178,9 +194,26 @@ export function PhotoStep() {
             />
           )}
 
+          {view.name === "calibrate" && (
+            <>
+              <CheckOutcome accepted={view.phase.warnings.length > 0} />
+              <div className="mt-8">
+                <CalibrationStep
+                  photo={view.photo}
+                  summary={view.phase.summary}
+                  onUse={finish}
+                  onSkip={() => finish()}
+                />
+              </div>
+            </>
+          )}
+
           {view.name === "done" && (
             <>
-              <DoneReport accepted={view.phase.warnings.length > 0} />
+              <DoneReport
+                accepted={view.phase.warnings.length > 0}
+                calibrated={view.phase.summary.evidence.calibrated}
+              />
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
                 <Link href="/quiz" className={BUTTON_PRIMARY}>
                   {t("analyze.next")}

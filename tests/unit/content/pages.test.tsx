@@ -7,6 +7,7 @@ import { CONTACT_EMAIL, FAQ_GROUPS, GUIDE_SECTIONS } from "@/features/content/co
 import { ContactPage } from "@/features/content/ContactPage";
 import { FaqPage } from "@/features/content/FaqPage";
 import { GuidePage } from "@/features/content/GuidePage";
+import { PHOTO_TIPS } from "@/features/photo/PhotoTips";
 import { pageMetadata } from "@/features/content/metadata";
 import { getMessage } from "@/i18n/messages";
 import { MAX_SAVED } from "@/lib/saved/config";
@@ -100,7 +101,8 @@ describe("/guide", () => {
   it("reuses the photo tips", () => {
     render(<GuidePage />);
     const tips = document.getElementById("photo-tips")!;
-    expect(within(tips).getAllByRole("listitem")).toHaveLength(6);
+    expect(within(tips).getAllByRole("listitem")).toHaveLength(PHOTO_TIPS.length);
+    expect(tips).toHaveTextContent("hold a plain sheet of white paper next to your face");
     expect(tips).toHaveTextContent("Turn off the flash");
   });
 
