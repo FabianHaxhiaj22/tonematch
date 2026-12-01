@@ -7,6 +7,10 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page, type Request } from "@playwright/test";
 import { MODEL_PATHS } from "../../src/lib/models/paths";
 import * as photos from "./support/photos";
+import { ANALYSIS_DONE_TIMEOUT_MS } from "./support/timeouts";
+
+/** For every check that waits for an analysis to finish (model load + detection). */
+const ANALYSIS_DONE = { timeout: ANALYSIS_DONE_TIMEOUT_MS };
 
 const A11Y_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -74,7 +78,7 @@ test.describe("loading the model", () => {
     expect(modelRequests).toEqual([]);
 
     await choose(page, photos.closeUp());
-    await expect(heading(page)).toHaveText("Your photo was analysed and removed");
+    await expect(heading(page)).toHaveText("Your photo was analysed and removed", ANALYSIS_DONE);
     expect(modelRequests.length).toBeGreaterThan(0);
     for (const path of modelRequests) expect(path.startsWith(`${MODEL_PATHS.base}/`)).toBe(true);
   });
@@ -99,7 +103,7 @@ test.describe("loading the model", () => {
     });
     await page.goto("/");
     await choose(page, photos.closeUp());
-    await expect(heading(page)).toHaveText("Your photo was analysed and removed");
+    await expect(heading(page)).toHaveText("Your photo was analysed and removed", ANALYSIS_DONE);
     await page.getByRole("link", { name: "Continue to the questions" }).click();
     await expect(page).toHaveURL("/quiz");
     await page.waitForLoadState("networkidle");
@@ -121,7 +125,7 @@ test.describe("status while analysing", () => {
     await axe(page);
 
     release();
-    await expect(heading(page)).toHaveText("Check your photo");
+    await expect(heading(page)).toHaveText("Check your photo", ANALYSIS_DONE);
     await expect(preview(page)).toHaveCount(0);
     expect(await blobAlive(page, url!)).toBe(false);
   });
@@ -135,7 +139,7 @@ test.describe("status while analysing", () => {
     // SLOW_LOAD_MS (8 s) later:
     await expect(status(page)).toContainText("This is taking a while", { timeout: 15_000 });
     release();
-    await expect(heading(page)).toHaveText("Your photo was analysed and removed");
+    await expect(heading(page)).toHaveText("Your photo was analysed and removed", ANALYSIS_DONE);
   });
 
   test("leaving the flow mid-analysis drops the photo and the analysis", async ({ page }) => {
@@ -156,7 +160,7 @@ test.describe("quality report", () => {
   test("a photo that passes: analysed and removed, then on to the questions", async ({ page }) => {
     await page.goto("/analyze");
     await choose(page, photos.closeUp());
-    await expect(heading(page)).toHaveText("Your photo was analysed and removed");
+    await expect(heading(page)).toHaveText("Your photo was analysed and removed", ANALYSIS_DONE);
     await expect(page.getByText("The photo passed every check.")).toBeVisible();
     await expect(heading(page)).toBeFocused();
     await axe(page);
@@ -169,7 +173,7 @@ test.describe("quality report", () => {
   }) => {
     await page.goto("/");
     await choose(page, photos.portrait());
-    await expect(heading(page)).toHaveText("Check your photo");
+    await expect(heading(page)).toHaveText("Check your photo", ANALYSIS_DONE);
     await expect(page.getByText("Your face is small in the photo")).toBeVisible();
     await expect(
       page.getByText("Move closer, so your face fills more of the frame."),
@@ -192,13 +196,13 @@ test.describe("quality report", () => {
     await expect(heading(page)).toHaveText("Choose a photo");
     await expect(heading(page)).toBeFocused();
     await choose(page, photos.closeUp()); // the picker on /analyze works again
-    await expect(heading(page)).toHaveText("Your photo was analysed and removed");
+    await expect(heading(page)).toHaveText("Your photo was analysed and removed", ANALYSIS_DONE);
   });
 
   test("a darkened photo is reported as too dark", async ({ page }) => {
     await page.goto("/analyze");
     await choose(page, photos.darkened());
-    await expect(heading(page)).toHaveText("Check your photo");
+    await expect(heading(page)).toHaveText("Check your photo", ANALYSIS_DONE);
     await expect(page.getByText("The photo is too dark")).toBeVisible();
     await expect(button(page, "Analyse anyway")).toBeVisible();
   });
@@ -206,7 +210,7 @@ test.describe("quality report", () => {
   test("no face blocks: only 'Choose another photo'", async ({ page }) => {
     await page.goto("/analyze");
     await choose(page, photos.noFace());
-    await expect(heading(page)).toHaveText("We couldn't use this photo");
+    await expect(heading(page)).toHaveText("We couldn't use this photo", ANALYSIS_DONE);
     await expect(page.getByText("We couldn't find a face.")).toBeVisible();
     await expect(button(page, "Analyse anyway")).toHaveCount(0);
     await axe(page);
@@ -219,7 +223,7 @@ test.describe("quality report", () => {
     await page.goto("/");
     await page.getByRole("button", { name: /Shqip/ }).click();
     await choose(page, photos.portrait(), "Zgjidh një foto");
-    await expect(heading(page)).toHaveText("Kontrollo foton");
+    await expect(heading(page)).toHaveText("Kontrollo foton", ANALYSIS_DONE);
     await expect(page.locator("html")).toHaveAttribute("lang", "sq");
     await axe(page);
     await button(page, "Analizoje gjithsesi").click();
@@ -230,7 +234,7 @@ test.describe("quality report", () => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto("/analyze");
     await choose(page, photos.darkened());
-    await expect(heading(page)).toHaveText("Check your photo");
+    await expect(heading(page)).toHaveText("Check your photo", ANALYSIS_DONE);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
@@ -243,12 +247,12 @@ test.describe("image preparation", () => {
   test("applies EXIF orientation before analysis", async ({ page }) => {
     await page.goto("/analyze");
     await choose(page, photos.closeUp());
-    await expect(heading(page)).toHaveText("Your photo was analysed and removed");
+    await expect(heading(page)).toHaveText("Your photo was analysed and removed", ANALYSIS_DONE);
     const upright = await analysedSize(page);
 
     await button(page, "Choose another photo").click();
     await choose(page, photos.exifRotated());
-    await expect(heading(page)).toHaveText("Your photo was analysed and removed");
+    await expect(heading(page)).toHaveText("Your photo was analysed and removed", ANALYSIS_DONE);
     // Stored sideways with Orientation = 6: analysed upright, at the same size as the original.
     expect(await analysedSize(page)).toBe(upright);
     const [w, h] = upright!.split("x").map(Number);
@@ -258,14 +262,14 @@ test.describe("image preparation", () => {
     // found, which is why the size is what this test checks).
     await button(page, "Choose another photo").click();
     await choose(page, photos.sidewaysWithoutExif());
-    await expect(heading(page)).toHaveText("Your photo was analysed and removed");
+    await expect(heading(page)).toHaveText("Your photo was analysed and removed", ANALYSIS_DONE);
     expect(await analysedSize(page)).toBe(`${h}x${w}`);
   });
 
   test("downscales large photos to a 1600 px long side", async ({ page }) => {
     await page.goto("/analyze");
     await choose(page, photos.noFace(3200, 2000));
-    await expect(heading(page)).toHaveText("We couldn't use this photo");
+    await expect(heading(page)).toHaveText("We couldn't use this photo", ANALYSIS_DONE);
     expect(await analysedSize(page)).toBe("1600x1000");
   });
 });
@@ -276,7 +280,7 @@ test.describe("motion", () => {
     await page.goto("/analyze");
     await choose(page, photos.portrait());
     const item = page.getByText("Your face is small in the photo");
-    await expect(item).toBeVisible();
+    await expect(item).toBeVisible(ANALYSIS_DONE);
     // Reveal wraps each warning; it ends at full opacity with no offset.
     const card = page.locator("li > div").filter({ hasText: "Your face is small" });
     await expect(card).toHaveCSS("opacity", "1");

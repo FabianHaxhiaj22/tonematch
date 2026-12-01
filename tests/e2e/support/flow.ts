@@ -5,6 +5,7 @@
  */
 import { expect, type Page } from "@playwright/test";
 import * as photos from "./photos";
+import { ANALYSIS_DONE_TIMEOUT_MS } from "./timeouts";
 
 /** One answer label per question, in order. */
 export type Answers = readonly [string, string, string, string];
@@ -21,7 +22,9 @@ export const h1 = (page: Page) => page.getByRole("heading", { level: 1 }).filter
 export async function analysePhoto(page: Page) {
   await page.goto("/");
   await page.getByLabel("Choose a photo").filter({ visible: true }).setInputFiles(photos.closeUp());
-  await expect(h1(page)).toHaveText("Your photo was analysed and removed", { timeout: 60_000 });
+  await expect(h1(page)).toHaveText("Your photo was analysed and removed", {
+    timeout: ANALYSIS_DONE_TIMEOUT_MS,
+  });
 }
 
 /** From the analysed photo through the four questions to the quiz summary. */
