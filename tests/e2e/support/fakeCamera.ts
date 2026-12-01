@@ -16,7 +16,11 @@ import { cameraFrame } from "./photos";
  */
 export const FAKE_CAMERA_FILE = join(tmpdir(), "tonematch-e2e", "fake-camera.y4m");
 
-/** RGBA → Y4M (C420jpeg: full-range BT.601, chroma averaged over 2 × 2 blocks). */
+/**
+ * RGBA → Y4M, 4:2:0 with chroma averaged over 2 × 2 blocks, in **limited-range** BT.601
+ * (Y 16–235, Cb/Cr 16–240): Chromium decodes camera I420 that way. A first version wrote full
+ * range, which Chromium then expanded, so the paper's red channel came out clipped (D-042).
+ */
 export function toY4m(img: { width: number; height: number; data: Uint8Array }): Buffer {
   const { width: w, height: h, data } = img;
   if (w % 2 || h % 2) throw new Error("Y4M 4:2:0 needs even sides");
@@ -27,7 +31,9 @@ export function toY4m(img: { width: number; height: number; data: Uint8Array }):
   for (let py = 0; py < h; py++) {
     for (let px = 0; px < w; px++) {
       const o = (py * w + px) * 4;
-      y[py * w + px] = clamp(0.299 * data[o]! + 0.587 * data[o + 1]! + 0.114 * data[o + 2]!);
+      y[py * w + px] = clamp(
+        16 + (65.481 * data[o]! + 128.553 * data[o + 1]! + 24.966 * data[o + 2]!) / 255,
+      );
     }
   }
   for (let by = 0; by < h / 2; by++) {
@@ -49,8 +55,8 @@ export function toY4m(img: { width: number; height: number; data: Uint8Array }):
       r /= 4;
       g /= 4;
       b /= 4;
-      u[by * (w / 2) + bx] = clamp(128 - 0.168736 * r - 0.331264 * g + 0.5 * b);
-      v[by * (w / 2) + bx] = clamp(128 + 0.5 * r - 0.418688 * g - 0.081312 * b);
+      u[by * (w / 2) + bx] = clamp(128 + (-37.797 * r - 74.203 * g + 112 * b) / 255);
+      v[by * (w / 2) + bx] = clamp(128 + (112 * r - 93.786 * g - 18.214 * b) / 255);
     }
   }
   const header = Buffer.from(`YUV4MPEG2 W${w} H${h} F30:1 Ip A1:1 C420jpeg\n`, "ascii");
