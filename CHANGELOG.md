@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.0](https://github.com/FabianHaxhiaj22/tonematch/compare/v0.3.0...v0.4.0) (2026-12-01)
+
+
+### Features
+
+* camera capture and white-paper calibration on /analyze (M7) ([#43](https://github.com/FabianHaxhiaj22/tonematch/issues/43)) ([5c77ed7](https://github.com/FabianHaxhiaj22/tonematch/commit/5c77ed747249f20a7d931a49389e7d77fe65e54d))
+
+
+### Bug Fixes
+
+* wait for the dark theme to apply before running axe in e2e ([#47](https://github.com/FabianHaxhiaj22/tonematch/issues/47)) ([296147d](https://github.com/FabianHaxhiaj22/tonematch/commit/296147dfd8384ba80daa14a2928b62127a989895))
+
 ## [0.3.0](https://github.com/FabianHaxhiaj22/tonematch/compare/v0.2.0...v0.3.0) (2026-12-01)
 
 
