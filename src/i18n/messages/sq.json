@@ -554,7 +554,7 @@
       "limits": {
         "lighting": "Drita ndryshon ngjyrat. Dielli i mesditës, qielli me re, drita e mbrëmjes dhe një llambë e bëjnë të njëjtën lëkurë të duket ndryshe.",
         "cameras": "Kamerat e telefonave i rregullojnë ngjyrat vetë: balanca e së bardhës, HDR, zbutja e lëkurës dhe filtrat i ndryshojnë tonet e lëkurës.",
-        "guidance": "Prandaj ToneMatch jep këshilla stili me një vlerësim besueshmërie, jo matje shkencore. Syri yt dhe ajo që të pëlqen të veshësh kanë po aq rëndësi."
+        "guidance": "Prandaj ToneMatch jep këshilla stili me një vlerësim besueshmërie, jo matje shkencore. Syri yt dhe ajo që të pëlqen të mbash kanë po aq rëndësi."
       }
     },
     "depth": {
@@ -575,13 +575,13 @@
         "mixed": "Të dyja familjet"
       },
       "items": {
-        "yellow-gold": "Metali klasik i ngrohtë, i pasur dhe i artë. Shkëlqen me nëntonet e ngrohta dhe u rri mirë edhe atyre neutrale.",
-        "silver": "I ndritshëm, i ftohtë dhe i lehtë për t'u veshur çdo ditë. Shkëlqen me nëntonet e ftohta dhe u rri mirë edhe atyre neutrale.",
+        "yellow-gold": "Metali klasik i ngrohtë, me një ngjyrë të artë të thellë. Shkëlqen me nëntonet e ngrohta dhe u rri mirë edhe atyre neutrale.",
+        "silver": "I ndritshëm, i ftohtë dhe i lehtë për t'u mbajtur çdo ditë. Shkëlqen me nëntonet e ftohta dhe u rri mirë edhe atyre neutrale.",
         "rose-gold": "Ar me pak bakër, për një ngrohtësi të butë rozë. Shkëlqen me nëntonet e ngrohta dhe është metali i ngrohtë më i butë për nëntonet e ftohta.",
         "white-gold": "Ar i bërë i bardhë e i ndritshëm, zakonisht me një shtresë veshëse. Shkëlqen me nëntonet e ftohta dhe u rri mirë edhe atyre neutrale.",
         "copper-brass": "Nuanca tokësore dhe të ngrohta, të shpeshta në bizhuteritë e modës. Shkëlqejnë me nëntonet e ngrohta, sidomos si detaje.",
         "platinum": "Një metal natyrshëm i bardhë dhe i rëndë, me një shkëlqim të qetë. Shkëlqen me nëntonet e ftohta dhe u rri mirë edhe atyre neutrale.",
-        "mixed-metals": "Metale të ngrohta dhe të ftohta të veshura bashkë. Shkëlqejnë me nëntonet neutrale dhe u lejojnë të gjithë të tjerëve të veshin të dyja familjet njëherësh."
+        "mixed-metals": "Metale të ngrohta dhe të ftohta të mbajtura bashkë. Shkëlqejnë me nëntonet neutrale dhe u lejojnë të gjithë të tjerëve të mbajnë të dyja familjet njëherësh."
       }
     },
     "gems": {
@@ -599,7 +599,7 @@
       "tiers": {
         "best": "Përputhjet më të lehta: ndjekin prirjen e lëkurës sate.",
         "good": "Të rrinë mirë edhe këto, një zgjedhje më e butë se të parat.",
-        "care": "Përputhje më pak të natyrshme, jo një ndalim. Vishi si detaje ose të kombinuara me metalet e tua më të mira."
+        "care": "Përputhje më pak të natyrshme, jo një ndalim. Mbaji si detaje ose të kombinuara me metalet që të rrinë më mirë."
       },
       "confidence": "Përqindja tregon sa i sigurt është ToneMatch, bazuar në cilësinë e fotos dhe në sa përputhen fotoja dhe përgjigjet e tua. Nuk arrin kurrë 100%: një foto telefoni lë gjithmonë pak dyshim.",
       "both": "Nën {value}% besueshmëri, ToneMatch nuk e vendos asnjë familje metalesh para tjetrës: i tregon të dyja si zgjedhje të mira, me këshilla për një rezultat më të qartë. Kur fotoja dhe përgjigjet e tua nuk përputhen, ta thotë edhe këtë.",
@@ -632,7 +632,7 @@
       },
       "saved": {
         "q": "Çfarë ruhet dhe ku?",
-        "a": "Asgjë, përveç nëse zgjedh ta ruash. Nëse zgjedh “Ruaje këtë rezultat”, numrat e tij (kurrë fotoja) ruhen në këtë shfletues, në këtë pajisje, deri në {max} rezultatet më të fundit. Nëse zgjedh temën E çelët ose E errët, mbahet mend edhe kjo zgjedhje. Asgjë nuk ruhet në një server dhe nuk ka llogari."
+        "a": "Asgjë, përveç nëse zgjedh ta ruash. Nëse zgjedh “Ruaje këtë rezultat”, numrat e tij, jo fotoja, ruhen në këtë shfletues, në këtë pajisje, deri në {max} rezultatet më të fundit. Nëse zgjedh temën E çelët ose E errët, mbahet mend edhe kjo zgjedhje. Asgjë nuk ruhet në një server dhe nuk ka llogari."
       },
       "delete": {
         "q": "Si i fshij rezultatet e ruajtura?",
