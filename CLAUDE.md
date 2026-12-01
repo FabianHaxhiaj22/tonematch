@@ -56,4 +56,4 @@ ToneMatch: a Next.js web app that analyses skin tone and undertone from a selfie
 
 ## Key commands (SPEC §17)
 `pnpm dev` · `pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm validate:data`
-· `pnpm build` · `pnpm e2e` · `pnpm models:fetch`
+· `pnpm build` · `pnpm e2e` · `pnpm models:fetch` · `pnpm content:check`

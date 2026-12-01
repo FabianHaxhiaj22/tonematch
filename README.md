@@ -14,7 +14,7 @@ ToneMatch reads the **depth** (light → deep) and **undertone** (cool, neutral 
 
 ## How it works
 
-The whole flow below runs in the browser: upload, analysis with a quality report, the quiz, a results page with metal tiers, styles and gemstones, a shareable result card and saved results. The camera is the next milestone (see [Project status](#project-status)).
+The whole flow below runs in the browser: upload, analysis with a quality report, the quiz, a results page with metal tiers, styles and gemstones, a shareable result card and saved results. A guide to metals and undertones, an FAQ and About and Contact pages explain it. The camera is the next milestone (see [Project status](#project-status)).
 
 ```mermaid
 flowchart LR
@@ -50,7 +50,7 @@ Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS 4 · 
 
 ## Project status
 
-Current release: **v0.2.0**. The full flow works on the device: photo upload and analysis with a quality report, the quiz, the results page (undertone, depth, confidence, metals, styles and gemstones), a shareable result card and saved results; the camera comes next.
+Current release: **v0.3.0**. The full flow works on the device: photo upload and analysis with a quality report, the quiz, the results page (undertone, depth, confidence, metals, styles and gemstones), a shareable result card and saved results, plus a guide to metals and undertones, an FAQ, and About and Contact pages; the camera comes next.
 
 - [x] Repository, tooling, CI and release automation
 - [x] Colour engine (sRGB → CIELAB, chroma, hue, ITA)
@@ -62,6 +62,7 @@ Current release: **v0.2.0**. The full flow works on the device: photo upload and
 - [x] On-device photo analysis with a quality report; the photo is discarded right after
 - [x] Results page: profile, confidence, metals with swatches, styles, gemstones (English and Albanian)
 - [x] Shareable result card and "remember this result" (English and Albanian)
+- [x] Guide to metals and undertones, FAQ, About and Contact pages, site navigation (English and Albanian)
 - [ ] Live camera capture and white-paper calibration flow
 - [ ] Full English/Albanian interface, accessibility pass and privacy page
 - [ ] Public deployment and v1.0.0
@@ -85,7 +86,7 @@ pnpm dev
 
 `pnpm dev` first fetches and verifies the MediaPipe files (a ~3.8 MB face model plus the WASM runtime from the installed package), then starts the app at http://localhost:3000. The quiz is at `/quiz`; a landmark debug page at `/dev/landmarks` exists in development only.
 
-Checks, as in CI: `pnpm lint` · `pnpm typecheck` · `pnpm validate:data` · `pnpm test` · `pnpm build` · `pnpm e2e`
+Checks, as in CI: `pnpm lint` · `pnpm typecheck` · `pnpm validate:data` · `pnpm test` · `pnpm build` · `pnpm e2e`. `pnpm content:check` lists placeholder copy that still has to be written (it must be empty before v1.0.0).
 
 Full developer setup (Windows notes, git identity, workflow): [docs/ONBOARDING.md](docs/ONBOARDING.md).
 

@@ -5,7 +5,10 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { useLocaleStore } from "@/store/locale";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn() }),
+  usePathname: () => "/",
+}));
 
 beforeEach(() => {
   act(() => useLocaleStore.getState().setLocale("en"));
@@ -27,6 +30,10 @@ describe("landing page", () => {
       "privacy",
     );
     expect(screen.getByText("Tips for a good photo")).toBeInTheDocument();
+    expect(within(how).getByRole("link", { name: /guide to metals/ })).toHaveAttribute(
+      "href",
+      "/guide",
+    );
   });
 
   it("switches every text to Albanian", () => {
@@ -46,25 +53,56 @@ describe("landing page", () => {
 });
 
 describe("site header and footer", () => {
-  it("header: skip link, home link with the wordmark, section links, language switch", () => {
+  it("header: skip link, home link with the wordmark, page links, language switch, menu", () => {
     render(<SiteHeader />);
     expect(screen.getByRole("link", { name: "Skip to content" })).toHaveAttribute("href", "#main");
     expect(screen.getByRole("link", { name: "ToneMatch" })).toHaveAttribute("href", "/");
+    // The desktop nav; the phone menu's copy is hidden until opened.
     const nav = screen.getByRole("navigation", { name: "Main" });
-    expect(within(nav).getByRole("link", { name: "How it works" })).toHaveAttribute(
-      "href",
-      "/#how-it-works",
-    );
-    expect(within(nav).getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/#privacy");
+    expect(
+      within(nav)
+        .getAllByRole("link")
+        .map((l) => [l.textContent, l.getAttribute("href")]),
+    ).toEqual([
+      ["Guide", "/guide"],
+      ["About", "/about"],
+      ["FAQ", "/faq"],
+    ]);
     expect(screen.getByRole("group", { name: "Language" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Menu" })).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("footer: guidance note and only links to pages that exist (My results, M6c)", () => {
+  it("footer: guidance note and links to the content pages and My results (M6d)", () => {
     render(<SiteFooter />);
     expect(screen.getByRole("contentinfo")).toHaveTextContent("not a measurement");
-    const links = screen.getAllByRole("link");
-    expect(links.map((l) => [l.textContent, l.getAttribute("href")])).toEqual([
+    const nav = screen.getByRole("navigation", { name: "Site" });
+    expect(
+      within(nav)
+        .getAllByRole("link")
+        .map((l) => [l.textContent, l.getAttribute("href")]),
+    ).toEqual([
+      ["About", "/about"],
+      ["Guide", "/guide"],
+      ["FAQ", "/faq"],
+      ["Contact", "/contact"],
       ["My results", "/my-results"],
     ]);
+  });
+
+  it("footer and header switch to Albanian", () => {
+    render(
+      <>
+        <SiteHeader />
+        <SiteFooter />
+      </>,
+    );
+    act(() => useLocaleStore.getState().setLocale("sq"));
+    expect(screen.getByRole("navigation", { name: "Navigimi kryesor" })).toHaveTextContent(
+      "Udhëzuesi",
+    );
+    expect(screen.getByRole("navigation", { name: "Lidhje të sajtit" })).toHaveTextContent(
+      "Kontakt",
+    );
+    expect(screen.getByRole("button", { name: "Menyja" })).toBeInTheDocument();
   });
 });

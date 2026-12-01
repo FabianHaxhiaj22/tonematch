@@ -298,13 +298,14 @@ type Recommendation = {
 │   ├── ONBOARDING.md          # setup guide for a new developer (start here)
 │   └── REPO_SETUP.md          # GitHub settings: protection, secrets, Dependabot, release-please, collaborators
 ├── public/models/<version>/   # self-hosted MediaPipe wasm + face_landmarker.task (gitignored; filled by models:fetch; D-038)
-├── scripts/                   # fetch-models.ts (+ models.lock.json checksums), validate-data.ts, render-apple-icon.ts
+├── scripts/                   # fetch-models.ts (+ models.lock.json checksums), validate-data.ts, content-check.ts, render-apple-icon.ts
 ├── src/
-│   ├── app/[locale]/          # pages: /, /analyze, /quiz, /results, /my-results, /privacy, /about
+│   ├── app/[locale]/          # pages: /, /analyze, /quiz, /results, /my-results, /about, /guide, /faq, /contact, /privacy (M8)
 │   ├── app/api/explain/route.ts   # Phase 2
-│   ├── components/            # UI: layout/ (header, footer, language switch, flow step indicator), brand/ (logo, metal gradients), motion/ (LazyMotion root, Reveal), ui/ (button styles; shadcn here when needed)
+│   ├── components/            # UI: layout/ (header, footer, nav links, phone menu, language switch, flow step indicator), brand/ (logo, metal gradients), motion/ (LazyMotion root, Reveal, InViewReveal), ui/ (button styles; shadcn here when needed)
 │   ├── app/dev/               # dev-only routes (`page.dev.tsx`): exist under `next dev` only, never in production builds
 │   ├── features/landing/      # landing page sections
+│   ├── features/content/      # /about, /guide, /faq, /contact: page shell, PageMeta (localised title), config (contact address, FAQ groups) (M6d)
 │   ├── features/photo/        # PhotoPicker (upload + drop) and photo tips, shared by landing and /analyze
 │   ├── features/analyze/      # photo step, status, quality report, runAnalysis.ts (outside React); landmarkerClient.ts (worker wrapper); camera + calibration (M7)
 │   ├── features/results/      # results page (view, swatches, confidence bar, "start with a photo"); try-on (Phase 2)
@@ -317,6 +318,8 @@ type Recommendation = {
 │   ├── lib/results/           # results view model: photo summary + answers → what the page shows (pure, D-039); buildViewFromInput rebuilds a saved result
 │   ├── lib/saved/             # saved results: config, strict Zod schema, storage over a Storage-like object (pure, D-040)
 │   ├── lib/share/             # share card: content, sizes, palette, layout → draw operations (pure, D-040)
+│   ├── lib/content/           # unfinished-copy markers: findPlaceholders, used by content:check (pure, D-041)
+│   ├── lib/guide/             # guide helpers: gemstone palettes from affinity, depth bands from the depth table (pure, D-041)
 │   ├── lib/image/             # photo file checks: format sniffing (JPEG/PNG/WebP, HEIC detection), size limit, analysis size (pure, D-035)
 │   ├── lib/models/            # versioned URLs of the self-hosted MediaPipe files, cache lifetime (D-038)
 │   ├── workers/landmarker.worker.ts   # + landmarker.protocol.ts (message types)
@@ -455,10 +458,15 @@ Weekly npm + GitHub Actions updates, grouped (minor/patch together), separate PR
 - Progress indicator across steps (Photo · Questions · Result on /analyze, /quiz, /results; earlier steps are links back, D-039); every step skippable back.
 - Results are visual: skin swatch next to metal swatches; tier badges; short reasons.
 - All text in `src/i18n/messages/en.json` and `src/i18n/messages/sq.json`. No hard-coded strings. Albanian copy should be reviewed by a native speaker (the user).
+- Albanian style rules (owners, 2026-12-01): jewellery is worn with "mbaj / mbajtur", not "vesh / veshur" (clothes keep "vesh"); what suits you "të rri / të rrinë mirë"; "dritën e ditës", not "dritë dite"; skipped is "anashkalo / e anashkaluar"; a browser tab is "faqe", not "skedë"; never "mat / matje" for what the app does, except "jo matje shkencore"; confidence is "besueshmëria"; "jo fotoja (jote)", never "kurrë fotoja"; never "i pasur" for a colour; no race or ethnicity, and makeup only in the photo tips and `faq.items.makeup.*`.
 - WCAG 2.2 AA: contrast, focus states, keyboard nav, alt text, `aria-live` for analysis status, reduced motion.
 - Theme: Light / Dark / System switch in the header (D-037). System follows `prefers-color-scheme`; an explicit choice is remembered in `localStorage` and applied before the first paint.
 - Aesthetic: elegant, jewellery-brand feel (serif display font + clean sans body, warm-neutral palette, subtle metallic gradients). Avoid generic template look. **Chosen direction: "Atelier"** (D-034): ivory, ink and champagne gold, Cormorant Garamond + Jost. Tokens, contrast table and component rules: `docs/DESIGN.md`; `globals.css` tokens are contrast-tested.
-- Photo guide: shown as "Tips for a good photo" next to the upload (landing and `/analyze`) rather than a separate screen before it (D-034).
+- Photo guide: shown as "Tips for a good photo" next to the upload (landing and `/analyze`) rather than a separate screen before it (D-034); the guide page repeats the tips.
+- Content pages (M6d, D-041): `/about` (who we are, why, how it works, privacy first, AI-assisted development; bios, photos and links are placeholders), `/guide` "Metals & undertones" (undertone and its limits, depth and MST with the CC BY credit, every metal and gemstone from the data, how to read a result, photo tips), `/faq` (native `<details>`, grouped under h2 headings) and `/contact` (a `mailto:` link only: no form, no third party). No reviews or testimonials.
+- Navigation (M6d): the header links Guide · About · FAQ (`aria-current="page"` on the current one); below 768 px they move into a Menu button (`aria-expanded`, Escape closes and returns focus, closes on a link, a tap outside, focus leaving or any route change). The footer links About · Guide · FAQ · Contact · My results; Privacy joins in M8. The landing page's "How it works" links to `/guide`.
+- Page titles and descriptions come from the message files (`meta.*`): English in the server metadata until M8's locale routing, switched in the browser by `<PageMeta>` when the language changes (D-041).
+- Unfinished copy is written between white square brackets (U+27E6 … U+27E7) and listed by `pnpm content:check` (§14, M9 checklist).
 
 ---
 
@@ -489,9 +497,14 @@ Claude Code works through these in order. Each milestone = its own branch + PR +
 | M6b-1 ✅ | `feat/m6b1-analysis` | On `/analyze`: prepare the image (**EXIF orientation applied, downscaled to a 1600 px long side**, D-035), detect landmarks in the worker, quality checks, skin sampling. **The photo is released after analysis**: only numbers remain, and going back to `/analyze` shows "Your photo was analysed and removed" + "Choose another photo". Quality report: blocking issues → "Choose another photo"; warnings → "Analyse anyway" (lowers confidence) or "Choose another photo". The worker and model load **only on `/analyze` after a photo is chosen** (e2e: `/`, `/quiz`, `/results` never request `/models/*`). Versioned model path with long immutable caching. Status messages ("one-time download of about 8 MB", "Finding your face", "Checking the photo"), plus a slow-connection note after `SLOW_LOAD_MS`. Motion (lazy-loaded features, `prefers-reduced-motion` respected): fades and gentle rise-ins only. Unit + e2e tests: EXIF-rotated, darkened and no-face fixtures; every request same-origin; photo gone after analysis. |
 | M6b-2 ✅ | `feat/m6b2-results` | Quiz restyled in Atelier with a step indicator. Results page from the mockup: profile, skin swatch (via `labToSrgb`), confidence, summary, metal tiers with reasons, styles in gold-bordered cards, finish advice, gemstones, notes, disclaimer. "Start with a photo" when there is no analysis. Full-flow e2e with real MediaPipe. Low confidence leads with "Both can work"; the MST strip carries the official CC BY 4.0 credit (D-039). |
 | M6c ✅ | `feat/m6c-share` | Share card (canvas, in the browser, no face, en/sq, Download + Share). Opt-in "Remember this result" (numbers only, at most 20, Zod-validated on read) with a `/my-results` page (open, delete one, delete all). Static-export check reported in D-040. |
-| M6d | `feat/m6d-pages` | `/about`, `/guide` (metals and undertones), `/faq`, `/contact` (mailto placeholder); header/footer navigation and a mobile menu. Unfinished copy is marked `⟦…⟧` and `pnpm content:check` lists it. No reviews or testimonials. |
+| M6d ✅ | `feat/m6d-content` | `/about`, `/guide` (metals and undertones), `/faq`, `/contact` (mailto placeholder); header/footer navigation and a mobile menu; localised page titles; sections fade in on scroll (D-041). Unfinished copy is marked `⟦…⟧` and `pnpm content:check` lists it. No reviews or testimonials. |
 
 Standing decisions for M6: the contact address stays a placeholder until the owners choose one. New Albanian strings start as `needs-native-review` (D-028). Every commit and every squash merge carries the other author's `Co-authored-by:` trailer, with no AI trailers (§9.3).
+
+**M9 release checklist** (before tagging v1.0.0; each item ticked in the release PR):
+- [ ] `pnpm content:check --strict` passes: no `⟦…⟧` placeholder is left (bios, photos, links on `/about`, the contact address; M6d, D-041).
+- [ ] Every `src/i18n/review/sq.json` entry is `reviewed`.
+- [ ] The privacy text (`/privacy`, M8) has been reviewed by someone qualified (§12).
 
 **M7 phone testing must cover HEIC** (D-035): how iOS Safari delivers photos from the Photos library vs the Files app (JPEG or HEIC), and Android/desktop drag and drop. Until then HEIC gets a friendly "choose a JPG or PNG" message.
 
@@ -545,6 +558,7 @@ NEXT_PUBLIC_ANALYTICS_PROVIDER=none  # none | vercel | plausible
 | `test` / `test:watch` / `test:coverage` | Vitest |
 | `e2e` | Playwright |
 | `validate:data` | Zod-validate `src/data/*.json` |
+| `content:check` | List every unfinished-copy placeholder (`⟦…⟧`) under `src/`: message files by key, other files by line. `--strict` exits 1 while any remain (M9 release checklist, D-041) |
 | `models:fetch` | Copy the MediaPipe WASM files from the pinned `@mediapipe/tasks-vision` package in `node_modules` into `public/models/<version>/`, download only `face_landmarker.task` from a pinned (versioned) URL, and verify SHA-256 checksums. `<version>` is the package version plus the model hash (D-038), so `/models/*` can be cached as immutable; older folders are removed. Skips work when the files already match. `public/models/` is gitignored. |
 
 ---

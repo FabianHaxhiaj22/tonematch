@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { MessageKey } from "@/i18n/messages";
 import { useT } from "@/i18n/useT";
 
@@ -43,6 +44,14 @@ export function HowItWorks() {
           </li>
         ))}
       </ol>
+      <p className="mt-8">
+        <Link
+          href="/guide"
+          className="inline-flex min-h-11 items-center text-sm text-accent underline underline-offset-4"
+        >
+          {t("landing.how.guideLink")}
+        </Link>
+      </p>
     </section>
   );
 }

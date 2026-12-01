@@ -311,8 +311,10 @@
     "skipToContent": "Skip to content",
     "nav": {
       "label": "Main",
-      "howItWorks": "How it works",
-      "privacy": "Privacy"
+      "guide": "Guide",
+      "about": "About",
+      "faq": "FAQ",
+      "menu": "Menu"
     },
     "languageShort": {
       "en": "EN",
@@ -321,7 +323,12 @@
     "footer": {
       "note": "Style guidance based on colour analysis, not a measurement. Lighting and cameras affect results.",
       "copyright": "© ToneMatch",
-      "myResults": "My results"
+      "myResults": "My results",
+      "navLabel": "Site",
+      "about": "About",
+      "guide": "Guide",
+      "faq": "FAQ",
+      "contact": "Contact"
     },
     "theme": {
       "label": "Theme",
@@ -354,7 +361,8 @@
           "title": "Receive your palette",
           "body": "Metals ranked for you, with styles, gemstones and an honest confidence score."
         }
-      }
+      },
+      "guideLink": "Read the guide to metals and undertones"
     },
     "privacy": {
       "eyebrow": "Privacy promise",
@@ -467,5 +475,219 @@
       "decodeTitle": "We couldn't read this photo",
       "decode": "Your browser couldn't open this file. Please choose another JPG, PNG or WebP photo."
     }
+  },
+  "meta": {
+    "about": {
+      "title": "About · ToneMatch",
+      "description": "Who we are, why we built ToneMatch, and how it reads your skin tone without your photo ever leaving your device."
+    },
+    "guide": {
+      "title": "Metals & undertones · ToneMatch",
+      "description": "What an undertone is and its limits, the Monk Skin Tone scale, the seven metals and twelve gemstones, and how to read your result."
+    },
+    "faq": {
+      "title": "FAQ · ToneMatch",
+      "description": "Answers about privacy, accuracy, lighting, iPhone photos and using ToneMatch."
+    },
+    "contact": {
+      "title": "Contact · ToneMatch",
+      "description": "How to get in touch with the ToneMatch team."
+    }
+  },
+  "about": {
+    "eyebrow": "About",
+    "title": "Our story",
+    "lede": "ToneMatch is a jewellery colour guide made by two computer science students in Tirana. It reads your skin's tone and undertone from a selfie, right on your device.",
+    "who": {
+      "title": "Who we are",
+      "body": "We're two computer science students in Tirana, Albania. ToneMatch is our portfolio project, and we build it together, from the first idea to every test."
+    },
+    "people": {
+      "label": "The team",
+      "github": "GitHub",
+      "fabian": {
+        "name": "Fabian Haxhiaj",
+        "photo": "⟦Photo of Fabian⟧",
+        "bio": "⟦Fabian: a short bio (studies, interests, part in ToneMatch)⟧",
+        "links": "⟦Fabian: other links, e.g. LinkedIn or a portfolio⟧"
+      },
+      "erdiona": {
+        "name": "Erdiona Tola",
+        "photo": "⟦Photo of Erdiona⟧",
+        "bio": "⟦Erdiona: a short bio (studies, interests, part in ToneMatch)⟧",
+        "links": "⟦Erdiona: other links, e.g. LinkedIn or a portfolio⟧"
+      }
+    },
+    "why": {
+      "title": "Why we built it",
+      "body": "Advice on which metals suit your skin is everywhere, but it rarely says why, and apps that analyse a selfie often upload it. We wanted a guide that explains its reasoning, is honest about how sure it is, and never needs your photo to leave your phone.",
+      "personal": "⟦Our own reason for building ToneMatch, in a sentence or two⟧"
+    },
+    "how": {
+      "title": "How it works",
+      "body": "You choose a selfie taken in daylight. Your browser finds your face, checks the light and sharpness, and reads the colour of your cheeks and forehead. Four quick questions add what a photo can't show. ToneMatch combines both into an undertone and a depth with an honest confidence score, then suggests metals, styles and gemstones. It's style guidance, not a measurement.",
+      "link": "Read the full guide"
+    },
+    "privacy": {
+      "title": "Privacy first",
+      "body": "The analysis runs entirely in your browser. Your photo is never uploaded, and it's removed from the page as soon as the analysis is done: only a few colour numbers stay, in that tab. Nothing is saved unless you choose “Remember this result”, and then only those numbers, in your browser.",
+      "link": "Privacy questions in the FAQ"
+    },
+    "ai": {
+      "title": "How we build it",
+      "body": "We build ToneMatch with AI-assisted development, using Claude Code as a coding assistant. The architecture, the decisions, the reviews and the testing are ours. Every change goes through a pull request that we review, with automated checks and tests, before it's merged."
+    },
+    "cta": {
+      "title": "Try it with your own photo"
+    }
+  },
+  "guide": {
+    "eyebrow": "Guide",
+    "title": "Metals & undertones",
+    "lede": "What ToneMatch looks at, what a photo can and can't tell, and how to read your result.",
+    "toc": "On this page",
+    "undertone": {
+      "title": "What is an undertone?",
+      "body": "Your skin's tone is how light or deep it looks. Its undertone is the hue underneath: cooler (pink or rosy), warmer (golden or peachy) or neutral, somewhere in between. A tan changes how deep your skin looks, but usually not its undertone.",
+      "rule": "Jewellery advice often follows a simple styling rule: warm undertones suit yellow and rose gold, cool undertones suit silver, white gold and platinum. Many people find it helpful, but it's a convention, not a law of nature.",
+      "limitsTitle": "Its honest limits",
+      "limits": {
+        "lighting": "Light changes colour. Noon sun, a cloudy sky, evening light and a lamp all make the same skin look different.",
+        "cameras": "Phone cameras adjust colours on their own: white balance, HDR, skin smoothing and filters all shift skin tones.",
+        "guidance": "So ToneMatch gives style guidance with a confidence score, not a measurement. Your own eye, and what you love to wear, count too."
+      }
+    },
+    "depth": {
+      "title": "Depth and the Monk Skin Tone scale",
+      "body": "Depth describes how light or deep your skin looks in the photo. ToneMatch names it with one of six labels and shows roughly where it sits on the Monk Skin Tone (MST) scale, an openly licensed scale of ten skin tones.",
+      "labels": "The six depth labels",
+      "approx": "The MST value is always approximate: a photo can't capture skin exactly, so treat it as a rough position. Depth only changes the finish and style advice (polished or matte, fine or bold), never which metals or gemstones are suggested.",
+      "identity": "Depth describes how light or deep your skin looks in this photo. It says nothing about who you are or where you come from, and ToneMatch never tries to guess that.",
+      "range": "MST {from}–{to}",
+      "single": "MST {value}"
+    },
+    "metals": {
+      "title": "The seven metals",
+      "intro": "Swatches show typical colours. Real metals vary with the alloy, the finish and the light.",
+      "family": {
+        "warm": "Warm family",
+        "cool": "Cool family",
+        "mixed": "Both families"
+      },
+      "items": {
+        "yellow-gold": "The classic warm metal, rich and golden. Shines on warm undertones and suits neutral ones too.",
+        "silver": "Bright, cool and easy to wear every day. Shines on cool undertones and suits neutral ones too.",
+        "rose-gold": "Gold with a touch of copper, for a soft, pinkish warmth. Shines on warm undertones and is the gentlest warm metal on cool ones.",
+        "white-gold": "Gold made bright white, usually with a plated finish. Shines on cool undertones and suits neutral ones too.",
+        "copper-brass": "Earthy, warm tones, often found in fashion jewellery. They shine on warm undertones, especially as accents.",
+        "platinum": "A naturally white, dense metal with a quiet sheen. Shines on cool undertones and suits neutral ones too.",
+        "mixed-metals": "Warm and cool metals worn together. Shines on neutral undertones, and lets everyone else wear both families at once."
+      }
+    },
+    "gems": {
+      "title": "The twelve gemstones",
+      "intro": "Each stone leans warm or cool. With a neutral undertone most stones work, jewel tones and soft pastels especially. The colours shown are typical, not exact.",
+      "palette": {
+        "warm": "Warm palette",
+        "cool": "Cool palette",
+        "balanced": "Balanced"
+      }
+    },
+    "reading": {
+      "title": "How to read your result",
+      "tiersTitle": "Three groups of metals",
+      "tiers": {
+        "best": "Your easiest matches: they follow the way your skin leans.",
+        "good": "They work well too, a softer choice than your top picks.",
+        "care": "Less natural matches, not a rule against them. Wear them as accents, or mixed with your best metals."
+      },
+      "confidence": "The percentage shows how sure ToneMatch is, from the photo's quality and how well your photo and answers agree. It never reaches 100%: a phone photo always leaves some doubt.",
+      "both": "Below {value}% confidence, ToneMatch doesn't put one metal family ahead of the other: it shows both as good choices, with tips for a clearer result. When your photo and your answers disagree, it says so too.",
+      "neutralTitle": "Why neutral is a real answer",
+      "neutral": "Many people sit between cool and warm. A neutral result means both metal families suit you, and mixing them works well. It isn't the app giving up: it's one of five readings, from cool through neutral to warm."
+    },
+    "tips": {
+      "intro": "A good photo gives a clearer result. ToneMatch checks the light, sharpness, face size and head position, but it can't see filters or beauty modes, so these tips matter."
+    },
+    "cta": {
+      "title": "See what suits you"
+    }
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Questions and answers",
+    "lede": "Short answers about privacy, accuracy and using ToneMatch.",
+    "more": "Didn't find your answer?",
+    "contactLink": "Get in touch",
+    "groups": {
+      "privacy": "Privacy",
+      "result": "Your result",
+      "photos": "Photos",
+      "app": "Using ToneMatch"
+    },
+    "items": {
+      "photo": {
+        "q": "Does my photo leave my device?",
+        "a": "No. The analysis runs entirely in your browser, on your device. The photo is never uploaded, and it's removed from the page as soon as the analysis finishes. Only a few colour numbers stay, in that browser tab."
+      },
+      "saved": {
+        "q": "What is saved, and where?",
+        "a": "Nothing, unless you choose to save it. If you choose “Remember this result”, its numbers (never the photo) are saved in this browser on this device, up to your {max} most recent. If you pick Light or Dark, that choice is remembered too. Nothing is saved on a server, and there's no account."
+      },
+      "delete": {
+        "q": "How do I delete my saved results?",
+        "a": "Open My results (the link is at the bottom of every page) to delete one result or all of them. Clearing this site's data in your browser removes them too. To forget a theme choice, choose System."
+      },
+      "accuracy": {
+        "q": "How accurate is ToneMatch?",
+        "a": "It gives style guidance, not a measurement. Light changes how skin looks and phone cameras adjust colours by themselves, so ToneMatch combines your photo with four questions and shows how confident it is. Treat the result as a helpful starting point, and trust your own eye too."
+      },
+      "differ": {
+        "q": "Why did two photos give me different results?",
+        "a": "Every photo is taken in different light, and phone cameras adjust white balance and exposure on their own, so the same skin can read warmer in one photo and cooler in another. Daylight from a window, with no flash or filters, gives the most consistent results. If your results keep changing, both metal families may suit you."
+      },
+      "both": {
+        "q": "Why does it say both metal families can work?",
+        "a": "For two reasons. Some people have a neutral undertone, which suits warm and cool metals alike. And when the photo is unclear, or the photo and your answers point different ways, ToneMatch won't pretend to be sure: it shows both families as good choices and suggests how to get a clearer result."
+      },
+      "mst": {
+        "q": "What is the Monk Skin Tone scale?",
+        "a": "A scale of ten skin tones created by Ellis Monk and shared under an open licence. ToneMatch uses it to show roughly where the depth of your skin sits, always as an approximate value. It describes how light or deep your skin looks in the photo, nothing more."
+      },
+      "lighting": {
+        "q": "What light works best?",
+        "a": "Daylight from a window, facing it, without direct sun on your face. Lamps, flash and coloured light tint your skin. If a photo looks too dark, too bright or tinted, ToneMatch tells you, and you can choose another photo."
+      },
+      "calibration": {
+        "q": "What is white-paper calibration?",
+        "a": "Holding a plain sheet of white paper next to your face lets the app correct for the colour of the light. It's coming in a later version. Until then, daylight from a window gives the most reliable colours."
+      },
+      "heic": {
+        "q": "Why isn't my iPhone photo accepted?",
+        "a": "Some iPhone photos are saved as HEIC, a format most browsers can't open. Photos picked from the Photos library are usually converted to JPG automatically, but files from the Files app or a Mac may not be. If you see the HEIC message, choose a JPG or PNG, or set Settings → Camera → Formats to “Most Compatible” for new photos."
+      },
+      "makeup": {
+        "q": "Should I wear makeup on my cheeks?",
+        "a": "If you can, take the photo without makeup on your cheeks. Blush and bronzer change their colour, and ToneMatch reads the colour of your cheeks and forehead. It can't tell makeup from skin, so it would read it as your skin."
+      },
+      "languages": {
+        "q": "Which languages and themes are there?",
+        "a": "English and Albanian: switch with EN / SQ at the top of every page. The theme button next to it offers Light, Dark or System, which follows your device's setting."
+      },
+      "free": {
+        "q": "Is it free? Do I need an account?",
+        "a": "Free to use, no account needed. Just choose a photo to start."
+      }
+    }
+  },
+  "contact": {
+    "eyebrow": "Contact",
+    "title": "Get in touch",
+    "lede": "Questions, ideas, or something that didn't work as expected? Send us an email.",
+    "emailLabel": "Email",
+    "noForm": "There's no form on this page: the link opens your own email app.",
+    "noPhotos": "Please don't send photos of yourself: ToneMatch never needs them.",
+    "faqHint": "Many questions already have an answer in the FAQ.",
+    "faqLink": "Read the FAQ"
   }
 }

@@ -33,7 +33,7 @@ export function LanguageSwitch() {
           lang={l}
           aria-pressed={locale === l}
           onClick={() => setLocale(l)}
-          className="min-h-8 min-w-11 rounded-full px-3 aria-pressed:bg-ink aria-pressed:text-on-ink"
+          className="min-h-8 min-w-10 rounded-full px-2.5 aria-pressed:bg-ink aria-pressed:text-on-ink sm:min-w-11 sm:px-3"
         >
           {t(`layout.languageShort.${l}` as MessageKey)}
           {/* A separate text node: a leading space inside the span is trimmed in name computation. */}{" "}

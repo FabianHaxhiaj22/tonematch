@@ -10,7 +10,19 @@ import { useT } from "@/i18n/useT";
  * claims to detect them. The cheeks tip is the only UI text allowed to mention makeup: advice
  * before the photo (D-025), never a detection claim; results never mention it (D-026, D-034).
  */
-const TIPS = ["window", "flash", "glasses", "hair", "cheeks", "straight"] as const;
+export const PHOTO_TIPS = ["window", "flash", "glasses", "hair", "cheeks", "straight"] as const;
+
+/** The tips as a plain list (the disclosure below, and the guide, M6d). */
+export function PhotoTipsList({ className = "" }: { className?: string }) {
+  const t = useT();
+  return (
+    <ul className={className}>
+      {PHOTO_TIPS.map((tip) => (
+        <li key={tip}>{t(`photo.tips.items.${tip}` as MessageKey)}</li>
+      ))}
+    </ul>
+  );
+}
 
 export function PhotoTips({ className = "" }: { className?: string }) {
   const t = useT();
@@ -20,11 +32,7 @@ export function PhotoTips({ className = "" }: { className?: string }) {
         {t("photo.tips.title")}
         <ChevronIcon className="motion-safe:transition-transform group-open:rotate-180" />
       </summary>
-      <ul className="mt-2 grid gap-2 border-l border-line pl-4 text-[0.9375rem] text-muted">
-        {TIPS.map((tip) => (
-          <li key={tip}>{t(`photo.tips.items.${tip}` as MessageKey)}</li>
-        ))}
-      </ul>
+      <PhotoTipsList className="mt-2 grid gap-2 border-l border-line pl-4 text-[0.9375rem] text-muted" />
     </details>
   );
 }
