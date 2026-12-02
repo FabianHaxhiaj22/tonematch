@@ -370,11 +370,9 @@
       "privacy": "Fotoja jote nuk del kurrë nga pajisja jote"
     },
     "scan": {
-      "eyebrow": "Si e lexon",
       "title": "{count} pika hartëzojnë fytyrën tënde",
       "body": "Një model fytyre në pajisjen tënde vendos një rrjetë të imët mbi tiparet e tua, që aplikacioni të gjejë faqet dhe ballin, edhe kur koka është pak e kthyer.",
-      "points": "pika",
-      "note": "Një ilustrim. Fotoja jote lexohet në të njëjtën mënyrë, në pajisjen tënde."
+      "points": "pika"
     },
     "table": {
       "eyebrow": "Provo tryezën e dritës",

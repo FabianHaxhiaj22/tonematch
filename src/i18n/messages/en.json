@@ -370,11 +370,9 @@
       "privacy": "Your photo never leaves your device"
     },
     "scan": {
-      "eyebrow": "How it reads",
       "title": "{count} points map your face",
       "body": "An on-device face model places a fine mesh over your features, so the app can find your cheeks and forehead, even if your head is slightly turned.",
-      "points": "points",
-      "note": "An illustration. Your own photo is read the same way, on your device."
+      "points": "points"
     },
     "table": {
       "eyebrow": "Try the light table",

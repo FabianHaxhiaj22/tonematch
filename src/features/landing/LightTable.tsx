@@ -9,8 +9,7 @@ import {
   type CSSProperties,
   type PointerEvent,
 } from "react";
-import { cssGradient, METAL_STOPS, SILVER_STOPS } from "@/components/brand/metals";
-import { MetalGradient } from "@/components/brand/MetalGradient";
+import { MetalSphere } from "@/components/brand/MetalSphere";
 import { DURATION_S, EASE_OUT } from "@/components/motion/config";
 import { useHoverCapable } from "@/components/motion/useHoverCapable";
 import type { MessageKey } from "@/i18n/messages";
@@ -27,87 +26,28 @@ const LIGHT_REST = { x: 0.3, y: 0.2 } as const;
 
 const EASE_CSS = `cubic-bezier(${EASE_OUT.join(",")})`;
 
-/** A ring lying on the surface, with two highlights that turn towards the light. */
-function TableRing({
-  metal,
-  gradient,
-  lightX,
-}: {
-  metal: string;
-  gradient: string;
-  lightX: number;
-}) {
-  return (
-    <svg
-      viewBox="0 0 120 70"
-      focusable="false"
-      aria-hidden="true"
-      className="w-full overflow-visible"
-    >
-      <defs>
-        <MetalGradient id={gradient} metal={metal} />
-      </defs>
-      <ellipse
-        cx="60"
-        cy="38"
-        rx="44"
-        ry="17"
-        fill="none"
-        stroke="rgba(0,0,0,.25)"
-        strokeWidth="11"
-        transform="translate(0 3)"
-      />
-      <ellipse
-        cx="60"
-        cy="38"
-        rx="44"
-        ry="17"
-        fill="none"
-        stroke={`url(#${gradient})`}
-        strokeWidth="10"
-      />
-      <ellipse
-        cx="60"
-        cy="38"
-        rx="44"
-        ry="17"
-        fill="none"
-        stroke="#fff"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-        pathLength={100}
-        strokeDasharray="9 91"
-        strokeDashoffset={-(50 + 50 * lightX - 4.5)}
-        opacity=".9"
-      />
-      <ellipse
-        cx="60"
-        cy="38"
-        rx="44"
-        ry="17"
-        fill="none"
-        stroke="#fff"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        pathLength={100}
-        strokeDasharray="5 95"
-        strokeDashoffset={-(50 * (1 - lightX) - 2.5)}
-        opacity=".45"
-      />
-    </svg>
-  );
-}
+/** Sphere sizes (px): on the surface, and in the ranking list. */
+const TABLE_SPHERE_PX = 64;
+const LIST_SPHERE_PX = 24;
 
 /**
  * Landing, second section (M7.5, from prototype A "Lumière"): a skin-coloured surface set by two
- * native sliders (depth, undertone). The three rings that suit the colour rise into the light,
+ * native sliders (depth, undertone). Three metal spheres (in their data colours) rest on it; the
+ * ones that suit the colour rise into the light,
  * and the full ranking (the real engine's, passed in from the server) reorders with a short FLIP
  * slide. Each slider announces its reading (aria-valuetext); the ranking is a plain ordered list.
  *
- * Motion: rings lift with a gentle spring and the list slides only when motion is allowed; the
+ * Motion: spheres lift with a gentle spring and the list slides only when motion is allowed; the
  * light follows the pointer only on hover devices.
  */
-export function LightTable({ rankings }: { rankings: Rankings }) {
+export function LightTable({
+  rankings,
+  swatches,
+}: {
+  rankings: Rankings;
+  /** Each metal's data swatch (metals.json), passed from the server. */
+  swatches: Readonly<Record<string, readonly string[]>>;
+}) {
   const t = useT();
   const locale = useLocaleStore((s) => s.locale);
   const reduced = useReducedMotion();
@@ -197,18 +137,18 @@ export function LightTable({ rankings }: { rankings: Rankings }) {
                     key={metal}
                     data-metal={metal}
                     data-tier={tier}
-                    className="relative w-[28%] data-[tier=best]:-translate-y-3.5 data-[tier=care]:translate-y-1.5 data-[tier=care]:opacity-70 data-[tier=care]:saturate-[.55] motion-safe:transition-[translate,opacity,filter] motion-safe:duration-700 motion-safe:ease-spring"
+                    className="relative flex w-[28%] justify-center data-[tier=best]:-translate-y-3.5 data-[tier=care]:translate-y-1.5 data-[tier=care]:opacity-70 data-[tier=care]:saturate-[.55] motion-safe:transition-[translate,opacity,filter] motion-safe:duration-700 motion-safe:ease-spring"
                   >
                     <span
                       className={`absolute inset-x-[10%] bottom-[18%] h-[26%] rounded-full bg-[radial-gradient(closest-side,rgb(255_246_220/0.75),transparent)] motion-safe:transition-opacity motion-safe:duration-[600ms] ${tier === "best" ? "opacity-100" : "opacity-0"}`}
                     />
-                    <TableRing metal={metal} gradient={`${id}-ring-${metal}`} lightX={light.x} />
+                    <MetalSphere swatch={swatches[metal] ?? []} size={TABLE_SPHERE_PX} />
                   </div>
                 );
               })}
             </div>
           </div>
-          {/* Names under the rings, on the card (readable in both themes). */}
+          {/* Names under the spheres, on the card (readable in both themes). */}
           <div className="mt-3 flex justify-center gap-[4%] text-center">
             {TABLE_METALS.map((metal) => {
               const tier = tierOf.get(metal) ?? "good";
@@ -286,13 +226,9 @@ export function LightTable({ rankings }: { rankings: Rankings }) {
               key={mt.id}
               data-metal={mt.id}
               data-tier={mt.tier}
-              className="grid grid-cols-[1.75rem_1fr_auto] items-center gap-3 rounded-control bg-sunken px-3 py-1.5"
+              className="grid grid-cols-[2rem_1fr_auto] items-center gap-3 rounded-control bg-sunken px-3 py-1.5"
             >
-              <span
-                aria-hidden="true"
-                className="block size-7 rounded-full shadow-[inset_0_-3px_6px_rgb(0_0_0/0.18)]"
-                style={{ backgroundImage: cssGradient(METAL_STOPS[mt.id] ?? SILVER_STOPS) }}
-              />
+              <MetalSphere swatch={swatches[mt.id] ?? []} size={LIST_SPHERE_PX} />
               <span className="text-[0.9375rem]">{t(`metals.${mt.id}` as MessageKey)}</span>
               <span
                 className={`text-[0.6875rem] tracking-[0.12em] uppercase ${mt.tier === "best" ? "font-medium text-accent" : "text-muted"}`}

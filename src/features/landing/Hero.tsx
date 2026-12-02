@@ -9,8 +9,7 @@ import { useT } from "@/i18n/useT";
 
 /**
  * Landing hero (M7.5): promise, photo upload (→ /analyze), privacy line and photo tips on the
- * left; the face-mesh scan on the right (`art`, rendered on the server). Phones: headline,
- * upload, then the scan.
+ * left; the face card on the right (`art`). Phones: headline, upload, then the card.
  */
 export function Hero({ art }: { art: ReactNode }) {
   const t = useT();

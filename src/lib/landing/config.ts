@@ -41,3 +41,24 @@ export const CAPTION_MAX_METALS = 3;
 
 /** The light table's three rings: always these metals, rising into the light when "best". */
 export const TABLE_METALS = ["yellow-gold", "rose-gold", "silver"] as const;
+
+// ─── The hero face card (prototype A's story frame, kept as it is) ─────────────────────────
+
+/**
+ * The count the card's counter runs to: the Face Landmarker's points (468 mesh + 10 iris), what
+ * the app really places on a photo. The illustration's own mesh is simpler.
+ */
+export const LANDMARK_COUNT = 478;
+
+/** The mannequin's skin colour: the prototype's illustrative tone on the same colour model. */
+export const SCAN_SKIN = { depth: 0.42, undertone: 0.35 } as const;
+
+/** How long the mesh takes to draw in, and the pause before it starts, in ms. */
+export const SCAN_DURATION_MS = 2800;
+export const SCAN_START_DELAY_MS = 300;
+
+/** Share of the card that must be visible before it plays (phones scroll to it). */
+export const SCAN_IN_VIEW_THRESHOLD = 0.35;
+
+/** The faint darkening over the picture while the mesh is shown (prototype step II). */
+export const SCAN_DIM = 0.08;

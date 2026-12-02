@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { METAL_STOPS } from "@/components/brand/metals";
 import metalsJson from "@/data/metals.json";
 import { photoUndertoneScore, undertoneLabel } from "@/lib/analysis/undertone";
 import { inSrgbGamut, labToSrgb } from "@/lib/color";
@@ -154,10 +153,9 @@ describe("joinNames", () => {
   });
 });
 
-describe("metal illustration gradients", () => {
-  it("every data metal has one, and the light table's rings are data metals", () => {
+describe("light table metals", () => {
+  it("are data metals", () => {
     const ids = metalsJson.metals.map((m) => m.id);
-    for (const id of ids) expect(METAL_STOPS[id], id).toBeDefined();
     for (const id of TABLE_METALS) expect(ids).toContain(id);
   });
 });

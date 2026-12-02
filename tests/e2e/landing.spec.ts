@@ -75,9 +75,7 @@ test.describe("landing page", () => {
 
 test.describe("landing demos (M7.5)", () => {
   const count = (page: Page) => page.getByTestId("mesh-count");
-  /** The counter is drawn by CSS (counter() of the registered --tm-count): read that value. */
-  const counterValue = (page: Page) =>
-    count(page).evaluate((el) => getComputedStyle(el).getPropertyValue("--tm-count").trim());
+  const counterValue = (page: Page) => count(page).innerText();
   const tableCaption = (page: Page) => page.getByTestId("table-caption");
 
   test("the hero scan: the counter runs to 478 and the caption is in words, in both languages", async ({
@@ -89,6 +87,9 @@ test.describe("landing demos (M7.5)", () => {
     await page.getByRole("button", { name: /Shqip/ }).click();
     await expect(page.getByText("478 pika hartëzojnë fytyrën tënde")).toBeVisible();
     await expect(page.getByTestId("mesh-scan")).toContainText("pika");
+    // The card draws on a canvas (the prototype's art), with no ring artwork anywhere.
+    await expect(page.getByTestId("mesh-scan").locator("canvas")).toHaveCount(2);
+    expect(await page.locator("main ellipse, main circle").count()).toBe(0);
   });
 
   test("the light table's sliders work with the keyboard and reorder the ranking", async ({
@@ -129,8 +130,8 @@ test.describe("landing demos (M7.5)", () => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByText("478 points map your face")).toBeVisible();
-    // The CSS animation still plays without JavaScript and ends at the total.
-    await expect.poll(() => counterValue(page), { timeout: 8000 }).toBe("478");
+    // Without JavaScript the card shows its frame and the counter at the total.
+    expect(await counterValue(page)).toBe("478");
     await expect(tableCaption(page)).toHaveText(/yellow gold & rose gold suit you best/);
     const hidden = await page.evaluate(
       () =>
@@ -163,10 +164,8 @@ test.describe("landing demos (M7.5)", () => {
   }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
+    await page.waitForLoadState("networkidle");
     expect(await counterValue(page)).toBe("478");
-    // No scan line, no running reveal.
-    const line = page.getByTestId("mesh-scan").locator(".tm-scan-line");
-    expect(await line.evaluate((el) => getComputedStyle(el).opacity)).toBe("0");
     await page.getByRole("slider", { name: /Undertone/ }).fill("-80");
     await expect(tableCaption(page)).toHaveText(/^Cool undertone/);
     // The global reduced-motion rule leaves 0.01 ms transitions (instant); count real motion only.
@@ -185,7 +184,7 @@ test.describe("landing demos (M7.5)", () => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(3500); // longer than the whole scan
-    // Off screen, it was rewound and paused: the counter hasn't run.
+    // Off screen, it hasn't started: the counter waits at 0.
     expect(await counterValue(page)).toBe("0");
     await count(page).scrollIntoViewIfNeeded();
     await expect.poll(() => counterValue(page), { timeout: 8000 }).toBe("478");

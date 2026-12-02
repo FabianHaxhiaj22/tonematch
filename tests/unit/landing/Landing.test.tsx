@@ -12,6 +12,8 @@ vi.mock("next/navigation", () => ({
 
 beforeEach(() => {
   act(() => useLocaleStore.getState().setLocale("en"));
+  // jsdom has no canvas: the face card then stays in its server state (counter at the total).
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
 });
 
 describe("landing page", () => {
@@ -46,15 +48,21 @@ describe("landing page", () => {
     expect(screen.getByLabelText("Zgjidh një foto")).toBeInTheDocument();
   });
 
-  it("the hero scan: decorative art, a counter to 478 and a caption in words", () => {
+  it("the hero face card: decorative canvas, a counter of 478 and a caption in words", () => {
     render(<Home />);
-    const scan = screen.getByTestId("mesh-scan");
-    expect(scan.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
-    expect(screen.getByTestId("mesh-count")).toHaveStyle("--tm-count-to: 478");
+    const card = screen.getByTestId("mesh-scan");
+    expect(card.querySelector("canvas")).toHaveAttribute("aria-hidden", "true");
+    // No canvas in jsdom: the card stays in its server state, counter at the total.
+    expect(screen.getByTestId("mesh-count")).toHaveTextContent("478");
     expect(screen.getByText("478 points map your face")).toBeInTheDocument();
     expect(screen.getByText(/so the app can find your cheeks and forehead/)).toBeInTheDocument();
-    // Never claims precision it doesn't have.
     expect(document.body.textContent).not.toMatch(/exactly|landmarks found/i);
+  });
+
+  it("has no ring artwork on the landing page", () => {
+    const { container } = render(<Home />);
+    expect(container.querySelectorAll("ellipse, circle")).toHaveLength(0);
+    expect(container.querySelectorAll("[data-sphere]").length).toBeGreaterThan(0);
   });
 
   it("the light table: two labelled sliders with readings; the ranking follows the colour", () => {
