@@ -6,12 +6,10 @@ import { inSrgbGamut, labToSrgb } from "@/lib/color";
 import {
   CAPTION_MAX_METALS,
   DEPTH_SLIDER,
-  INITIAL_CHIP,
   joinNames,
   rankingsByUndertone,
   readTone,
   TABLE_METALS,
-  TONE_CHIPS,
   toneCaption,
   toneFromSliders,
   toneHex,
@@ -23,7 +21,6 @@ import { loadRecommendData, recommend } from "@/lib/recommend";
 const data = loadRecommendData();
 const rankings = rankingsByUndertone(data);
 const BUCKETS = ["cool", "neutral-cool", "neutral", "neutral-warm", "warm"] as const;
-const chipReadings = TONE_CHIPS.map((c) => readTone(toneLab(c.depth, c.undertone), rankings));
 
 describe("toneLab / toneFromSliders", () => {
   it("gets lighter → deeper along the depth axis and warmer along the undertone axis", () => {
@@ -75,27 +72,6 @@ describe("the demos span every reading", () => {
       seen.add(readTone(toneFromSliders(DEPTH_SLIDER.initial, u), rankings).undertone);
     }
     expect([...seen].sort()).toEqual([...BUCKETS].sort());
-  });
-
-  it("the eight chips cover all five undertone buckets and go from lighter to deeper", () => {
-    expect(TONE_CHIPS).toHaveLength(8);
-    expect(new Set(chipReadings.map((r) => r.undertone)).size).toBe(5);
-    const msts = chipReadings.map((r) => r.mstApprox);
-    expect([...msts].sort((a, b) => a - b)).toEqual(msts);
-    expect(TONE_CHIPS[INITIAL_CHIP]).toBeDefined();
-  });
-
-  it("each chip reads as its intended bucket", () => {
-    expect(chipReadings.map((r) => r.undertone)).toEqual([
-      "cool",
-      "warm",
-      "neutral-cool",
-      "warm",
-      "neutral",
-      "warm",
-      "cool",
-      "neutral-warm",
-    ]);
   });
 
   it("reads the undertone with the calibrated cap (documented as an illustration)", () => {

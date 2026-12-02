@@ -369,6 +369,22 @@
       "lede": "Ngarko një selfie të bërë në dritën e ditës. ToneMatch e lexon tonin dhe nëntonin e lëkurës sate drejtpërdrejt në pajisjen tënde, pastaj të sugjeron metale, stile dhe gurë të çmuar që të rrinë mirë.",
       "privacy": "Fotoja jote nuk del kurrë nga pajisja jote"
     },
+    "scan": {
+      "eyebrow": "Si e lexon",
+      "title": "{count} pika hartëzojnë fytyrën tënde",
+      "body": "Një model fytyre në pajisjen tënde vendos një rrjetë të imët mbi tiparet e tua, që aplikacioni të gjejë faqet dhe ballin, edhe kur koka është pak e kthyer.",
+      "points": "pika",
+      "note": "Një ilustrim. Fotoja jote lexohet në të njëjtën mënyrë, në pajisjen tënde."
+    },
+    "table": {
+      "eyebrow": "Provo tryezën e dritës",
+      "title": "Shiko rregullat në veprim",
+      "lede": "Lëviz rrëshqitësit për të ndryshuar ngjyrën e sipërfaqes. Metalet që i rrinë mirë ngrihen drejt dritës dhe renditja e plotë ndryshon.",
+      "depth": "Thellësia",
+      "undertone": "Nëntoni, nga i ftohtë te i ngrohtë",
+      "rank": "Të shtatë metalet, të renditura për këtë ngjyrë",
+      "note": "Një ilustrim me rregullat e vetë aplikacionit, i lexuar sikur ngjyrat të ishin korrigjuar me letër të bardhë. Rezultati yt vjen nga fotoja jote dhe katër pyetje, me një vlerësim të ndershëm të besueshmërisë."
+    },
     "how": {
       "eyebrow": "Në tre hapa",
       "title": "Si funksionon",
@@ -406,26 +422,6 @@
           "body": "Pa foto, pa profil, pa gjurmim."
         }
       }
-    },
-    "case": {
-      "label": "Një vitrinë bizhuterish me tre copë në metalet që i rrinë mirë tonit të zgjedhur.",
-      "legend": "Zgjidh një ton lëkure dhe shiko si ndryshon vitrina",
-      "chip": "Toni {number}: {tone}",
-      "pieces": {
-        "ring": "Unazë",
-        "hoop": "Vath rrethor",
-        "pendant": "Varëse"
-      },
-      "note": "Tone ilustruese, të lexuara me të njëjtat rregulla që përdor aplikacioni. Rezultati yt vjen nga fotoja jote dhe katër pyetje."
-    },
-    "table": {
-      "eyebrow": "Provo tryezën e dritës",
-      "title": "Shiko rregullat në veprim",
-      "lede": "Lëviz rrëshqitësit për të ndryshuar ngjyrën e sipërfaqes. Metalet që i rrinë mirë ngrihen drejt dritës dhe renditja e plotë ndryshon.",
-      "depth": "Thellësia",
-      "undertone": "Nëntoni, nga i ftohtë te i ngrohtë",
-      "rank": "Të shtatë metalet, të renditura për këtë ngjyrë",
-      "note": "Një ilustrim me rregullat e vetë aplikacionit, i lexuar sikur ngjyrat të ishin korrigjuar me letër të bardhë. Rezultati yt vjen nga fotoja jote dhe katër pyetje, me një vlerësim të ndershëm të besueshmërisë."
     }
   },
   "photo": {

@@ -79,7 +79,7 @@ describe("plain tone wording (M7.5)", () => {
   });
 
   it("never uses 'mat / matje' or 'vesh' for jewellery in the new Albanian strings", () => {
-    const text = JSON.stringify([sq.tone, sq.landing.case, sq.landing.table]);
+    const text = JSON.stringify([sq.tone, sq.landing.scan, sq.landing.table]);
     expect(text).not.toMatch(/\bmat(je)?\b|\bvesh/i);
   });
 });

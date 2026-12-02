@@ -22,6 +22,7 @@ import {
   type StylesFile,
 } from "../src/lib/recommend/schema";
 import { crossCheck } from "../src/lib/recommend/validate";
+import { FaceMeshFileSchema } from "../src/lib/mesh/schema";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DATA_DIR = join(ROOT, "src", "data");
@@ -33,6 +34,7 @@ const SCHEMAS: Record<string, z.ZodType> = {
   "gemstones.json": GemstonesFileSchema,
   "styles.json": StylesFileSchema,
   "copy/explanations.json": ExplanationsFileSchema,
+  "face-mesh.json": FaceMeshFileSchema,
 };
 
 function schemaFor(relPath: string): z.ZodType | undefined {

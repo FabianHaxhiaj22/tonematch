@@ -1,18 +1,18 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import type { ReactNode } from "react";
 import { LockIcon } from "@/components/icons";
 import { PhotoPicker } from "@/features/photo/PhotoPicker";
 import { PhotoTips } from "@/features/photo/PhotoTips";
 import { useT } from "@/i18n/useT";
-import type { Rankings } from "@/lib/landing/tone";
-import { VitrineCase } from "./VitrineCase";
 
 /**
  * Landing hero (M7.5): promise, photo upload (→ /analyze), privacy line and photo tips on the
- * left; the jewellery case on the right. Phones: headline, upload, then the case.
+ * left; the face-mesh scan on the right (`art`, rendered on the server). Phones: headline,
+ * upload, then the scan.
  */
-export function Hero({ rankings }: { rankings: Rankings }) {
+export function Hero({ art }: { art: ReactNode }) {
   const t = useT();
   const router = useRouter();
   return (
@@ -39,7 +39,7 @@ export function Hero({ rankings }: { rankings: Rankings }) {
         </p>
         <PhotoTips className="mt-3" />
       </div>
-      <VitrineCase rankings={rankings} />
+      {art}
     </section>
   );
 }

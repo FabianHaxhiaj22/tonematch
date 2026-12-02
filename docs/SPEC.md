@@ -299,13 +299,13 @@ type Recommendation = {
 │   ├── ONBOARDING.md          # setup guide for a new developer (start here)
 │   └── REPO_SETUP.md          # GitHub settings: protection, secrets, Dependabot, release-please, collaborators
 ├── public/models/<version>/   # self-hosted MediaPipe wasm + face_landmarker.task (gitignored; filled by models:fetch; D-038)
-├── scripts/                   # fetch-models.ts (+ models.lock.json checksums), validate-data.ts, content-check.ts, render-apple-icon.ts
+├── scripts/                   # fetch-models.ts (+ models.lock.json checksums), validate-data.ts, content-check.ts, render-apple-icon.ts, build-face-mesh.ts (writes src/data/face-mesh.json; run by hand, output committed)
 ├── src/
 │   ├── app/[locale]/          # pages: /, /analyze, /quiz, /results, /my-results, /about, /guide, /faq, /contact, /privacy (M8)
 │   ├── app/api/explain/route.ts   # Phase 2
 │   ├── components/            # UI: layout/ (header, footer, nav links, phone menu, language switch, flow step indicator), brand/ (logo, metal gradients), motion/ (LazyMotion root, Reveal, InViewReveal), ui/ (button styles; shadcn here when needed)
 │   ├── app/dev/               # dev-only routes (`page.dev.tsx`): exist under `next dev` only, never in production builds
-│   ├── features/landing/      # landing page sections: hero + jewellery case (VitrineCase), light table, how it works, privacy promise (M7.5)
+│   ├── features/landing/      # landing page sections: hero + face-mesh scan (MeshArt, server-rendered; MeshScan), light table, how it works, privacy promise (M7.5)
 │   ├── features/content/      # /about, /guide, /faq, /contact: page shell, PageMeta (localised title), config (contact address, FAQ groups) (M6d)
 │   ├── features/photo/        # PhotoPicker (upload + drop) and photo tips, shared by landing and /analyze
 │   ├── features/analyze/      # photo step, status, quality report, white-paper step (CalibrationStep, M7), runAnalysis.ts (outside React); landmarkerClient.ts (worker wrapper)
@@ -323,6 +323,7 @@ type Recommendation = {
 │   ├── lib/content/           # unfinished-copy markers: findPlaceholders, used by content:check (pure, D-041)
 │   ├── lib/guide/             # guide helpers: gemstone palettes from affinity, depth bands from the depth table (pure, D-041)
 │   ├── lib/landing/           # landing demos: illustrative tones, readings with the app's own rules, the plain tone sentence (pure, M7.5, D-043)
+│   ├── lib/mesh/              # face-mesh drawing: unique edges, contours, eyelids, iris points, SVG paths (pure, M7.5; reused by the scan panel)
 │   ├── lib/image/             # photo file checks: format sniffing (JPEG/PNG/WebP, HEIC detection), size limit, analysis size (pure, D-035)
 │   ├── lib/camera/            # camera constraints, error classes, live-hint rules and pacing, the preview-frame check (pure, M7, D-042)
 │   ├── lib/models/            # versioned URLs of the self-hosted MediaPipe files, cache lifetime (D-038)
@@ -468,7 +469,7 @@ Weekly npm + GitHub Actions updates, grouped (minor/patch together), separate PR
 - Aesthetic: elegant, jewellery-brand feel (serif display font + clean sans body, warm-neutral palette, subtle metallic gradients). Avoid generic template look. **Chosen direction: "Atelier"** (D-034): ivory, ink and champagne gold, Cormorant Garamond + Jost. Tokens, contrast table and component rules: `docs/DESIGN.md`; `globals.css` tokens are contrast-tested. **M7.5 (D-043):** one system on every page. Rounded corners everywhere (16 px cards and panels, 10 px controls, round chips), card and raised shadows (light theme only), a dark "night" surface for showpieces, and shared motion durations and easings (CSS and Motion use one set of values).
 - Motion (M7.5): Motion only (no GSAP or Three.js); transform and opacity; nothing hidden on first paint; pointer effects only on hover devices; with `prefers-reduced-motion` nothing tweens. Aim for 60 fps on mid-range phones.
 - Plain tone wording (M7.5, D-043): wherever a tone is described, name it plainly, e.g. "Warm undertone · Medium depth → yellow gold & rose gold suit you best", never "this tone reads…".
-- Landing (M7.5): the hero pairs the promise and upload with an interactive jewellery case. Illustrative tone chips re-plate the pieces in the metals the real engine ranks first. The second section is the light table: two sliders recolour a skin-coloured surface, the rings that suit it rise into the light, and the full ranking reorders. Both are labelled as illustrations; a real result comes from the user's photo and quiz.
+- Landing (M7.5, rev. 2): the hero pairs the promise and upload with a face-mesh scan: a monochrome sand-and-gold mannequin (no skin tone, so none looks like the default) drawn from MediaPipe's canonical face mesh, the 478-point mesh revealed by a scan line, a counter to 478 and "478 points map your face". It is a CSS animation over server-rendered SVG, so it plays without JavaScript; it waits until it is in view on phones. The second section is the light table: two sliders recolour a skin-coloured surface, the rings that suit it rise into the light, and the full ranking reorders. Both are labelled as illustrations; a real result comes from the user's photo and quiz.
 - Photo guide: shown as "Tips for a good photo" next to the upload (landing and `/analyze`) rather than a separate screen before it (D-034); the guide page repeats the tips. M7 adds one tip: hold a plain sheet of white paper next to your face.
 - Camera (M7, D-042): "Use your camera" under the upload on `/analyze` (not on the landing page). Live view mirrored for front cameras, an oval face guide, one live hint at a time (fit your face in the oval · only one face · move closer · move back · centre your face · too dark · too bright · face the window · look straight · looks good), steadied over two checks so it doesn't flicker; capture, switch camera (two or more cameras) and close. Errors (blocked, no camera, in use, not supported) say what to do and point to the upload.
 - White-paper step (M7): see §6.3. Keyboard: the photo is one button; arrow keys move the marker by 4%, Enter or Space checks it. Rejections are friendly ("That's your face", too dark, glare, not paper). The results page says "Colours corrected with white paper." under the confidence when it was used.
@@ -493,7 +494,7 @@ Claude Code works through these in order. Each milestone = its own branch + PR +
 | M5 | Recommendation engine + data | JSON data validated; rules tested |
 | M6 | Results UI + share card | Polished results page, PNG card |
 | M7 ✅ | Camera capture + calibration | Live camera, white-paper tap calibration (D-042) |
-| M7.5 | "Wow" pass | One design system (radius, shadow, motion tokens) on every page; landing case + light table; live scan panel; visual refine quiz; results summary boxes + gemstones (D-043) |
+| M7.5 | "Wow" pass | One design system (radius, shadow, motion tokens) on every page; landing face-mesh scan + light table; live scan panel; visual refine quiz; results summary boxes + gemstones (D-043) |
 | M8 | i18n, a11y, privacy page, SEO | Albanian + English, axe clean, metadata/OG tags |
 | M9 | Deploy + v1.0.0 | Production on Vercel (or AWS), release-please tag |
 | P2 | Face shape, try-on, AI explanation, multi-photo | Each as its own milestone |
@@ -513,7 +514,7 @@ Claude Code works through these in order. Each milestone = its own branch + PR +
 
 | PR | Branch | Scope |
 |---|---|---|
-| M7.5a | `feat/m75a-tokens-landing` | Tokens in `globals.css` + `motion/config.ts` (radius 16 / 10 px, card and raised shadows, durations, easings, night surface); rounded corners on every page. Landing: the jewellery case as the hero (8 illustrative tone chips; the pieces re-plate in the top metals; the plain tone sentence), the light table as the second section (depth and undertone sliders; the rings rise into the light; the full ranking reorders), how-it-works and privacy restyled as cards. `src/lib/landing`. |
+| M7.5a | `feat/m75a-tokens-landing` | Tokens in `globals.css` + `motion/config.ts` (radius 16 / 10 px, card and raised shadows, durations, easings, night surface); rounded corners on every page. Landing: the face-mesh scan as the hero (monochrome mannequin from the canonical mesh, `src/data/face-mesh.json` from `scripts/build-face-mesh.ts`, `src/lib/mesh`), the light table as the second section (depth and undertone sliders; the rings rise into the light; the full ranking reorders; the plain tone sentence), how-it-works and privacy restyled as cards. `src/lib/landing`. |
 | M7.5b | `feat/m75b-scan` | The live scan panel on `/analyze`: steps + live log from real worker stages, the mesh drawing in over the user's own photo, sampled-colour plot, undertone dial, MST position, confidence factors, Skip. A numbers-only `scan` message from the worker; landmarks kept in memory only and cleared with the photo (D-043). `src/lib/scan`. PRIVACY.md paragraph for the owners' approval. |
 | M7.5c | `feat/m75c-refine-results` | Refine (the quiz; step renamed from "Questions"): 2×2 visual answer cards, pearls on a chain, a "Reading now" pendant; no auto-advance. Results: three rounded summary boxes (undertone dial, confidence ring, depth with the MST credit), the gemstones as in prototype C, every existing section restyled; plain tone wording on the results heading and the share card. |
 | M7.5d | `feat/m75d-content` | `/about`, `/guide`, `/faq`, `/contact`, `/my-results` lightly reworked (cards, scroll motion, plain wording on saved rows); header, footer and menu; final axe / 360 px / reduced-motion pass, Lighthouse and a frame-time check; README. |

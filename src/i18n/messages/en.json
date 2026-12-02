@@ -369,6 +369,22 @@
       "lede": "Upload a selfie taken in daylight. ToneMatch reads your skin's tone and undertone right on your device, then suggests metals, styles and gemstones that suit you.",
       "privacy": "Your photo never leaves your device"
     },
+    "scan": {
+      "eyebrow": "How it reads",
+      "title": "{count} points map your face",
+      "body": "An on-device face model places a fine mesh over your features, so the app can find your cheeks and forehead, even if your head is slightly turned.",
+      "points": "points",
+      "note": "An illustration. Your own photo is read the same way, on your device."
+    },
+    "table": {
+      "eyebrow": "Try the light table",
+      "title": "See the rules at work",
+      "lede": "Move the sliders to change the colour of the surface. The metals that suit it rise into the light, and the full ranking reorders.",
+      "depth": "Depth",
+      "undertone": "Undertone, cool to warm",
+      "rank": "All seven metals, ranked for this colour",
+      "note": "An illustration using the app's own rules, read as if the colours had been corrected with white paper. Your own result comes from your photo and four questions, with an honest confidence score."
+    },
     "how": {
       "eyebrow": "In three steps",
       "title": "How it works",
@@ -406,26 +422,6 @@
           "body": "No photo, no profile, no tracking."
         }
       }
-    },
-    "case": {
-      "label": "A jewellery case with three pieces in the metals that suit the chosen tone.",
-      "legend": "Choose a skin tone to see the case change",
-      "chip": "Tone {number}: {tone}",
-      "pieces": {
-        "ring": "Ring",
-        "hoop": "Hoop earring",
-        "pendant": "Pendant"
-      },
-      "note": "Illustrative tones, read by the same rules the app uses. Your own result comes from your photo and four questions."
-    },
-    "table": {
-      "eyebrow": "Try the light table",
-      "title": "See the rules at work",
-      "lede": "Move the sliders to change the colour of the surface. The metals that suit it rise into the light, and the full ranking reorders.",
-      "depth": "Depth",
-      "undertone": "Undertone, cool to warm",
-      "rank": "All seven metals, ranked for this colour",
-      "note": "An illustration using the app's own rules, read as if the colours had been corrected with white paper. Your own result comes from your photo and four questions, with an honest confidence score."
     }
   },
   "photo": {

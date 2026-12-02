@@ -46,33 +46,15 @@ describe("landing page", () => {
     expect(screen.getByLabelText("Zgjidh një foto")).toBeInTheDocument();
   });
 
-  it("the case: eight tone chips in a radio group; picking one re-plates and rewords the caption", () => {
+  it("the hero scan: decorative art, a counter to 478 and a caption in words", () => {
     render(<Home />);
-    const group = screen.getByRole("group", { name: "Choose a skin tone to see the case change" });
-    const chips = within(group).getAllByRole("radio");
-    expect(chips).toHaveLength(8);
-    expect(chips[3]).toBeChecked();
-    expect(chips[3]).toHaveAccessibleName("Tone 4: Warm undertone · Tan depth");
-    const caption = screen.getByTestId("case-caption");
-    expect(caption).toHaveAttribute("aria-live", "polite");
-    expect(caption).toHaveTextContent(
-      "Warm undertone · Tan depth → yellow gold & rose gold suit you best",
-    );
-    const pieces = screen.getByRole("list", { name: /jewellery case/ });
-    expect(within(pieces).getAllByRole("listitem")[0]).toHaveTextContent("Yellow gold");
-
-    fireEvent.click(chips[0]!);
-    expect(caption).toHaveTextContent(
-      "Cool undertone · Very light depth → silver, white gold & platinum suit you best",
-    );
-    expect(
-      within(screen.getByRole("list", { name: /jewellery case/ })).getAllByRole("listitem")[0],
-    ).toHaveTextContent("Silver");
-
-    fireEvent.click(chips[4]!);
-    expect(caption).toHaveTextContent(
-      /^Neutral undertone · Deep depth → gold and silver tones both suit you/,
-    );
+    const scan = screen.getByTestId("mesh-scan");
+    expect(scan.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByTestId("mesh-count")).toHaveStyle("--tm-count-to: 478");
+    expect(screen.getByText("478 points map your face")).toBeInTheDocument();
+    expect(screen.getByText(/so the app can find your cheeks and forehead/)).toBeInTheDocument();
+    // Never claims precision it doesn't have.
+    expect(document.body.textContent).not.toMatch(/exactly|landmarks found/i);
   });
 
   it("the light table: two labelled sliders with readings; the ranking follows the colour", () => {
@@ -96,10 +78,11 @@ describe("landing page", () => {
     expect(depth).toHaveAttribute("aria-valuetext", "Very deep depth");
   });
 
-  it("Albanian: the case caption and the slider readings switch language", () => {
+  it("Albanian: the scan caption, the table sentence and the slider readings switch language", () => {
     render(<Home />);
     act(() => useLocaleStore.getState().setLocale("sq"));
-    expect(screen.getByTestId("case-caption")).toHaveTextContent(
+    expect(screen.getByText("478 pika hartëzojnë fytyrën tënde")).toBeInTheDocument();
+    expect(screen.getByTestId("table-caption")).toHaveTextContent(
       "Nënton i ngrohtë · Thellësi ezmere → ar i verdhë dhe ar rozë të rrinë më mirë",
     );
     expect(screen.getByRole("slider", { name: /Nëntoni/ })).toHaveAttribute(

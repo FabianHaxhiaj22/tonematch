@@ -218,7 +218,7 @@ export function LightTable({ rankings }: { rankings: Rankings }) {
                     {t(`metals.${metal}` as MessageKey)}
                   </span>
                   <span
-                    className={`mt-0.5 block text-[0.6875rem] tracking-[0.12em] uppercase ${tier === "best" ? "text-accent" : "text-muted"}`}
+                    className={`mt-0.5 hidden text-[0.6875rem] tracking-[0.12em] uppercase sm:block ${tier === "best" ? "text-accent" : "text-muted"}`}
                   >
                     {t(`recommend.tiers.${tier}` as MessageKey)}
                   </span>
