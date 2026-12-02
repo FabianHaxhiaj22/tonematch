@@ -140,7 +140,7 @@ export function LightTable({
                     className="relative flex w-[28%] justify-center data-[tier=best]:-translate-y-3.5 data-[tier=care]:translate-y-1.5 data-[tier=care]:opacity-70 data-[tier=care]:saturate-[.55] motion-safe:transition-[translate,opacity,filter] motion-safe:duration-700 motion-safe:ease-spring"
                   >
                     <span
-                      className={`absolute inset-x-[10%] bottom-[18%] h-[26%] rounded-full bg-[radial-gradient(closest-side,rgb(255_246_220/0.75),transparent)] motion-safe:transition-opacity motion-safe:duration-[600ms] ${tier === "best" ? "opacity-100" : "opacity-0"}`}
+                      className={`absolute top-1/2 left-1/2 size-[150%] -translate-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(255_246_220/0.55),transparent)] motion-safe:transition-opacity motion-safe:duration-[600ms] ${tier === "best" ? "opacity-100" : "opacity-0"}`}
                     />
                     <MetalSphere swatch={swatches[metal] ?? []} size={TABLE_SPHERE_PX} />
                   </div>
