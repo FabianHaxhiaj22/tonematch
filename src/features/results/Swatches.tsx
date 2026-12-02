@@ -29,21 +29,6 @@ export function SkinSwatch({ hex }: { hex: string }) {
   );
 }
 
-/** Skin and metal side by side, overlapping, so each metal is seen against the skin. */
-export function SwatchPair({ skin, metal }: { skin: string; metal: readonly string[] }) {
-  const circle = "block size-12 rounded-full border-2 border-bg";
-  return (
-    <span aria-hidden="true" className="flex shrink-0">
-      <span className={circle} style={{ backgroundColor: skin }} />
-      <span
-        className={`${circle} -ml-4`}
-        data-swatch={metal.join(" ")}
-        style={{ background: metalBackground(metal) } satisfies CSSProperties}
-      />
-    </span>
-  );
-}
-
 /**
  * The faceted octagon of a gemstone, in a 64 × 64 box: the outline, then facets as white or black
  * overlays (light from the top left), drawn on the data colour. Shared by the page (SVG) and the
@@ -65,14 +50,28 @@ export const GEM_FACETS: readonly { points: string; fill: "#fff" | "#000"; opaci
 /** The outline's hairline: black at this opacity. */
 export const GEM_STROKE_OPACITY = 0.22;
 
-/** A faceted octagon in the gemstone's colour. */
-export function GemShape({ color }: { color: string }) {
+/** The small glint that crosses a stone once as it comes into view (M7.5, prototype C). */
+const GEM_GLINT = "26,14 36,14 31,24";
+
+/**
+ * A faceted octagon in the gemstone's colour. With `glint`, a spark of light crosses it once when
+ * its section is revealed (CSS, motion-safe only; see globals.css "Gem glint").
+ */
+export function GemShape({
+  color,
+  glint = false,
+  size = 60,
+}: {
+  color: string;
+  glint?: boolean;
+  size?: number;
+}) {
   return (
     <svg
       aria-hidden="true"
       focusable="false"
-      width="60"
-      height="60"
+      width={size}
+      height={size}
       viewBox={`0 0 ${GEM_BOX} ${GEM_BOX}`}
       data-swatch={color}
     >
@@ -81,6 +80,7 @@ export function GemShape({ color }: { color: string }) {
         <polygon key={f.points} points={f.points} fill={f.fill} fillOpacity={f.opacity} />
       ))}
       <polygon points={GEM_OUTLINE} fill="none" stroke="#000" strokeOpacity={GEM_STROKE_OPACITY} />
+      {glint && <polygon points={GEM_GLINT} fill="#fff" className="tm-gem-glint" />}
     </svg>
   );
 }

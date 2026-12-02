@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { PhotoSummary } from "@/lib/analysis/score";
-import { QUIZ_ANSWERS, QUIZ_QUESTIONS, type QuizAnswers } from "@/lib/analysis/undertone";
+import {
+  QUIZ_ANSWERS,
+  QUIZ_QUESTIONS,
+  undertoneLabel,
+  type QuizAnswers,
+} from "@/lib/analysis/undertone";
 import { loadRecommendData } from "@/lib/recommend";
-import { buildResultsView, resultInput } from "@/lib/results";
+import { BUCKET_CENTRE, buildResultsView, resultInput } from "@/lib/results";
 import {
   buildSavedView,
   findSaved,
@@ -66,7 +71,13 @@ describe("a saved result opened again shows the same view as the live one", () =
       expect(saved.ok, JSON.stringify(answers)).toBe(true);
       // Read back from the stored JSON text, as /my-results does.
       const entry = findSaved(storage, idFor(i + 1))!;
-      expect(buildSavedView(entry, DATA), JSON.stringify(answers)).toEqual(live);
+      // Everything matches except the dial: a saved result keeps only the undertone label, so its
+      // dial points at the middle of that bucket instead of the exact fused score (M7.5).
+      const { undertoneScore: savedScore, ...savedRest } = buildSavedView(entry, DATA);
+      const { undertoneScore: liveScore, ...liveRest } = live;
+      expect(savedRest, JSON.stringify(answers)).toEqual(liveRest);
+      expect(savedScore).toBe(BUCKET_CENTRE[live.undertone]);
+      expect(undertoneLabel(liveScore)).toBe(live.undertone);
       if (live.uncertain) uncertain++;
     }
     // Both outcomes occur, so both paths of the view are covered.

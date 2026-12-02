@@ -34,3 +34,14 @@ export function toneSentence(t: T, locale: Locale, caption: ToneCaption): string
   if (caption.key === "tone.sentence.balanced") return t(caption.key, { undertone, depth });
   return t(caption.key, { undertone, depth, metals: metalList(t, locale, caption.metals) });
 }
+
+/**
+ * The line under the results heading (M7.5): "Yellow gold & rose gold suit you best", or, when
+ * no metals are named (neutral), "Gold and silver tones both suit you…".
+ */
+export function bestLine(t: T, locale: Locale, metals: readonly string[]): string {
+  if (metals.length === 0) return t("results.best.balanced");
+  const list = metalList(t, locale, metals);
+  const capitalised = list.charAt(0).toLocaleUpperCase(locale) + list.slice(1);
+  return t(metals.length === 1 ? "results.best.one" : "results.best.many", { metals: capitalised });
+}

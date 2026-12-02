@@ -34,7 +34,3 @@ export const REVEAL_EASE = EASE_OUT;
  * in a list so the sequence reads as profile → summary → metals → styles → gemstones.
  */
 export const SECTION_STAGGER_S = STAGGER_S.section;
-
-/** The confidence bar fills from 0 to the value, after the profile has settled in. */
-export const CONFIDENCE_FILL_S = DURATION_S.slow;
-export const CONFIDENCE_FILL_DELAY_S = 0.3;

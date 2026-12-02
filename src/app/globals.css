@@ -288,6 +288,26 @@
   }
 }
 
+/* Gem glint (results gemstones, M7.5, prototype C): one spark per stone as its section is
+   revealed (InViewReveal sets data-reveal), staggered with --glint-delay. Never with reduced motion. */
+.tm-gem-glint {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal="revealing"] .tm-gem-glint,
+  [data-reveal="done"] .tm-gem-glint {
+    animation: tm-glint var(--tm-dur-slow) var(--tm-ease-out) var(--glint-delay, 0s) both;
+  }
+}
+@keyframes tm-glint {
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 /* Indeterminate progress sweep (analysis status, AnalysisStatus.tsx). Only runs with
    prefers-reduced-motion: no-preference (`motion-safe:`); otherwise a static, faint full bar. */
 @keyframes tm-progress {
