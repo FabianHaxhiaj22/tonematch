@@ -217,7 +217,7 @@ export function ResultsView({
                 <li
                   key={s.category}
                   data-category={s.category}
-                  className="gold-card p-6 shadow-[0_18px_40px_-32px_var(--tm-ink)] dark:shadow-none"
+                  className="gold-card p-6 shadow-card"
                 >
                   <div className="flex items-baseline justify-between gap-3 border-b border-line pb-4">
                     <h3 className="font-display text-[1.625rem] font-medium">

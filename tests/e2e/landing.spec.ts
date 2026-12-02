@@ -72,3 +72,123 @@ test.describe("landing page", () => {
     await expect(page).toHaveURL("/");
   });
 });
+
+test.describe("landing demos (M7.5)", () => {
+  const caption = (page: Page) => page.getByTestId("case-caption");
+  const toneChip = (page: Page, n: number) =>
+    page
+      .getByRole("group", { name: "Choose a skin tone to see the case change" })
+      .getByRole("radio")
+      .nth(n);
+
+  test("the case's tone picker works with the keyboard, in English and Albanian", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(caption(page)).toHaveText(
+      "Warm undertone · Tan depth → yellow gold & rose gold suit you best",
+    );
+    const chips = page.getByRole("group", { name: "Choose a skin tone to see the case change" });
+    await chips.getByRole("radio").nth(3).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(chips.getByRole("radio").nth(4)).toBeChecked();
+    await expect(caption(page)).toHaveText(/^Neutral undertone · Deep depth → gold and silver/);
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    await expect(caption(page)).toHaveText(
+      "Cool undertone · Very deep depth → silver, white gold & platinum suit you best",
+    );
+    await expect(page.getByTestId("vitrine-case").getByRole("listitem").first()).toHaveText(
+      /Silver/,
+    );
+
+    await page.getByRole("button", { name: /Shqip/ }).click();
+    await expect(caption(page)).toHaveText(
+      "Nënton i ftohtë · Thellësi shumë e zeshkët → argjend, ar i bardhë dhe platin të rrinë më mirë",
+    );
+  });
+
+  test("the light table's sliders work with the keyboard and reorder the ranking", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const table = page.getByRole("region", { name: "See the rules at work" });
+    const tone = table.getByRole("slider", { name: /Undertone/ });
+    const ranking = table.getByRole("list", { name: "All seven metals, ranked for this colour" });
+    await expect(ranking.getByRole("listitem").first()).toHaveText(/Yellow gold/);
+    await tone.focus();
+    await page.keyboard.press("Home");
+    await expect(tone).toHaveAttribute("aria-valuetext", "Cool undertone");
+    await expect(ranking.getByRole("listitem").first()).toHaveText(/Silver/);
+    await expect(table.getByTestId("table-caption")).toHaveText(/^Cool undertone/);
+    const depth = table.getByRole("slider", { name: /Depth/ });
+    await depth.focus();
+    await page.keyboard.press("End");
+    await expect(depth).toHaveAttribute("aria-valuetext", "Very deep depth");
+  });
+
+  test("first paint: the hero and the case are complete without JavaScript", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(caption(page)).toHaveText(/yellow gold & rose gold suit you best/);
+    await expect(page.getByTestId("vitrine-case").getByRole("listitem")).toHaveCount(3);
+    const hidden = await page.evaluate(
+      () =>
+        [...document.querySelectorAll("main *")].filter((el) => {
+          const r = el.getBoundingClientRect();
+          const inView = r.bottom > 0 && r.top < window.innerHeight && r.width > 0;
+          return inView && el.textContent?.trim() && getComputedStyle(el).opacity === "0";
+        }).length,
+    );
+    expect(hidden).toBe(0);
+    await context.close();
+  });
+
+  test("nothing above the fold starts hidden once scripts run", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    const hidden = await page.evaluate(
+      () =>
+        [...document.querySelectorAll("main *")].filter((el) => {
+          const r = el.getBoundingClientRect();
+          const inView = r.bottom > 0 && r.top < window.innerHeight && r.width > 0;
+          return inView && el.textContent?.trim() && getComputedStyle(el).opacity === "0";
+        }).length,
+    );
+    expect(hidden).toBe(0);
+  });
+
+  test("reduced motion: picking a tone re-plates with no animation", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    await toneChip(page, 0).check();
+    await expect(caption(page)).toHaveText(/^Cool undertone/);
+    await expect(page.getByTestId("replate")).toHaveCount(0);
+    const running = await page.evaluate(
+      // The global reduced-motion rule leaves 0.01 ms transitions (instant); count real motion only.
+      () =>
+        document
+          .getAnimations()
+          .filter((a) => a.playState === "running" && Number(a.effect?.getTiming().duration) > 1)
+          .length,
+    );
+    expect(running).toBe(0);
+  });
+
+  test("the demos never load the analysis model", async ({ page }) => {
+    const modelRequests: string[] = [];
+    page.on("request", (r) => {
+      if (new URL(r.url()).pathname.startsWith("/models/")) modelRequests.push(r.url());
+    });
+    await page.goto("/");
+    await toneChip(page, 0).check();
+    await page.getByRole("slider", { name: /Undertone/ }).fill("-60");
+    await page.waitForLoadState("networkidle");
+    expect(modelRequests).toEqual([]);
+  });
+});

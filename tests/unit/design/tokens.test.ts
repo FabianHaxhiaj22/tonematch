@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { DURATION_S, EASE_OUT, EASE_SPRING } from "@/components/motion/config";
 import { contrastRatio } from "@/lib/color";
 
 /**
@@ -71,4 +72,57 @@ describe("design tokens (globals.css)", () => {
       expect(contrastRatio(t[fg]!, t[bg]!)).toBeGreaterThanOrEqual(min);
     });
   }
+});
+
+// ─── M7.5 (D-043): night surface, shape and motion tokens ─────────────────────────────────
+
+const nightStart = css.indexOf(".tm-night {");
+const NIGHT = tokens(css.slice(nightStart, css.indexOf("}", nightStart)));
+
+/** The value of a custom property in the light :root block. */
+function lightVar(name: string): string {
+  const m = css.slice(0, darkStart).match(new RegExp(`--tm-${name}:\s*([^;]+);`));
+  if (!m) throw new Error(`--tm-${name} is missing`);
+  return m[1]!.trim();
+}
+
+describe("night surface (.tm-night)", () => {
+  it("reuses the dark token values exactly, so the dark contrast table covers it", () => {
+    expect(nightStart).toBeGreaterThan(0);
+    const { "night-a": a, "night-b": b, ...rest } = NIGHT;
+    expect(a).toBeDefined();
+    expect(b).toBeDefined();
+    expect(rest).toEqual(THEMES.dark);
+  });
+
+  it.each([
+    ["ink", TEXT],
+    ["muted", TEXT],
+    ["accent", TEXT],
+    ["focus", NON_TEXT],
+  ] as const)("%s stays readable on both gradient ends", (fg, min) => {
+    for (const end of ["night-a", "night-b"]) {
+      expect(contrastRatio(NIGHT[fg]!, NIGHT[end]!)).toBeGreaterThanOrEqual(min);
+    }
+  });
+});
+
+describe("shape and motion tokens", () => {
+  it("defines the radius scale and both shadows", () => {
+    expect(lightVar("radius")).toBe("16px");
+    expect(lightVar("radius-sm")).toBe("10px");
+    expect(lightVar("shadow-card")).toMatch(/rgb/);
+    expect(lightVar("shadow-raised")).toMatch(/rgb/);
+  });
+
+  it("CSS durations match the Motion config", () => {
+    for (const [name, seconds] of Object.entries(DURATION_S)) {
+      expect(lightVar(`dur-${name}`)).toBe(`${Math.round(seconds * 1000)}ms`);
+    }
+  });
+
+  it("CSS easings match the Motion config", () => {
+    expect(lightVar("ease-out")).toBe(`cubic-bezier(${EASE_OUT.join(", ")})`);
+    expect(lightVar("ease-spring")).toBe(`cubic-bezier(${EASE_SPRING.join(", ")})`);
+  });
 });

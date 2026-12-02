@@ -105,7 +105,7 @@ export function ShareCard({ view }: { view: ResultsView }) {
           {CARD_SIZE_IDS.map((id) => (
             <label
               key={id}
-              className={`flex min-h-14 cursor-pointer items-center gap-3 border bg-surface px-4 py-2 ${
+              className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-control border bg-surface px-4 py-2 ${
                 size === id ? "border-accent font-medium" : "border-line"
               }`}
             >
@@ -130,7 +130,7 @@ export function ShareCard({ view }: { view: ResultsView }) {
 
       <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-end">
         <div
-          className="flex w-full max-w-[16rem] items-center justify-center border border-line bg-surface"
+          className="flex w-full max-w-[16rem] items-center justify-center overflow-hidden rounded-card border border-line bg-surface"
           style={{ aspectRatio: `${width} / ${height}` }}
         >
           {ready ? (

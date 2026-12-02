@@ -44,3 +44,58 @@ export const LOGO_GOLD_STOPS: GradientStops = [
  * illustration only, never a measurement or a person.
  */
 export const ARCH_GRADIENT = "linear-gradient(170deg, #ead8bf, #d2ab88 45%, #a87c5a 100%)";
+
+/** Polished white gold (a touch warmer than silver). */
+export const WHITE_GOLD_STOPS: GradientStops = [
+  [0, "#8d8c86"],
+  [0.4, "#dcdbd5"],
+  [0.52, "#fbfaf4"],
+  [0.7, "#c6c5bf"],
+  [1, "#7f7e78"],
+];
+
+/** Polished platinum (cooler and brighter than silver). */
+export const PLATINUM_STOPS: GradientStops = [
+  [0, "#8f9093"],
+  [0.4, "#e5e4e2"],
+  [0.52, "#ffffff"],
+  [0.7, "#cfd0d2"],
+  [1, "#86878a"],
+];
+
+/** Copper and brass tones. */
+export const COPPER_STOPS: GradientStops = [
+  [0, "#6e3d16"],
+  [0.4, "#b87333"],
+  [0.52, "#f0b583"],
+  [0.7, "#a8622a"],
+  [1, "#5e3311"],
+];
+
+/** Mixed metals: yellow gold flowing into silver. */
+export const MIXED_STOPS: GradientStops = [
+  [0, "#8f6a2a"],
+  [0.3, "#e3c57a"],
+  [0.5, "#f6efe0"],
+  [0.7, "#cfd1d3"],
+  [1, "#6e7073"],
+];
+
+/**
+ * Illustration gradient for each metal id in src/data/metals.json (landing case and light table,
+ * M7.5). A test checks that every data metal has one.
+ */
+export const METAL_STOPS: Readonly<Record<string, GradientStops>> = {
+  "yellow-gold": GOLD_STOPS,
+  "rose-gold": ROSE_STOPS,
+  silver: SILVER_STOPS,
+  "white-gold": WHITE_GOLD_STOPS,
+  platinum: PLATINUM_STOPS,
+  "copper-brass": COPPER_STOPS,
+  "mixed-metals": MIXED_STOPS,
+};
+
+/** A CSS linear-gradient from stops, for round swatches. */
+export function cssGradient(stops: GradientStops, angle = 135): string {
+  return `linear-gradient(${angle}deg, ${stops.map(([o, c]) => `${c} ${Math.round(o * 100)}%`).join(", ")})`;
+}

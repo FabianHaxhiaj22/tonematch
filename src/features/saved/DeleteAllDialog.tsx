@@ -43,7 +43,7 @@ export function DeleteAllDialog({
       onClose={() => {
         if (open) onCancel();
       }}
-      className="m-auto w-[min(32rem,calc(100%-2rem))] border border-line bg-surface p-6 text-ink backdrop:bg-bg/80 md:p-8"
+      className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-card border border-line bg-surface p-6 shadow-raised text-ink backdrop:bg-bg/80 md:p-8"
     >
       <h2 id={titleId} className="font-display text-[1.75rem] leading-tight font-normal">
         {t("saved.dialog.title")}

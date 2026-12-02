@@ -35,6 +35,24 @@
   /* Metallic hairline gradient stops (decorative only). */
   --tm-gold-a: #b8924a;
   --tm-gold-b: #ecd9a8;
+
+  /* Shape, depth and motion tokens (M7.5, D-043, docs/DESIGN.md). Not colours, so the contrast
+     test ignores them; the motion values must match src/components/motion/config.ts (tested). */
+  /* Cards, panels, frames and the night surfaces. */
+  --tm-radius: 16px;
+  /* Buttons, inputs, quiz answers and small rows inside a card. */
+  --tm-radius-sm: 10px;
+  /* Resting cards (light theme only: in dark a shadow reads as a glow, borders carry the edge). */
+  --tm-shadow-card: 0 1px 2px rgb(30 26 23 / 5%), 0 18px 40px -28px rgb(30 26 23 / 35%);
+  /* Raised: the hero case, open menus and panels, a hovered card. */
+  --tm-shadow-raised: 0 2px 6px rgb(30 26 23 / 6%), 0 40px 80px -40px rgb(30 26 23 / 55%);
+  /* Durations: colour and hover changes · reveals · fills, dials and the re-plate sweep. */
+  --tm-dur-fast: 200ms;
+  --tm-dur-base: 450ms;
+  --tm-dur-slow: 900ms;
+  /* Ease-out (fast start, soft landing) and a gentle overshoot for small lifts. */
+  --tm-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --tm-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
 /* Dark: the system prefers it and the user hasn't forced light. */
@@ -52,6 +70,8 @@
     --tm-focus: #d4b172;
     --tm-gold-a: #8c6e37;
     --tm-gold-b: #d9bc80;
+    --tm-shadow-card: none;
+    --tm-shadow-raised: 0 40px 80px -40px rgb(0 0 0 / 70%);
   }
 }
 
@@ -69,6 +89,8 @@
   --tm-focus: #d4b172;
   --tm-gold-a: #8c6e37;
   --tm-gold-b: #d9bc80;
+  --tm-shadow-card: none;
+  --tm-shadow-raised: 0 40px 80px -40px rgb(0 0 0 / 70%);
 }
 
 /* Tailwind's `dark:` variant follows the same rule as the tokens. */
@@ -100,8 +122,43 @@
   --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
   --font-sans: var(--font-jost), "Jost", system-ui, sans-serif;
 
-  /* Soft card radius. */
-  --radius-card: 16px;
+  /* Radius (M7.5): rounded-card for cards and panels, rounded-control for buttons and inputs;
+     chips, swatches and the language pill use rounded-full. */
+  --radius-card: var(--tm-radius);
+  --radius-control: var(--tm-radius-sm);
+
+  /* Shadows: shadow-card at rest, shadow-raised for the case and floating panels. */
+  --shadow-card: var(--tm-shadow-card);
+  --shadow-raised: var(--tm-shadow-raised);
+
+  /* Motion: duration-fast / base / slow, ease-out / ease-spring. */
+  --ease-out: var(--tm-ease-out);
+  --ease-spring: var(--tm-ease-spring);
+}
+
+/*
+ * Night surface (M7.5): the landing case, and later the analysis panel and the results summary.
+ * It reuses the dark token values exactly (tested), so the dark contrast table covers text on it
+ * in both themes; --tm-night-a / -b are its gradient ends, also contrast-tested.
+ */
+.tm-night {
+  color-scheme: dark;
+  --tm-bg: #151210;
+  --tm-surface: #1e1a17;
+  --tm-sunken: #110e0c;
+  --tm-ink: #f3ece2;
+  --tm-muted: #b9ac9c;
+  --tm-line: #3a322b;
+  --tm-accent: #d4b172;
+  --tm-on-ink: #151210;
+  --tm-focus: #d4b172;
+  --tm-gold-a: #8c6e37;
+  --tm-gold-b: #d9bc80;
+  --tm-night-a: #2c231d;
+  --tm-night-b: #120e0b;
+  --tm-shadow-card: none;
+  color: var(--tm-ink);
+  background: radial-gradient(120% 90% at 50% 0%, var(--tm-night-a), var(--tm-night-b) 70%);
 }
 
 /* Metallic gold hairline that fades out at both ends (section dividers). */
@@ -118,6 +175,14 @@
   );
 }
 
+/* The card surface used across the site: surface fill, line border, card radius, resting shadow. */
+@utility tm-card {
+  border: 1px solid var(--tm-line);
+  border-radius: var(--radius-card);
+  background: var(--tm-surface);
+  box-shadow: var(--tm-shadow-card);
+}
+
 /* Ivory card with a fine metallic-gold border: surface on the padding box, gold on the border. */
 @utility gold-card {
   border: 1px solid transparent;
@@ -132,6 +197,53 @@
         var(--tm-gold-b)
       )
       border-box;
+}
+
+/* Range slider with a colour track (landing light table, M7.5). Set the track with --track. The
+   thumb is a surface disc with an ink ring (≥ 3:1 against any track colour it sits on). */
+@utility tm-range {
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+
+  &::-webkit-slider-runnable-track {
+    height: 10px;
+    border-radius: 999px;
+    background: var(--track, var(--tm-line));
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 8%);
+  }
+  &::-moz-range-track {
+    height: 10px;
+    border-radius: 999px;
+    background: var(--track, var(--tm-line));
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 26px;
+    height: 26px;
+    margin-top: -8px;
+    border-radius: 50%;
+    background: var(--tm-surface);
+    border: 2px solid var(--tm-ink);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 25%);
+  }
+  &::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--tm-surface);
+    border: 2px solid var(--tm-ink);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &::-webkit-slider-thumb {
+      transition: transform var(--tm-dur-fast) var(--tm-ease-spring);
+    }
+    &:active::-webkit-slider-thumb {
+      transform: scale(1.15);
+    }
+  }
 }
 
 /* Small tracked capitals for eyebrows and labels. */
@@ -173,6 +285,17 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+  }
+}
+
+/* The landing case's re-plate sweep (VitrineCase.tsx, M7.5): a soft band of light crosses once.
+   Uses the translate property so it composes with Tailwind's translate utilities. */
+@keyframes tm-replate {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 100% 0;
   }
 }
 

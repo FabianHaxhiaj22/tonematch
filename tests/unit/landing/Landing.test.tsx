@@ -1,4 +1,4 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Home from "@/app/page";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -44,6 +44,68 @@ describe("landing page", () => {
     );
     expect(screen.getByRole("region", { name: "Si funksionon" })).toBeInTheDocument();
     expect(screen.getByLabelText("Zgjidh një foto")).toBeInTheDocument();
+  });
+
+  it("the case: eight tone chips in a radio group; picking one re-plates and rewords the caption", () => {
+    render(<Home />);
+    const group = screen.getByRole("group", { name: "Choose a skin tone to see the case change" });
+    const chips = within(group).getAllByRole("radio");
+    expect(chips).toHaveLength(8);
+    expect(chips[3]).toBeChecked();
+    expect(chips[3]).toHaveAccessibleName("Tone 4: Warm undertone · Tan depth");
+    const caption = screen.getByTestId("case-caption");
+    expect(caption).toHaveAttribute("aria-live", "polite");
+    expect(caption).toHaveTextContent(
+      "Warm undertone · Tan depth → yellow gold & rose gold suit you best",
+    );
+    const pieces = screen.getByRole("list", { name: /jewellery case/ });
+    expect(within(pieces).getAllByRole("listitem")[0]).toHaveTextContent("Yellow gold");
+
+    fireEvent.click(chips[0]!);
+    expect(caption).toHaveTextContent(
+      "Cool undertone · Very light depth → silver, white gold & platinum suit you best",
+    );
+    expect(
+      within(screen.getByRole("list", { name: /jewellery case/ })).getAllByRole("listitem")[0],
+    ).toHaveTextContent("Silver");
+
+    fireEvent.click(chips[4]!);
+    expect(caption).toHaveTextContent(
+      /^Neutral undertone · Deep depth → gold and silver tones both suit you/,
+    );
+  });
+
+  it("the light table: two labelled sliders with readings; the ranking follows the colour", () => {
+    render(<Home />);
+    const table = screen.getByRole("region", { name: "See the rules at work" });
+    const depth = within(table).getByRole("slider", { name: /Depth/ });
+    const tone = within(table).getByRole("slider", { name: /Undertone/ });
+    expect(tone).toHaveAttribute("aria-valuetext", "Warm undertone");
+    const ranking = within(table).getByRole("list", {
+      name: "All seven metals, ranked for this colour",
+    });
+    expect(within(ranking).getAllByRole("listitem")).toHaveLength(7);
+    expect(within(ranking).getAllByRole("listitem")[0]).toHaveTextContent("Yellow gold");
+
+    fireEvent.change(tone, { target: { value: "-100" } });
+    expect(tone).toHaveAttribute("aria-valuetext", "Cool undertone");
+    expect(within(ranking).getAllByRole("listitem")[0]).toHaveTextContent("Silver");
+    expect(screen.getByTestId("table-caption")).toHaveTextContent(/^Cool undertone/);
+
+    fireEvent.change(depth, { target: { value: "100" } });
+    expect(depth).toHaveAttribute("aria-valuetext", "Very deep depth");
+  });
+
+  it("Albanian: the case caption and the slider readings switch language", () => {
+    render(<Home />);
+    act(() => useLocaleStore.getState().setLocale("sq"));
+    expect(screen.getByTestId("case-caption")).toHaveTextContent(
+      "Nënton i ngrohtë · Thellësi ezmere → ar i verdhë dhe ar rozë të rrinë më mirë",
+    );
+    expect(screen.getByRole("slider", { name: /Nëntoni/ })).toHaveAttribute(
+      "aria-valuetext",
+      "Nënton i ngrohtë",
+    );
   });
 
   it("never mentions race or ethnicity, and never claims to detect filters or makeup", () => {
