@@ -83,15 +83,15 @@ describe("landing page", () => {
     expect(screen.getByTestId("table-caption")).toHaveTextContent(/^Cool undertone/);
 
     fireEvent.change(depth, { target: { value: "100" } });
-    expect(depth).toHaveAttribute("aria-valuetext", "Very deep depth");
+    expect(depth).toHaveAttribute("aria-valuetext", "Very deep skin");
   });
 
   it("Albanian: the scan caption, the table sentence and the slider readings switch language", () => {
     render(<Home />);
     act(() => useLocaleStore.getState().setLocale("sq"));
-    expect(screen.getByText("478 pika hartëzojnë fytyrën tënde")).toBeInTheDocument();
+    expect(screen.getByText("478 pika ndjekin tiparet e fytyrës sate")).toBeInTheDocument();
     expect(screen.getByTestId("table-caption")).toHaveTextContent(
-      "Nënton i ngrohtë · Thellësi ezmere → ar i verdhë dhe ar rozë të rrinë më mirë",
+      "Nënton i ngrohtë · Lëkurë ezmere → ar i verdhë dhe ar rozë të rrinë më mirë",
     );
     expect(screen.getByRole("slider", { name: /Nëntoni/ })).toHaveAttribute(
       "aria-valuetext",

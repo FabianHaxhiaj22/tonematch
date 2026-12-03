@@ -90,12 +90,12 @@
       "warm": "Nënton i ngrohtë"
     },
     "depth": {
-      "very-light": "Thellësi shumë e çelët",
-      "light": "Thellësi e çelët",
-      "medium": "Thellësi mesatare",
-      "tan": "Thellësi ezmere",
-      "deep": "Thellësi e zeshkët",
-      "very-deep": "Thellësi shumë e zeshkët"
+      "very-light": "Lëkurë shumë e çelët",
+      "light": "Lëkurë e çelët",
+      "medium": "Lëkurë mesatare",
+      "tan": "Lëkurë ezmere",
+      "deep": "Lëkurë e zeshkët",
+      "very-deep": "Lëkurë shumë e zeshkët"
     },
     "sentence": {
       "one": "{undertone} · {depth} → {metals} të rri më mirë",
@@ -383,18 +383,18 @@
       "privacy": "Fotoja jote nuk del kurrë nga pajisja jote"
     },
     "scan": {
-      "title": "{count} pika hartëzojnë fytyrën tënde",
-      "body": "Një model fytyre në pajisjen tënde vendos një rrjetë të imët mbi tiparet e tua, që aplikacioni të gjejë faqet dhe ballin, edhe kur koka është pak e kthyer.",
+      "title": "{count} pika ndjekin tiparet e fytyrës sate",
+      "body": "Një model që punon brenda pajisjes sate vendos një rrjetë të imët mbi tiparet e tua, që aplikacioni të gjejë faqet dhe ballin, edhe kur koka është pak e kthyer.",
       "points": "pika"
     },
     "table": {
       "eyebrow": "Provo tryezën e dritës",
       "title": "Shiko rregullat në veprim",
-      "lede": "Lëviz rrëshqitësit për të ndryshuar ngjyrën e sipërfaqes. Metalet që i rrinë mirë ngrihen drejt dritës dhe renditja e plotë ndryshon.",
+      "lede": "Lëviz shiritat për të ndryshuar ngjyrën e sipërfaqes. Metalet që i rrinë mirë ngrihen drejt dritës dhe renditja e plotë ndryshon.",
       "depth": "Thellësia",
       "undertone": "Nëntoni, nga i ftohtë te i ngrohtë",
       "rank": "Të shtatë metalet, të renditura për këtë ngjyrë",
-      "note": "Një ilustrim me rregullat e vetë aplikacionit, i lexuar sikur ngjyrat të ishin korrigjuar me letër të bardhë. Rezultati yt vjen nga fotoja jote dhe katër pyetje, me një vlerësim të ndershëm të besueshmërisë."
+      "note": "Një ilustrim me rregullat e vetë aplikacionit, i lexuar sikur ngjyrat të ishin korrigjuar me fletë të bardhë. Rezultati yt vjen nga fotoja jote dhe katër pyetje, me një vlerësim të ndershëm të besueshmërisë."
     },
     "how": {
       "eyebrow": "Në tre hapa",

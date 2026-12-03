@@ -90,12 +90,12 @@
       "warm": "Warm undertone"
     },
     "depth": {
-      "very-light": "Very light depth",
-      "light": "Light depth",
-      "medium": "Medium depth",
-      "tan": "Tan depth",
-      "deep": "Deep depth",
-      "very-deep": "Very deep depth"
+      "very-light": "Very light skin",
+      "light": "Light skin",
+      "medium": "Medium skin",
+      "tan": "Tan skin",
+      "deep": "Deep skin",
+      "very-deep": "Very deep skin"
     },
     "sentence": {
       "one": "{undertone} · {depth} → {metals} suits you best",

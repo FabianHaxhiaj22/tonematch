@@ -1,6 +1,6 @@
 /**
  * The plain tone sentence (M7.5, D-043), used wherever a tone is described:
- * "Warm undertone · Medium depth → yellow gold & rose gold suit you best".
+ * "Warm undertone · Medium skin → yellow gold & rose gold suit you best".
  * Built from message keys only (tone.undertone.*, tone.depth.*, metals.*, tone.sentence.*), so
  * English and Albanian stay in step.
  */
@@ -15,10 +15,10 @@ type T = ReturnType<typeof translator>;
 export const undertonePhrase = (t: T, undertone: UndertoneLabel) =>
   t(`tone.undertone.${undertone}` as MessageKey);
 
-/** "Medium depth" */
+/** "Medium skin" */
 export const depthPhrase = (t: T, depth: DepthLabel) => t(`tone.depth.${depth}` as MessageKey);
 
-/** "Warm undertone · Medium depth" */
+/** "Warm undertone · Medium skin" */
 export const tonePair = (t: T, undertone: UndertoneLabel, depth: DepthLabel) =>
   `${undertonePhrase(t, undertone)} · ${depthPhrase(t, depth)}`;
 

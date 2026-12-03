@@ -85,7 +85,7 @@ test.describe("landing demos (M7.5)", () => {
     await expect(page.getByText("478 points map your face")).toBeVisible();
     await expect.poll(() => counterValue(page), { timeout: 8000 }).toBe("478");
     await page.getByRole("button", { name: /Shqip/ }).click();
-    await expect(page.getByText("478 pika hartëzojnë fytyrën tënde")).toBeVisible();
+    await expect(page.getByText("478 pika ndjekin tiparet e fytyrës sate")).toBeVisible();
     await expect(page.getByTestId("mesh-scan")).toContainText("pika");
     // The card draws on a canvas (the prototype's art), with no ring artwork anywhere.
     await expect(page.getByTestId("mesh-scan").locator("canvas")).toHaveCount(2);
@@ -100,7 +100,7 @@ test.describe("landing demos (M7.5)", () => {
     const tone = table.getByRole("slider", { name: /Undertone/ });
     const ranking = table.getByRole("list", { name: "All seven metals, ranked for this colour" });
     await expect(tableCaption(page)).toHaveText(
-      "Warm undertone · Tan depth → yellow gold & rose gold suit you best",
+      "Warm undertone · Tan skin → yellow gold & rose gold suit you best",
     );
     await expect(ranking.getByRole("listitem").first()).toHaveText(/Yellow gold/);
     await tone.focus();
@@ -111,14 +111,14 @@ test.describe("landing demos (M7.5)", () => {
     const depth = table.getByRole("slider", { name: /Depth/ });
     await depth.focus();
     await page.keyboard.press("End");
-    await expect(depth).toHaveAttribute("aria-valuetext", "Very deep depth");
+    await expect(depth).toHaveAttribute("aria-valuetext", "Very deep skin");
     await expect(tableCaption(page)).toHaveText(
-      "Cool undertone · Very deep depth → silver, white gold & platinum suit you best",
+      "Cool undertone · Very deep skin → silver, white gold & platinum suit you best",
     );
 
     await page.getByRole("button", { name: /Shqip/ }).click();
     await expect(tableCaption(page)).toHaveText(
-      "Nënton i ftohtë · Thellësi shumë e zeshkët → argjend, ar i bardhë dhe platin të rrinë më mirë",
+      "Nënton i ftohtë · Lëkurë shumë e zeshkët → argjend, ar i bardhë dhe platin të rrinë më mirë",
     );
   });
 
