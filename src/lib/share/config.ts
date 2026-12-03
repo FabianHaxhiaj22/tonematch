@@ -180,7 +180,9 @@ export const CARD_LAYOUTS: Record<CardSize, CardLayoutConfig> = {
     columnGap: 64,
     brandSize: 36,
     eyebrowSize: 20,
-    title: { size: 88, min: 52, maxLines: 2 },
+    // Three lines, not a smaller font, for the longest plain undertone ("Neutral undertone,
+    // leaning cool"; sq "Nënton neutral, me prirje të ngrohtë") in the 456 px column (owners, M7.5).
+    title: { size: 88, min: 52, maxLines: 3 },
     subtitle: { size: 48, min: 32, maxLines: 2 },
     reading: { size: 26, min: 22, maxLines: 3 },
     skinRadius: 54,

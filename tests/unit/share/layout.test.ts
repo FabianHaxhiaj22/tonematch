@@ -35,25 +35,40 @@ const tr =
 
 const longest = (texts: string[]) => [...texts].sort((a, b) => b.length - a.length);
 
-/**
- * The longest strings each slot can hold in a language: the longest undertone, depth, metal and
- * gemstone names from the data, 100% confidence.
- */
-function longestContent(locale: Locale, uncertain: boolean): CardContent {
+const UNDERTONES = ["cool", "neutral-cool", "neutral", "neutral-warm", "warm"] as const;
+const DEPTHS = ["very-light", "light", "medium", "tan", "deep", "very-deep"] as const;
+
+/** The longest undertone and depth ids in a language, by the plain phrases the card shows. */
+function longestTone(locale: Locale) {
   const t = tr(locale);
-  const undertone = longest(
-    ["cool", "neutral-cool", "neutral", "neutral-warm", "warm"].map((u) => t(`undertone.${u}`)),
-  )[0]!;
-  const depth = longest(
-    ["very-light", "light", "medium", "tan", "deep", "very-deep"].map((d) => t(`depth.${d}`)),
-  )[0]!;
+  const byLength = <T extends string>(ids: readonly T[], key: (id: T) => string) =>
+    [...ids].sort((a, b) => t(key(b)).length - t(key(a)).length)[0]!;
+  return {
+    undertone: byLength(UNDERTONES, (u) => `tone.undertone.${u}`),
+    depth: byLength(DEPTHS, (d) => `tone.depth.${d}`),
+  };
+}
+
+/**
+ * The card's content for one undertone and depth, with the longest metal and gemstone names from
+ * the data and 100% confidence. Title and subtitle are built as `cardContent` builds them.
+ */
+function toneContent(
+  locale: Locale,
+  undertoneId: string,
+  depthId: string,
+  uncertain: boolean,
+): CardContent {
+  const t = tr(locale);
+  const depth = t(`tone.depth.${depthId}`);
+  const reading = t("results.reading", { undertone: t(`undertone.${undertoneId}`) });
   const metals = longest(DATA.metals.map((m) => t(m.nameKey))).slice(0, CARD_MAX_METALS);
   const gems = longest(DATA.gemstones.map((g) => t(g.nameKey))).slice(0, CARD_MAX_GEMS);
   return {
     brand: t("common.brand"),
     eyebrow: t("share.card.eyebrow"),
-    title: uncertain ? t("results.uncertainTitle") : undertone,
-    subtitle: uncertain ? `${t("results.reading", { undertone })} · ${depth}` : depth,
+    title: uncertain ? t("results.uncertainTitle") : t(`tone.undertone.${undertoneId}`),
+    subtitle: uncertain ? `${reading} · ${depth}` : depth,
     uncertain,
     skinHex: "#c99a7a",
     skinLabel: t("results.skin.label"),
@@ -67,6 +82,12 @@ function longestContent(locale: Locale, uncertain: boolean): CardContent {
     confidence: 1,
     disclaimer: t("share.card.disclaimer"),
   };
+}
+
+/** The longest strings each slot can hold in a language. */
+function longestContent(locale: Locale, uncertain: boolean): CardContent {
+  const { undertone, depth } = longestTone(locale);
+  return toneContent(locale, undertone, depth, uncertain);
 }
 
 const overlaps = (a: Box, b: Box) =>
@@ -130,14 +151,41 @@ describe.each(CARD_SIZE_IDS)("layoutCard: %s", (size: CardSize) => {
     });
   });
 
+  describe.each(["en", "sq"] as const)("%s, every undertone × depth pair", (locale) => {
+    const pairs = UNDERTONES.flatMap((u) => DEPTHS.map((d) => [u, d] as const));
+    it.each([false, true])(
+      "uncertain %s: all 30 pairs fit without overlaps or cut text",
+      (uncertain) => {
+        expect(pairs).toHaveLength(30);
+        for (const [u, d] of pairs) {
+          const layout = layoutCard(
+            size,
+            toneContent(locale, u, d, uncertain),
+            conservativeMeasure,
+          );
+          expect(layout.truncated, `${u} · ${d}`).toBe(false);
+          expect(
+            texts(layout).some((t) => t.includes("…")),
+            `${u} · ${d}`,
+          ).toBe(false);
+          expectInside(layout);
+          expectNoOverlap(layout);
+        }
+      },
+    );
+  });
+
   it("draws the logo, title, skin swatch, metals, gemstones, confidence bar and disclaimer", () => {
     const content = cardContent(buildResultsView(WARM_SKIN, all("warm"), DATA), tr("en"));
     const layout = layoutCard(size, content, conservativeMeasure);
     const all_ = texts(layout).join(" | ");
     expect(all_).toContain("ToneMatch");
     expect(all_).toContain("YOUR RESULT");
-    expect(all_).toContain(content.title);
-    expect(all_).toContain(content.subtitle);
+    // Title and subtitle may wrap: their lines, joined, are the whole phrases.
+    const lines = (group: string) =>
+      layout.ops.flatMap((op) => (op.kind === "text" && op.group === group ? [op.text] : []));
+    expect(lines("title").join(" ")).toBe(content.title);
+    expect(lines("subtitle").join(" ")).toBe(content.subtitle);
     expect(all_).toContain("Colours are approximate.");
     expect(all_).toContain("Style guidance based on colour analysis, not a measurement.");
     expect(all_).toContain(content.confidenceValue);
@@ -165,7 +213,7 @@ describe("cardContent", () => {
   it("takes up to 3 best metals and 6 gemstones, the confidence and no MST value", () => {
     const view = buildResultsView(WARM_SKIN, all("warm"), DATA);
     const content = cardContent(view, tr("en"));
-    expect(content.title).toBe("Warm");
+    expect(content.title).toBe("Warm undertone");
     expect(content.metals.length).toBeLessThanOrEqual(CARD_MAX_METALS);
     expect(content.metals.map((m) => m.name)).toEqual(["Yellow gold", "Rose gold"]);
     expect(content.gems.length).toBe(Math.min(CARD_MAX_GEMS, view.gemstones.length));
@@ -173,7 +221,7 @@ describe("cardContent", () => {
     expect(content.confidenceValue).toBe(`${view.confidencePercent}%`);
     expect(JSON.stringify(content)).not.toMatch(/MST|Monk/);
     expect(cardSummary(content)).toBe(
-      `Warm · ${content.subtitle} · Confidence ${view.confidencePercent}%`,
+      `Warm undertone · ${content.subtitle} · Confidence ${view.confidencePercent}%`,
     );
   });
 
@@ -182,14 +230,19 @@ describe("cardContent", () => {
     expect(view.uncertain).toBe(true);
     const content = cardContent(view, tr("en"));
     expect(content.title).toBe("Both can work");
-    expect(content.subtitle).toMatch(/^Undertone reading: .+ · .+$/);
+    // As on the results page: the short undertone label, then the skin in plain words.
+    expect(content.subtitle).toBe(
+      `Undertone reading: ${tr("en")(`undertone.${view.undertone}`)} · ${tr("en")(`tone.depth.${view.depth}`)}`,
+    );
+    expect(content.subtitle).toMatch(/ skin$/);
     expect(content.uncertain).toBe(true);
   });
 
   it("is in Albanian when the page is", () => {
     const content = cardContent(buildResultsView(WARM_SKIN, all("warm"), DATA), tr("sq"));
     expect(content.eyebrow).toBe("Rezultati yt");
-    expect(content.title).toBe("I ngrohtë");
+    expect(content.title).toBe("Nënton i ngrohtë");
+    expect(content.subtitle).toMatch(/^Lëkurë /);
     expect(content.confidenceLabel).toBe("Besueshmëria");
   });
 
