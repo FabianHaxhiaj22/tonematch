@@ -79,7 +79,7 @@ export function readTone(lab: Lab, rankings: Rankings): ToneReading {
 }
 
 /**
- * The plain tone sentence (M7.5): "Warm undertone · Medium depth → yellow gold & rose gold suit
+ * The plain tone sentence (M7.5): "Warm undertone · Medium skin → yellow gold & rose gold suit
  * you best". A message key plus its parameters; the caller turns metal ids into names.
  * - neutral: every family works, so the sentence says so instead of listing five metals;
  * - otherwise the "best" metals in engine order, at most CAPTION_MAX_METALS.

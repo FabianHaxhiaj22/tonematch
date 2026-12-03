@@ -15,7 +15,7 @@ describe("plain tone wording (M7.5)", () => {
         depth: "medium",
         metals: ["yellow-gold", "rose-gold"],
       }),
-    ).toBe("Warm undertone · Medium depth → yellow gold & rose gold suit you best");
+    ).toBe("Warm undertone · Medium skin → yellow gold & rose gold suit you best");
   });
 
   it("Albanian: same structure, the SPEC §13 verb (të rri / të rrinë)", () => {
@@ -26,7 +26,7 @@ describe("plain tone wording (M7.5)", () => {
         depth: "medium",
         metals: ["yellow-gold", "rose-gold"],
       }),
-    ).toBe("Nënton i ngrohtë · Thellësi mesatare → ar i verdhë dhe ar rozë të rrinë më mirë");
+    ).toBe("Nënton i ngrohtë · Lëkurë mesatare → ar i verdhë dhe ar rozë të rrinë më mirë");
     expect(
       toneSentence(T.sq, "sq", {
         key: "tone.sentence.one",
@@ -45,14 +45,14 @@ describe("plain tone wording (M7.5)", () => {
         depth: "light",
         metals: ["silver"],
       }),
-    ).toBe("Cool undertone · Light depth → silver suits you best");
+    ).toBe("Cool undertone · Light skin → silver suits you best");
     expect(
       toneSentence(T.en, "en", {
         key: "tone.sentence.balanced",
         undertone: "neutral",
         depth: "tan",
       }),
-    ).toMatch(/^Neutral undertone · Tan depth → gold and silver/);
+    ).toMatch(/^Neutral undertone · Tan skin → gold and silver/);
   });
 
   it("lists three metals with commas and the language's 'and'", () => {
@@ -66,7 +66,7 @@ describe("plain tone wording (M7.5)", () => {
 
   it("pairs undertone and depth", () => {
     expect(tonePair(T.en, "neutral-warm", "very-deep")).toBe(
-      "Neutral undertone, leaning warm · Very deep depth",
+      "Neutral undertone, leaning warm · Very deep skin",
     );
   });
 
