@@ -67,7 +67,7 @@ test.describe("full flow: upload → analysis → quiz → results", () => {
     const dialScore = Number(await page.getByTestId("undertone-dial").getAttribute("data-score"));
     expect(dialScore).toBeGreaterThanOrEqual(-1);
     expect(dialScore).toBeLessThanOrEqual(1);
-    await expect(page.getByText(/^Capped at 85% without white paper.$/)).toBeVisible();
+    await expect(page.getByText(/^Up to 85% without white-paper calibration.$/)).toBeVisible();
     await expect(page.locator("[data-mst-track] > span")).toHaveCount(10);
     await expect(page.locator("[data-mst-track] > [data-current]")).toHaveCount(1);
     await expect(page.getByText("Your skin, as sampled")).toBeVisible();

@@ -228,7 +228,7 @@
       "depth": "Thellësia"
     },
     "dial": {
-      "caption": "Fotoja dhe përgjigjet, bashkë."
+      "caption": "Bazuar në foton dhe përgjigjet e tua."
     },
     "skin": {
       "label": "Lëkura jote, siç duket në foto",
@@ -246,7 +246,7 @@
       "value": "{value}%",
       "hint": "Sa të sigurt jemi, bazuar në foton dhe përgjigjet e tua.",
       "calibrated": "Ngjyrat u korrigjuan me ndihmën e fletës së bardhë.",
-      "cap": "Pa fletën e bardhë, kufiri është {max}%."
+      "cap": "Deri në {max}% pa kalibrim me fletë të bardhë."
     },
     "metals": {
       "title": "Metalet për ty"

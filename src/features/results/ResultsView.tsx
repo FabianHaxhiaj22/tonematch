@@ -41,7 +41,7 @@ function Box({ title, children, testId }: { title: string; children: ReactNode; 
 
 /**
  * The results page (M7.5, D-043; first built in M6b-2). Top: a night band with the plain heading
- * ("Warm undertone · Medium depth", "Yellow gold & rose gold suit you best") and three rounded
+ * ("Warm undertone · Medium skin", "Yellow gold & rose gold suit you best") and three rounded
  * boxes (undertone dial, confidence ring, depth with the MST strip and credit). Then the
  * low-confidence panel when needed (D-039), the one-line summary, the metals as glossy spheres
  * on the user's skin colour grouped by tier, styles in gold cards, finish advice, gemstones as in

@@ -83,8 +83,8 @@ describe("ResultsPage: a confident warm result", () => {
 
   it("leads with the undertone and depth, the skin swatch and the approximate MST", () => {
     renderPage();
-    expect(headingParts()).toEqual({ undertone: "Warm undertone", depth: "·, Medium depth" });
-    expect(h1()).toHaveAccessibleName(/^Warm undertone ?, Medium depth$/);
+    expect(headingParts()).toEqual({ undertone: "Warm undertone", depth: "·, Medium skin" });
+    expect(h1()).toHaveAccessibleName(/^Warm undertone ?, Medium skin$/);
     expect(screen.getByTestId("best-line")).toHaveTextContent(
       "Yellow gold & rose gold suit you best",
     );
@@ -139,11 +139,15 @@ describe("ResultsPage: a confident warm result", () => {
       "data-score",
       view.undertoneScore.toFixed(3),
     );
-    expect(within(undertone).getByText("Photo and answers combined.")).toBeInTheDocument();
+    expect(
+      within(undertone).getByText("Based on your photo and your answers."),
+    ).toBeInTheDocument();
     const confidence = screen.getByRole("region", { name: "Confidence" });
     expect(within(confidence).getByText("85%")).toBeInTheDocument();
     expect(main().querySelector("[data-percent]")).toHaveAttribute("data-percent", "85");
-    expect(within(confidence).getByText("Capped at 85% without white paper.")).toBeInTheDocument();
+    expect(
+      within(confidence).getByText("Up to 85% without white-paper calibration."),
+    ).toBeInTheDocument();
     const depth = screen.getByRole("region", { name: "Depth" });
     expect(within(depth).getByText("Your skin, as sampled")).toBeInTheDocument();
     expect(depth.querySelector("[data-mst-track]")).not.toBeNull();
@@ -225,7 +229,7 @@ describe("ResultsPage: low confidence", () => {
     renderPage();
     expect(h1()).toHaveTextContent("Both can work");
     expect(
-      screen.getByText("Undertone reading: Neutral, leaning cool · Medium depth"),
+      screen.getByText("Undertone reading: Neutral, leaning cool · Medium skin"),
     ).toBeInTheDocument();
     expect(screen.queryByTestId("profile-heading")).toBeNull();
   });
@@ -259,8 +263,8 @@ describe("ResultsPage in Albanian", () => {
     arrive(COOL_SKIN, all("cool"));
     act(() => useLocaleStore.getState().setLocale("sq"));
     renderPage();
-    expect(headingParts()).toEqual({ undertone: "Nënton i ftohtë", depth: "·, Thellësi mesatare" });
-    expect(screen.getByText("Pa fletën e bardhë, kufiri është 85%.")).toBeInTheDocument();
+    expect(headingParts()).toEqual({ undertone: "Nënton i ftohtë", depth: "·, Lëkurë mesatare" });
+    expect(screen.getByText("Deri në 85% pa kalibrim me fletë të bardhë.")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Metalet për ty" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Stile për t'i provuar" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Gurë të çmuar" })).toBeInTheDocument();

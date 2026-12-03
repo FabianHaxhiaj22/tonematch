@@ -228,7 +228,7 @@
       "depth": "Depth"
     },
     "dial": {
-      "caption": "Photo and answers combined."
+      "caption": "Based on your photo and your answers."
     },
     "skin": {
       "label": "Your skin, as sampled",
@@ -246,7 +246,7 @@
       "value": "{value}%",
       "hint": "How sure we are, from your photo and your answers.",
       "calibrated": "Colours corrected with white paper.",
-      "cap": "Capped at {max}% without white paper."
+      "cap": "Up to {max}% without white-paper calibration."
     },
     "metals": {
       "title": "Metals for you"
