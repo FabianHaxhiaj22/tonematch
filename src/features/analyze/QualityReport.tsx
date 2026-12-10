@@ -54,7 +54,7 @@ export function WarningsReport({
       <ul className="mt-4 space-y-3">
         {warnings.map((w, i) => (
           <li key={w.code}>
-            <Reveal index={i} className="flex gap-4 border border-line bg-surface p-5">
+            <Reveal index={i} className="flex gap-4 rounded-card border border-line bg-surface p-5">
               <NoticeIcon className="mt-0.5 shrink-0 text-accent" />
               <div>
                 <p className="font-medium">{t(`analyze.report.issues.${issueKey(w)}.title`)}</p>

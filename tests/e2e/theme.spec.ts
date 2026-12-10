@@ -13,7 +13,9 @@ async function choose(page: Page, name: "Light" | "Dark" | "System") {
   await page.getByRole("button", { name: /^Theme:/ }).click();
   // The radios are visually hidden; like a user, click the visible label.
   await page.getByRole("group", { name: "Theme" }).getByText(name, { exact: true }).click();
-  await expect(page.getByRole("radio", { name })).toBeChecked();
+  await expect(
+    page.getByRole("group", { name: "Theme" }).getByRole("radio", { name }),
+  ).toBeChecked();
   await page.keyboard.press("Escape");
 }
 

@@ -144,7 +144,7 @@ export function PhotoStep() {
               <img
                 src={view.photo.url}
                 alt={t("analyze.previewAlt")}
-                className="max-h-[50vh] w-auto max-w-full border border-line bg-surface object-contain p-2"
+                className="max-h-[50vh] w-auto max-w-full rounded-card border border-line bg-surface object-contain p-2"
               />
               {view.phase.status === "running" ? (
                 <AnalysisStatus stage={view.phase.stage} slow={view.phase.slow} />

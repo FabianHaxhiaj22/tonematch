@@ -119,7 +119,7 @@ export function CalibrationStep({
         onKeyDown={onKeyDown}
         aria-describedby={instructionsId}
         aria-label={t("analyze.calibrate.photoLabel")}
-        className="relative mt-5 block max-w-full cursor-crosshair border border-line bg-surface p-2"
+        className="relative mt-5 block max-w-full cursor-crosshair rounded-card border border-line bg-surface p-2"
       >
         {/* A blob: URL of the user's own photo; next/image can't optimise it and needn't. */}
         <span className="relative block">
@@ -198,7 +198,7 @@ function SwatchRow({ label, before, after }: { label: string; before: string; af
         <span className="flex items-center gap-2">
           <span
             aria-hidden="true"
-            className="size-10 border border-line"
+            className="size-10 rounded-control border border-line"
             style={{ background: before }}
           />
           {t("analyze.calibrate.before")}
@@ -207,7 +207,7 @@ function SwatchRow({ label, before, after }: { label: string; before: string; af
         <span className="flex items-center gap-2">
           <span
             aria-hidden="true"
-            className="size-10 border border-line"
+            className="size-10 rounded-control border border-line"
             style={{ background: after }}
           />
           {t("analyze.calibrate.after")}

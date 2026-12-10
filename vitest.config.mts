@@ -15,7 +15,7 @@ export default defineConfig({
       provider: "v8",
       // SPEC §9.5: pure logic in src/lib must keep ≥ 90% coverage.
       include: ["src/lib/**/*.{ts,tsx}"],
-      exclude: ["src/lib/**/*.test.{ts,tsx}"],
+      exclude: ["src/lib/**/*.test.{ts,tsx}", "docs/design/**"],
       reporter: ["text", "html", "lcov"],
       thresholds: { lines: 90, functions: 90, branches: 90, statements: 90 },
     },

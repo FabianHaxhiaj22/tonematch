@@ -72,7 +72,7 @@ export function MobileMenu() {
         id={panelId}
         hidden={!open}
         onBlur={onBlur}
-        className="absolute inset-x-0 top-full z-40 border-b border-line bg-surface shadow-[0_14px_30px_-18px_rgba(30,20,10,0.45)]"
+        className="absolute inset-x-0 top-full z-40 rounded-b-card border-b border-line bg-surface shadow-raised"
       >
         <nav aria-label={t("layout.nav.label")} className={CONTAINER}>
           <ul className="py-2">
