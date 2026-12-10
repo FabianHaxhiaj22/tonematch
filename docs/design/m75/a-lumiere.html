@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ToneMatch · M7.5 Direction A · Lumière</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Jost:wght@300..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/base.css">
+<style>
+/* ===== Direction A · Lumière: light and material. Calm editorial Atelier, made tactile. ===== */
+.hero { display: grid; gap: 48px; align-items: center; padding: 48px 0 72px; }
+@media (min-width: 1024px) { .hero { grid-template-columns: 1fr 1fr; gap: 64px; padding: 88px 0 104px; } }
+.hero h1 { margin: 20px 0 22px; }
+.hero .lede { font-size: 18px; color: var(--tm-muted); max-width: 32em; }
+.hero .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.lock { display: flex; align-items: center; gap: 8px; margin-top: 20px; font-size: 14px; }
+.lock svg { color: var(--tm-accent); }
+
+/* Light table: skin field + metal bands that catch a movable light */
+.table { padding: 20px; }
+.field {
+  --skin: #c99a78; --lx: 30%; --ly: 20%;
+  position: relative; aspect-ratio: 5 / 4; border-radius: 999px 999px 20px 20px; overflow: hidden; cursor: crosshair;
+  background:
+    radial-gradient(70% 60% at var(--lx) var(--ly), rgb(255 255 255 / 34%), transparent 60%),
+    radial-gradient(120% 90% at 50% 120%, rgb(0 0 0 / 28%), transparent 60%),
+    var(--skin);
+  transition: background-color 0.5s;
+  touch-action: pan-y;
+}
+.field .grain { position: absolute; inset: 0; opacity: 0.18; mix-blend-mode: soft-light; background-image: radial-gradient(rgb(255 255 255 / 60%) 0.6px, transparent 0.7px); background-size: 4px 4px; }
+.bands { position: absolute; inset: auto 0 12% 0; display: flex; justify-content: center; align-items: flex-end; gap: 4%; }
+.band { position: relative; width: 28%; text-align: center; transition: transform 0.7s var(--ease-spring), opacity 0.5s, filter 0.5s; }
+.band svg { width: 100%; overflow: visible; filter: drop-shadow(0 10px 10px rgb(0 0 0 / 22%)); }
+.band .spot { position: absolute; left: 10%; right: 10%; bottom: 18%; height: 26%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 246 220 / 75%), transparent); opacity: 0; transition: opacity 0.6s; }
+.band[data-tier="best"] { transform: translateY(-14px); }
+.band[data-tier="best"] .spot { opacity: 1; }
+.band[data-tier="care"] { transform: translateY(6px); opacity: 0.72; filter: saturate(0.55); }
+.band .chip { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 999px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; background: rgb(255 253 249 / 85%); color: #1e1a17; }
+.band[data-tier="best"] .chip { background: #1e1a17; color: #f8f4ee; }
+.band .bname { display: block; margin-top: 4px; font-family: var(--font-display); font-size: 20px; color: #fffdf9; text-shadow: 0 1px 8px rgb(0 0 0 / 35%); }
+.controls { display: grid; gap: 18px; margin-top: 22px; }
+.ctrl label { display: flex; justify-content: space-between; font-size: 13px; color: var(--tm-muted); margin-bottom: 6px; }
+.ctrl label b { font-weight: 500; color: var(--tm-ink); }
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 10px; border-radius: 999px; background: var(--track); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 8%); }
+input[type="range"]::-moz-range-track { height: 10px; border-radius: 999px; background: var(--track); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -8px; border-radius: 50%; background: var(--tm-surface); border: 2px solid var(--tm-ink); box-shadow: 0 2px 8px rgb(0 0 0 / 25%); transition: transform 0.2s var(--ease-spring); }
+input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--tm-surface); border: 2px solid var(--tm-ink); }
+input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.15); }
+.readout { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--tm-line); }
+.readout .says { font-family: var(--font-display); font-size: 26px; }
+.readout .nums { font-variant-numeric: tabular-nums; font-size: 12px; letter-spacing: 0.06em; color: var(--tm-muted); }
+.rank { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 6px; }
+.rank li { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 12px; padding: 6px 10px; border-radius: 10px; background: var(--tm-bg); }
+.rank .metal { width: 28px; height: 28px; box-shadow: inset 0 -3px 6px rgb(0 0 0 / 18%), 0 0 0 2px var(--tm-bg); }
+.rank .t { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tm-muted); }
+.rank li[data-tier="best"] .t { color: var(--tm-accent); font-weight: 500; }
+.caption { margin-top: 14px; font-size: 13px; color: var(--tm-muted); }
+
+/* Scroll story */
+.story { position: relative; border-top: 1px solid var(--tm-line); padding: 72px 0 24px; }
+.story-grid { display: grid; gap: 0 64px; }
+@media (min-width: 900px) { .story-grid { grid-template-columns: 0.9fr 1.1fr; } }
+.story-visual { position: sticky; top: 64px; z-index: 1; height: 48vh; margin: 24px 0; }
+@media (min-width: 900px) { .story-visual { top: 12vh; height: 76vh; margin: 0; grid-column: 2; grid-row: 1 / span 6; } }
+.story-frame { position: relative; height: 100%; border-radius: 999px 999px 24px 24px; overflow: hidden; background: var(--tm-sunken); max-width: 520px; margin: 0 auto; box-shadow: var(--tm-shadow); }
+.story-frame canvas { width: 100%; height: 100%; }
+.story-step { min-height: 72vh; display: flex; flex-direction: column; justify-content: center; padding: 24px 0; transition: opacity 0.4s; opacity: 0.35; }
+.story-step.on { opacity: 1; }
+@media (min-width: 900px) { .story-step { grid-column: 1; } }
+.story-step .num { font-family: var(--font-display); font-style: italic; font-size: 44px; color: var(--tm-accent); line-height: 1; }
+.story-step h3 { font-size: clamp(1.75rem, 3vw, 2.5rem); margin: 10px 0 12px; }
+.story-step p { color: var(--tm-muted); max-width: 30em; }
+.overlay { position: absolute; left: 16px; right: 16px; bottom: 16px; padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, var(--tm-surface) 90%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); opacity: 0; transform: translateY(10px); transition: opacity 0.45s var(--ease-out), transform 0.45s var(--ease-out); }
+.overlay.on { opacity: 1; transform: none; }
+.ov-lock { display: flex; gap: 10px; align-items: center; }
+.ov-count { font-family: var(--font-display); font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums; }
+.labrow { display: flex; gap: 14px; align-items: center; }
+.labrow .swatch { width: 52px; height: 52px; }
+.labnums { display: grid; grid-template-columns: repeat(3, auto); gap: 2px 14px; font-variant-numeric: tabular-nums; font-size: 13px; }
+.labnums b { font-family: var(--font-display); font-size: 24px; font-weight: 500; }
+.huebar { position: relative; height: 8px; margin-top: 12px; border-radius: 999px; background: linear-gradient(90deg, #d79a9a, #d8ab8c 50%, #d9b77a); }
+.huebar i { position: absolute; top: -5px; width: 2px; height: 18px; background: var(--tm-ink); transition: left 0.6s var(--ease-out); }
+.mini-metals { display: flex; gap: 10px; }
+.mini-metals .metal { width: 40px; height: 40px; }
+.conf-line { position: relative; height: 2px; background: var(--tm-line); margin-top: 10px; }
+.conf-line i { position: absolute; inset: 0 auto 0 0; background: var(--tm-accent); transition: width 0.6s var(--ease-out); }
+
+.band-sunken { background: var(--tm-sunken); padding: 72px 0; margin-top: 48px; }
+.promise { display: grid; gap: 16px; margin-top: 32px; }
+@media (min-width: 768px) { .promise { grid-template-columns: repeat(3, 1fr); } }
+.promise .gold-card { padding: 24px; transition: transform 0.35s var(--ease-out), box-shadow 0.35s; }
+.promise .gold-card:hover { transform: translateY(-4px); box-shadow: var(--tm-shadow); }
+.promise h3 { font-size: 26px; font-weight: 500; margin: 10px 0 6px; }
+
+/* Analysis */
+.page-head { padding: 40px 0 24px; }
+.page-head h1 { font-size: clamp(2.5rem, 5vw, 4rem); margin-top: 10px; }
+.flowsteps { display: flex; gap: 20px; border-bottom: 1px solid var(--tm-line); padding-top: 18px; }
+.flowsteps span { padding: 10px 0; font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--tm-muted); }
+.flowsteps span.cur { color: var(--tm-ink); box-shadow: inset 0 -2px var(--tm-accent); }
+.an-grid { position: relative; display: grid; gap: 32px; align-items: start; }
+@media (min-width: 900px) { .an-grid { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 56px; } }
+.an-frame { position: relative; aspect-ratio: 3 / 4; max-height: 76vh; margin: 0 auto; width: 100%; max-width: 480px; border-radius: 999px 999px 22px 22px; overflow: hidden; background: var(--tm-sunken); box-shadow: var(--tm-shadow); }
+.an-frame canvas { width: 100%; height: 100%; }
+.an-frame .ondev { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 6px; align-items: center; padding: 6px 12px; border-radius: 999px; background: rgb(20 16 12 / 55%); color: #f8f4ee; font-size: 12px; white-space: nowrap; }
+.an-side h2 { font-size: 30px; margin-bottom: 12px; }
+.sample-row { display: flex; align-items: center; gap: 18px; margin: 28px 0 8px; flex-wrap: wrap; }
+.sample-row figure { margin: 0; display: grid; justify-items: center; gap: 6px; font-size: 12px; color: var(--tm-muted); }
+.sample-row .arrow-to { color: var(--tm-accent); font-size: 20px; }
+.sample-row .swatch.big { width: 72px; height: 72px; }
+.scale { margin-top: 26px; }
+.scale .lbl { display: flex; justify-content: space-between; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tm-muted); }
+.scale .track { position: relative; height: 34px; margin-top: 6px; }
+.scale .track::before { content: ""; position: absolute; left: 0; right: 0; top: 16px; height: 2px; background: var(--grad, var(--tm-line)); border-radius: 2px; }
+.scale .ticks { position: absolute; inset: 12px 0 auto; display: flex; justify-content: space-between; }
+.scale .ticks i { width: 1px; height: 10px; background: var(--tm-line); }
+.needle { position: absolute; top: 0; left: 50%; width: 0; height: 34px; }
+.needle::before { content: ""; position: absolute; left: -1px; top: 0; width: 2px; height: 34px; background: var(--tm-ink); }
+.needle::after { content: ""; position: absolute; left: -6px; top: 11px; width: 12px; height: 12px; background: var(--tm-accent); transform: rotate(45deg); box-shadow: 0 0 0 3px var(--tm-bg); }
+.reads { margin-top: 26px; font-family: var(--font-display); font-size: 24px; line-height: 1.25; min-height: 2.6em; }
+.an-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; align-items: center; }
+.photo-status { font-size: 13px; color: var(--tm-muted); min-height: 1.4em; }
+
+/* Refine */
+.narrow { max-width: 980px; }
+.progress { position: relative; display: flex; justify-content: space-between; margin: 26px 0 34px; }
+.progress::before, .progress .fill { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--tm-line); }
+.progress .fill { right: auto; width: 0; background: linear-gradient(90deg, var(--tm-gold-a), var(--tm-accent)); height: 2px; margin-top: -0.5px; transition: width 0.6s var(--ease-out); }
+.progress i { position: relative; width: 12px; height: 12px; transform: rotate(45deg); background: var(--tm-bg); border: 1px solid var(--tm-line); transition: background 0.3s, border-color 0.3s, transform 0.4s var(--ease-spring); }
+.progress i.done { background: var(--tm-accent); border-color: var(--tm-accent); transform: rotate(45deg) scale(1.2); }
+.live { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 12px 16px; border-left: 2px solid var(--tm-accent); background: var(--tm-surface); font-size: 14px; }
+.live b { font-family: var(--font-display); font-size: 22px; font-weight: 500; }
+
+/* Results */
+.res-grid { display: grid; gap: 48px; padding-top: 24px; }
+@media (min-width: 1024px) { .res-grid { grid-template-columns: 5fr 7fr; gap: 72px; } }
+.res-title { font-size: clamp(3rem, 7vw, 5rem); line-height: 1; margin-top: 12px; overflow: hidden; }
+.res-title .w { display: inline-block; }
+.res-title em { color: var(--tm-accent); font-style: italic; }
+.conf { display: flex; align-items: center; gap: 20px; margin-top: 28px; }
+.conf .conf-ring { flex: none; }
+.conf .pct { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-display); font-size: 36px; }
+.skinline { display: flex; gap: 16px; align-items: center; margin-top: 28px; }
+.skinline .swatch { width: 84px; height: 84px; }
+.mst { margin-top: 24px; }
+.mst .segs { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; align-items: end; height: 22px; margin-top: 8px; }
+.mst .segs i { height: 10px; background: var(--tm-line); transition: height 0.4s var(--ease-spring), background 0.3s; }
+.mst .segs i.me { height: 22px; background: var(--tm-accent); }
+.tier { margin-bottom: 28px; }
+.tier h3 { display: flex; align-items: center; gap: 12px; font-family: var(--font-sans); font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--tm-accent); font-weight: 500; }
+.tier h3::after { content: ""; flex: 1; height: 1px; background: var(--tm-line); }
+.mrow { display: flex; gap: 18px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--tm-line); }
+.pair { position: relative; width: 84px; height: 52px; flex: none; }
+.pair .skin { position: absolute; left: 0; top: 2px; width: 48px; height: 48px; border-radius: 50%; }
+.pair .metal { position: absolute; left: 32px; top: 2px; width: 48px; height: 48px; transition: transform 0.35s var(--ease-out); }
+.mrow:hover .pair .metal { transform: translateX(4px) scale(1.06); }
+.mrow .mn { font-family: var(--font-display); font-size: 26px; line-height: 1.1; }
+.mrow .why { font-size: 14px; color: var(--tm-muted); }
+.gems { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 24px; }
+@media (min-width: 640px) { .gems { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1024px) { .gems { grid-template-columns: repeat(6, 1fr); } }
+.gems figure { margin: 0; display: grid; justify-items: center; gap: 8px; font-family: var(--font-display); font-size: 22px; }
+.gem { transition: transform 0.4s var(--ease-spring); }
+.gems figure:hover .gem { transform: rotate(8deg) scale(1.08); }
+.styles { display: grid; gap: 16px; margin-top: 24px; }
+@media (min-width: 768px) { .styles { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1200px) { .styles { grid-template-columns: repeat(4, 1fr); } }
+.styles .gold-card { padding: 22px; box-shadow: var(--tm-shadow); }
+.styles h4 { margin: 4px 0 10px; font-family: var(--font-display); font-size: 26px; font-weight: 500; }
+.styles li { padding: 8px 0; border-top: 1px solid var(--tm-line); font-size: 15px; }
+.styles ul { list-style: none; margin: 0; padding: 0; }
+.rv { opacity: 1; }
+.rv.pre { opacity: 0; transform: translateY(14px); }
+.rv.go { transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out); opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<!-- ================= LANDING ================= -->
+<main class="screen" id="screen-landing">
+  <div class="container">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <p class="eyebrow">A jewellery colour guide</p>
+        <h1 id="hero-title" class="display-xl">Find the metals <em class="accent">that love your skin</em></h1>
+        <p class="lede">Upload a selfie taken in daylight. ToneMatch reads your skin’s tone and undertone right on your device, then suggests metals, styles and gemstones that suit you.</p>
+        <div class="ctas">
+          <a class="btn btn-primary" href="#analysis">Analyse my photo <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn" href="#how">See how it works</a>
+        </div>
+        <p class="lock"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="1"/><path d="M8 11V8a4 4 0 1 1 8 0v3"/></svg>Your photo never leaves your device</p>
+      </div>
+
+      <div class="gold-card table" aria-labelledby="lt-title">
+        <p class="eyebrow" id="lt-title">Try the light table</p>
+        <div class="field" id="field" role="img" aria-label="Three metal rings on a skin-tone surface. Move the sliders to change the skin tone; the rings that suit it rise into the light.">
+          <div class="grain"></div>
+          <div class="bands" id="bands"></div>
+        </div>
+        <div class="controls">
+          <div class="ctrl"><label for="depth"><span>Depth</span><b id="depthOut">Medium</b></label><input id="depth" type="range" min="0" max="100" value="42"></div>
+          <div class="ctrl"><label for="tone"><span>Undertone · cool to warm</span><b id="toneOut">Warm</b></label><input id="tone" type="range" min="-100" max="100" value="35"></div>
+        </div>
+        <div class="readout" aria-live="polite"><span class="says" id="says">Reads as warm</span><span class="nums" id="nums">L* 55 · h 60°</span></div>
+        <ol class="rank" id="rank" aria-label="All six metals, ranked for this colour"></ol>
+        <p class="caption">An illustration using the same rules as the app, on a colour you choose. Your own result comes from your photo and four questions, with an honest confidence score.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="story" id="how" aria-labelledby="story-title">
+    <div class="container">
+      <p class="eyebrow">What happens on your device</p>
+      <h2 id="story-title" class="display-l" style="margin-top:8px">From a selfie to a palette, in five quiet steps</h2>
+      <div class="story-grid" id="storyGrid">
+        <div class="story-visual" aria-hidden="true">
+          <div class="story-frame">
+            <canvas id="storyCanvas"></canvas>
+            <div class="overlay" data-ov="0"><div class="ov-lock"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="11" width="14" height="9" rx="1"/><path d="M8 11V8a4 4 0 1 1 8 0v3"/></svg><span>On this device · nothing uploaded</span></div></div>
+            <div class="overlay" data-ov="1"><span class="ov-count" id="ovCount">0</span> <span class="muted">landmarks found</span></div>
+            <div class="overlay" data-ov="2"><span class="eyebrow">Sampled</span><div class="muted small" style="margin-top:4px">Left cheek · right cheek · forehead. Eyes, brows, lips and hair are left out.</div></div>
+            <div class="overlay" data-ov="3"><div class="labrow"><span class="swatch filled" id="ovSw"></span><div class="labnums"><span class="muted">L*</span><span class="muted">a*</span><span class="muted">b*</span><b id="ovL">0</b><b id="ovA">0</b><b id="ovB">0</b></div></div><div class="huebar"><i id="ovHue" style="left:50%"></i></div><div class="small muted" style="display:flex;justify-content:space-between;margin-top:4px"><span>pinker · cooler</span><span>more golden · warmer</span></div></div>
+            <div class="overlay" data-ov="4"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><span class="eyebrow">Confidence</span><div class="ov-count" id="ovConf">48%</div></div><div class="mini-metals" id="ovMetals"></div></div><div class="conf-line"><i id="ovConfBar" style="width:48%"></i></div></div>
+          </div>
+        </div>
+        <article class="story-step" data-step="0"><span class="num">I</span><h3>Your photo stays with you</h3><p>The analysis runs in your browser. Nothing is uploaded, and the photo is released as soon as the colours are read.</p></article>
+        <article class="story-step" data-step="1"><span class="num">II</span><h3>478 points map your face</h3><p>An on-device face model places a fine mesh over your features, so we know exactly where your cheeks and forehead are, even if your head is slightly turned.</p></article>
+        <article class="story-step" data-step="2"><span class="num">III</span><h3>Only skin is sampled</h3><p>Three small regions on the cheeks and forehead. Shine, shadow and stray hairs are filtered out before any colour is read.</p></article>
+        <article class="story-step" data-step="3"><span class="num">IV</span><h3>Colour, measured the way the eye sees it</h3><p>The sample is converted to CIELAB. Lightness gives depth; the hue angle says whether your skin leans rosy or golden.</p></article>
+        <article class="story-step" data-step="4"><span class="num">V</span><h3>Four questions, then your palette</h3><p>Your answers are blended with the photo. When they agree, confidence rises; when they don’t, we say so honestly.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band-sunken" aria-labelledby="pp-title">
+    <div class="container">
+      <p class="eyebrow" data-reveal>Privacy promise</p>
+      <h2 id="pp-title" class="display-l" data-reveal style="margin-top:8px">Your photo stays with you</h2>
+      <div class="promise">
+        <div class="gold-card" data-reveal><span class="eyebrow">01</span><h3>No upload</h3><p class="muted">Processing happens on your device.</p></div>
+        <div class="gold-card" data-reveal data-reveal-delay="90"><span class="eyebrow">02</span><h3>No account</h3><p class="muted">Nothing to sign up for.</p></div>
+        <div class="gold-card" data-reveal data-reveal-delay="180"><span class="eyebrow">03</span><h3>Nothing stored</h3><p class="muted">No photo, no profile, no tracking.</p></div>
+      </div>
+      <p style="margin-top:36px" data-reveal><a class="btn btn-primary" href="#analysis">Start with a photo <span class="arrow" aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+  <footer class="site-footer"><div class="container">Style guidance based on colour analysis, not a measurement. Lighting and cameras affect results.</div></footer>
+</main>
+
+<!-- ================= ANALYSIS ================= -->
+<main class="screen" id="screen-analysis">
+  <div class="container">
+    <nav class="flowsteps" aria-label="Progress"><span class="cur" aria-current="step">1. Photo</span><span>2. Refine</span><span>3. Result</span></nav>
+    <header class="page-head"><p class="eyebrow">Step 1 · Photo</p><h1>Reading your colours</h1></header>
+    <div class="an-grid" id="anGrid">
+      <div>
+        <div class="an-frame"><canvas id="anCanvas" aria-hidden="true"></canvas><span class="ondev"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="1"/><path d="M8 11V8a4 4 0 1 1 8 0v3"/></svg>On this device</span></div>
+        <div class="photo-tools" style="justify-content:center;margin-top:14px">
+          <label class="btn-text"><input type="file" id="photoIn" accept="image/jpeg,image/png,image/webp">Try it on your own photo</label>
+          <button type="button" class="btn-text" id="photoRm" hidden>Remove my photo</button>
+        </div>
+        <p class="photo-status" id="photoStatus" style="text-align:center">The illustration is an abstract mannequin. Your own photo stays in this tab.</p>
+      </div>
+      <div class="an-side">
+        <h2 class="sr-only">Analysis progress</h2>
+        <ol class="steps" id="steps"></ol>
+        <p class="sr-only" role="status" id="anLive"></p>
+        <div class="sample-row">
+          <figure><span class="swatch" id="swF"></span>Forehead</figure>
+          <figure><span class="swatch" id="swR"></span>Right cheek</figure>
+          <figure><span class="swatch" id="swL"></span>Left cheek</figure>
+          <span class="arrow-to" aria-hidden="true">→</span>
+          <figure><span class="swatch big" id="swO"></span>Your skin, as sampled</figure>
+        </div>
+        <p class="small muted">Colours on screen are approximate.</p>
+        <div class="scale"><div class="lbl"><span>Cool</span><span>Undertone</span><span>Warm</span></div><div class="track" style="--grad:linear-gradient(90deg,#c58c96,#c9a48b 50%,#cfa864)"><div class="ticks"><i></i><i></i><i></i><i></i><i></i></div><span class="needle" id="needleU"></span></div></div>
+        <div class="scale"><div class="lbl"><span>Light</span><span>Depth · Monk Skin Tone (approx.)</span><span>Deep</span></div><div class="track"><div class="ticks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="needle" id="needleD"></span></div></div>
+        <p class="reads" id="reads" aria-hidden="true"></p>
+        <div class="an-actions">
+          <button type="button" class="btn" id="skip">Skip animation</button>
+          <a class="btn btn-primary" id="toRefine" href="#refine" hidden>Refine your result <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ================= REFINE ================= -->
+<main class="screen" id="screen-refine">
+  <div class="container narrow">
+    <nav class="flowsteps" aria-label="Progress"><span>1. Photo</span><span class="cur" aria-current="step">2. Refine</span><span>3. Result</span></nav>
+    <header class="page-head"><p class="eyebrow">Step 2 · Refine your result</p><h1>Four taps sharpen the reading</h1><p class="muted" style="margin-top:12px;max-width:36em">Answer what you can. “Not sure” is skipped, not counted. Watch the reading update as you go.</p></header>
+    <div class="live" aria-live="polite"><span class="eyebrow">Reading now</span><b id="liveLabel">Warm</b><span class="muted" id="liveConf">confidence 43%</span></div>
+    <div class="progress" aria-hidden="true"><span class="fill" id="progFill"></span><i></i><i></i><i></i><i></i></div>
+    <div id="quiz"></div>
+  </div>
+</main>
+
+<!-- ================= RESULTS ================= -->
+<main class="screen" id="screen-results">
+  <div class="container">
+    <nav class="flowsteps" aria-label="Progress"><span>1. Photo</span><span>2. Refine</span><span class="cur" aria-current="step">3. Result</span></nav>
+    <div class="res-grid" id="resGrid"></div>
+  </div>
+  <section class="band-sunken" aria-labelledby="gems-title"><div class="container"><p class="eyebrow rv">Gemstones</p><h2 id="gems-title" class="display-l rv" style="margin-top:8px">Stones in your palette</h2><div class="gems" id="gems"></div></div></section>
+  <section class="container" style="padding-top:64px" aria-labelledby="sty-title"><p class="eyebrow rv">Styles</p><h2 id="sty-title" class="display-l rv" style="margin-top:8px">Pieces to try</h2><p class="muted rv" id="finish" style="margin-top:10px;max-width:40em"></p><div class="styles" id="styles"></div>
+    <p style="margin-top:40px;display:flex;gap:12px;flex-wrap:wrap"><button type="button" class="btn btn-primary">Share your result</button><button type="button" class="btn">Remember this result</button><a class="btn-text" href="#landing">Start again</a></p></section>
+  <footer class="site-footer"><div class="container">Style guidance based on colour analysis, not a measurement. Lighting and cameras affect results.</div></footer>
+</main>
+
+<p class="proto-note container" style="margin-bottom:40px">Prototype A · Lumière. Light, material and calm editorial motion. The “Reduced motion” switch above simulates <code>prefers-reduced-motion</code>; “Replay” re-runs the current screen.</p>
+
+<script src="shared/core.js"></script>
+<script src="shared/photo-landmarks.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  TM.initChrome({ name: "Lumière", letter: "A" });
+  const LOCK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="1"/><path d="M8 11V8a4 4 0 1 1 8 0v3"/></svg>';
+
+  /* ---------------- Landing: light table ---------------- */
+  const SHOW = ["yellow-gold", "rose-gold", "silver"];
+  const STOPS = {
+    "yellow-gold": [["0", "#8f6a2a"], [".35", "#d9b45e"], [".5", "#f6e7b8"], [".65", "#c99b45"], ["1", "#7d5a22"]],
+    "rose-gold": [["0", "#8a4b4f"], [".4", "#c88a86"], [".52", "#f1d1c8"], [".7", "#b9737a"], ["1", "#7b4246"]],
+    silver: [["0", "#7d7f82"], [".4", "#cfd1d3"], [".52", "#ffffff"], [".7", "#b6b8bb"], ["1", "#6e7073"]],
+  };
+  const bands = $("#bands");
+  bands.innerHTML = SHOW.map((id) => `
+    <div class="band" data-id="${id}"><span class="spot"></span>
+      <svg viewBox="0 0 120 70" aria-hidden="true"><defs><linearGradient id="g-${id}" x1="0" x2="1" y1="0" y2=".6">${STOPS[id].map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient></defs>
+        <ellipse cx="60" cy="38" rx="44" ry="17" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="11" transform="translate(0 3)"/>
+        <ellipse cx="60" cy="38" rx="44" ry="17" fill="none" stroke="url(#g-${id})" stroke-width="10"/>
+        <ellipse class="hl" cx="60" cy="38" rx="44" ry="17" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" pathLength="100" stroke-dasharray="9 91" stroke-dashoffset="-66" opacity=".9"/>
+        <ellipse class="hl2" cx="60" cy="38" rx="44" ry="17" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" pathLength="100" stroke-dasharray="5 95" stroke-dashoffset="-16" opacity=".45"/>
+      </svg>
+      <span class="chip">Best</span><span class="bname">${TM.metalById(id).name}</span></div>`).join("");
+  const field = $("#field"), depthIn = $("#depth"), toneIn = $("#tone"), rank = $("#rank");
+  rank.innerHTML = TM.METALS.map((m) => `<li data-id="${m.id}"><span class="metal" style="background:${m.grad}" aria-hidden="true"></span><span>${m.name}</span><span class="t">Best</span></li>`).join("");
+  let lastOrder = "";
+  const setLight = (x, y) => {
+    field.style.setProperty("--lx", x * 100 + "%"); field.style.setProperty("--ly", y * 100 + "%");
+    // highlight sits on the arc that faces the light
+    bands.querySelectorAll(".hl").forEach((h) => h.setAttribute("stroke-dashoffset", String(-(50 + 50 * x - 4.5))));
+    bands.querySelectorAll(".hl2").forEach((h) => h.setAttribute("stroke-dashoffset", String(-(50 * (1 - x) - 2.5))));
+  };
+  field.addEventListener("pointermove", (e) => { const r = field.getBoundingClientRect(); setLight((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); });
+  const update = (sweep) => {
+    const d = depthIn.value / 100, u = toneIn.value / 100;
+    const lab = TM.skinLab(d, u), hex = TM.labToHex(lab);
+    field.style.setProperty("--skin", hex);
+    depthIn.style.setProperty("--track", `linear-gradient(90deg, ${[0, 0.25, 0.5, 0.75, 1].map((k) => TM.labToHex(TM.skinLab(k, u))).join(",")})`);
+    toneIn.style.setProperty("--track", `linear-gradient(90deg, ${[-1, 0, 1].map((k) => TM.labToHex(TM.skinLab(d, k))).join(",")})`);
+    const p = TM.photoScore(lab), bucket = TM.bucket(p), depth = TM.depthOf(lab.L);
+    $("#depthOut").textContent = depth.label;
+    $("#toneOut").textContent = TM.UNDERTONE[bucket];
+    $("#says").textContent = "Reads as " + TM.UNDERTONE[bucket].toLowerCase();
+    $("#nums").textContent = `L* ${lab.L.toFixed(0)} · a* ${lab.a.toFixed(1)} · b* ${lab.b.toFixed(1)} · h ${TM.hue(lab).toFixed(0)}°`;
+    const ranked = TM.rankMetals(p, 1);
+    ranked.forEach((m) => {
+      const b = bands.querySelector(`[data-id="${m.id}"]`);
+      if (b) { b.dataset.tier = m.tier; b.querySelector(".chip").textContent = { best: "Best", good: "Good", care: "Care" }[m.tier]; }
+    });
+    // FLIP re-order of the full ranking
+    const order = ranked.map((m) => m.id).join();
+    const rows = [...rank.children], before = new Map(rows.map((r) => [r.dataset.id, r.getBoundingClientRect().top]));
+    ranked.forEach((m) => { const li = rank.querySelector(`[data-id="${m.id}"]`); li.dataset.tier = m.tier; li.querySelector(".t").textContent = TM.tierName[m.tier]; rank.appendChild(li); });
+    if (order !== lastOrder && lastOrder && !TM.reduced()) {
+      [...rank.children].forEach((li) => { const dy = before.get(li.dataset.id) - li.getBoundingClientRect().top; if (dy) li.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 520, easing: "cubic-bezier(.22,1,.36,1)" }); });
+    }
+    if (sweep && order !== lastOrder && lastOrder) bands.querySelectorAll('.band[data-tier="best"] svg').forEach((s) => s.animate && s.animate([{ filter: "drop-shadow(0 10px 10px rgb(0 0 0 / 22%)) brightness(1)" }, { filter: "drop-shadow(0 10px 14px rgb(0 0 0 / 22%)) brightness(1.25)" }, { filter: "drop-shadow(0 10px 10px rgb(0 0 0 / 22%)) brightness(1)" }], { duration: 700 }));
+    lastOrder = order;
+  };
+  let touched = false;
+  [depthIn, toneIn].forEach((i) => i.addEventListener("input", () => { touched = true; update(true); }));
+  setLight(0.3, 0.2); update();
+  // One gentle demo pass after load, cancelled the moment the user touches anything.
+  const demo = async () => {
+    await TM.wait(1100);
+    if (touched || TM.reduced() || TM.currentScreen() !== "landing") return;
+    const path = [[0.42, 0.35], [0.42, -0.7], [0.7, -0.2], [0.3, 0.8], [0.42, 0.35]];
+    for (let i = 1; i < path.length; i++) {
+      const [d0, u0] = path[i - 1], [d1, u1] = path[i];
+      await TM.tween(1100, (t) => {
+        if (touched) return;
+        depthIn.value = TM.lerp(d0, d1, t) * 100; toneIn.value = TM.lerp(u0, u1, t) * 100; setLight(0.2 + 0.6 * ((i - 1 + t) / 4), 0.22); update(true);
+      }, TM.ease.inOut);
+      if (touched) return;
+    }
+  };
+
+  /* ---------------- Landing: scroll story ---------------- */
+  const face = TM.faceGeometry();
+  let story = null, storyStep = -1;
+  const storyLab = TM.skinLab(0.42, 0.35);
+  const initStory = () => {
+    if (story) return;
+    story = new TM.ScanStage($("#storyCanvas"), { mesh: "rgba(126,95,38,0.85)", node: "rgba(126,95,38,0.9)", region: "rgba(236,217,168,0.45)", regionStroke: "#7e5f26", backdrop: null, garment: "#d7cbb9", meshWidth: 0.6, nodeSize: 0.9 });
+    story.setSynthetic(face, TM.labToHex(storyLab));
+    const steps = [...document.querySelectorAll(".story-step")], ovs = [...document.querySelectorAll(".overlay")];
+    const r = TM.computeResult({ skinLab: storyLab, answers: [1, 1, 0, 1] });
+    $("#ovSw").style.setProperty("--c", TM.labToHex(storyLab));
+    $("#ovMetals").innerHTML = ""; r.metals.filter((m) => m.tier === "best").forEach((m) => $("#ovMetals").appendChild(TM.metalEl(m, 40)));
+    TM.onScroll($("#storyGrid"), () => {
+      // active step = the one whose middle is nearest the viewport middle
+      const mid = innerHeight / 2; let best = 0, bestD = Infinity, prog = 0;
+      steps.forEach((s, i) => { const b = s.getBoundingClientRect(); const d = Math.abs(b.top + b.height / 2 - mid); if (d < bestD) { bestD = d; best = i; prog = TM.clamp((mid - b.top) / b.height); } });
+      steps.forEach((s, i) => s.classList.toggle("on", i === best));
+      ovs.forEach((o, i) => o.classList.toggle("on", i === best));
+      const rm = TM.reduced();
+      const meshP = best < 1 ? 0 : best === 1 ? (rm ? 1 : TM.clamp(prog * 1.4)) : 1;
+      story.set({ mesh: meshP, regions: best >= 2 ? 1 : 0, meshAlpha: best >= 2 ? 0.35 : 1, dim: best === 0 ? 0 : 0.08, scan: best === 1 && !rm && meshP < 1 ? meshP : null });
+      $("#ovCount").textContent = Math.round(478 * (best === 1 ? meshP : best > 1 ? 1 : 0));
+      if (best !== storyStep) {
+        storyStep = best;
+        if (best === 3) { TM.countUp($("#ovL"), storyLab.L, { decimals: 1 }); TM.countUp($("#ovA"), storyLab.a, { decimals: 1 }); TM.countUp($("#ovB"), storyLab.b, { decimals: 1 }); $("#ovHue").style.left = TM.clamp(0.5 + (TM.hue(storyLab) - 55) / 40) * 100 + "%"; }
+        if (best === 4) { $("#ovConfBar").style.width = "48%"; setTimeout(() => { $("#ovConfBar").style.width = Math.round(r.confidence * 100) + "%"; TM.countUp($("#ovConf"), r.confidence * 100, { from: 48, suffix: "%" }); }, 200); }
+      }
+    });
+  };
+
+  /* ---------------- Analysis ---------------- */
+  const stepsEl = $("#steps");
+  stepsEl.innerHTML = TM.STEPS.map((s) => `<li><svg class="tick" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="M6 10.5l2.6 2.6L14 7.5"/></svg><span>${s}</span></li>`).join("");
+  let stage = null, token = null;
+  const sw = { forehead: $("#swF"), rightCheek: $("#swR"), leftCheek: $("#swL"), overall: $("#swO") };
+  const ensureStage = () => {
+    if (stage) return;
+    stage = new TM.ScanStage($("#anCanvas"), { mesh: "rgba(246,231,184,0.95)", node: "rgba(255,250,235,1)", region: "rgba(246,231,184,0.32)", regionStroke: "rgba(255,244,210,1)", dim: "rgba(20,16,12,1)", backdrop: "#e9dfd1", garment: "#cbbfae" });
+    stage.setSynthetic(face, TM.labToHex(TM.state.skinLab));
+  };
+  const posU = (s) => TM.clamp(0.5 + s / 1.2) * 100 + "%";
+  const posD = (mst) => ((mst - 0.5) / 10) * 100 + "%";
+  const runAn = async () => {
+    ensureStage();
+    if (token) token.cancelled = true;
+    token = { cancelled: false };
+    $("#toRefine").hidden = true; $("#skip").hidden = false; $("#reads").textContent = "";
+    Object.values(sw).forEach((e) => { e.classList.remove("filled"); e.style.removeProperty("--c"); });
+    $("#needleU").style.left = "50%"; $("#needleD").style.left = "50%"; $("#needleU").style.opacity = $("#needleD").style.opacity = 0.25;
+    await TM.runAnalysis({
+      stage, container: $("#anGrid"), swatches: sw, token, dimTo: 0.22,
+      setStep: (i, label) => {
+        [...stepsEl.children].forEach((li, j) => { li.classList.toggle("done", j < i); li.classList.toggle("active", j === i); });
+        $("#anLive").textContent = i < 5 ? label + "…" : "Done. Your colours are read.";
+      },
+      onReadings: async (r, tk) => {
+        $("#needleU").style.opacity = $("#needleD").style.opacity = 1;
+        const u0 = 50, d0 = 50;
+        await Promise.all([
+          TM.spring(u0, parseFloat(posU(r.p)), (v) => ($("#needleU").style.left = v + "%"), { token: tk }),
+          TM.wait(150).then(() => TM.spring(d0, parseFloat(posD(r.depth.mst)), (v) => ($("#needleD").style.left = v + "%"), { token: tk, stiffness: 70, damping: 10 })),
+        ]);
+        $("#reads").textContent = `${TM.UNDERTONE[TM.bucket(r.p)]} · ${r.depth.label}, about MST ${r.depth.mst} (approximate)`;
+      },
+      onDone: () => { $("#toRefine").hidden = false; $("#skip").hidden = true; stage.set({ meshAlpha: 0.2, regions: 0.9 }); $("#toRefine").focus({ preventScroll: true }); },
+    });
+  };
+  $("#skip").addEventListener("click", () => token && (token.cancelled = true));
+  TM.bindPhoto({
+    input: $("#photoIn"), remove: $("#photoRm"), status: $("#photoStatus"),
+    onReady: (out) => { ensureStage(); stage.setPhoto(out.img, out.lm); runAn(); },
+    onCleared: () => { stage.setSynthetic(face, TM.labToHex(TM.state.skinLab)); runAn(); },
+  });
+
+  /* ---------------- Refine ---------------- */
+  let quiz = null;
+  const initQuiz = () => {
+    const base = TM.state.samples ? TM.state.samples.overall : TM.state.skinLab;
+    const ticks = [...document.querySelectorAll(".progress i")];
+    const showLive = (answers) => {
+      const r = TM.computeResult({ skinLab: base, photoConf: TM.state.photoConf, answers: answers.map((a) => (a === undefined ? null : a)) });
+      $("#liveLabel").textContent = r.uncertain ? "Both can work" : r.label;
+      $("#liveConf").textContent = "confidence " + Math.round(r.confidence * 100) + "%";
+    };
+    quiz = TM.buildQuiz($("#quiz"), {
+      lab: base,
+      onChange: (idx, answers) => {
+        const done = answers.filter((a) => a !== undefined).length;
+        ticks.forEach((t, i) => t.classList.toggle("done", answers[i] !== undefined));
+        $("#progFill").style.width = (Math.max(0, done - 1) / 3) * 100 + "%";
+        showLive(answers);
+      },
+      onDone: (answers) => { TM.state.answers = answers; TM.go("results"); },
+    });
+  };
+
+  /* ---------------- Results ---------------- */
+  const STYLES = { Rings: ["Delicate stacking bands", "A signet with a brushed finish"], Earrings: ["Small hoops", "Fine drop earrings"], Necklaces: ["Fine chain, about 45 cm", "A single pendant"], Bracelets: ["A slim bangle", "A fine chain bracelet"] };
+  const renderResults = () => {
+    const base = TM.state.samples ? TM.state.samples.overall : TM.state.skinLab;
+    const r = TM.computeResult({ skinLab: base, photoConf: TM.state.photoConf, answers: TM.state.answers });
+    const title = r.uncertain ? `<span class="w">Both</span> <span class="w">can</span> <span class="w">work</span>` : `<span class="w">${r.label}</span> <span class="w"><em>· ${r.depth.label}</em></span>`;
+    const tiers = ["best", "good", "care"].map((t) => [t, r.metals.filter((m) => m.tier === t)]).filter(([, l]) => l.length);
+    $("#resGrid").innerHTML = `
+      <section aria-labelledby="res-title">
+        <p class="eyebrow rv">Your result</p>
+        <h1 id="res-title" class="res-title">${title}</h1>
+        ${r.uncertain ? `<p class="muted rv" style="font-size:18px;margin-top:8px">Undertone reading: ${r.label} · ${r.depth.label}</p>` : ""}
+        <div class="conf rv"><div id="ringHost" style="position:relative"></div><div><p class="eyebrow" style="color:var(--tm-ink)">Confidence</p><p class="muted small" style="max-width:18em;margin-top:6px">How sure we are, from the photo and your answers. Daylight and white paper raise it.</p></div></div>
+        <div class="skinline rv"><span class="swatch filled" style="--c:${r.skinHex}"></span><div><p>Your skin, as sampled</p><p class="small muted">Colours on screen are approximate.</p></div></div>
+        <div class="mst rv"><p class="small">About ${r.depth.mst} on the Monk Skin Tone scale (approximate)</p><div class="segs">${Array.from({ length: 10 }, (_, i) => `<i data-i="${i + 1}"></i>`).join("")}</div><div class="small muted" style="display:flex;justify-content:space-between;margin-top:4px"><span>MST 1</span><span>10</span></div><p class="muted" style="font-size:12px;margin-top:6px">Monk, Ellis. “Monk Skin Tone Scale,” 2019. skintone.google · Licence: CC BY 4.0</p></div>
+      </section>
+      <section aria-label="Metals">
+        ${r.uncertain ? `<div class="live rv" style="font-size:18px;margin-bottom:24px">Both metal families can work for you. Try daylight, a sheet of white paper and the four questions for a clearer result.</div>` : ""}
+        ${tiers.map(([t, list]) => `<div class="tier"><h3 class="rv">${TM.tierName[t]}</h3>${list.map((m) => `<div class="mrow rv" data-sheen><span class="pair"><span class="skin" style="background:${r.skinHex}"></span><span class="metal" style="background:${m.grad}" aria-hidden="true"></span></span><div><div class="mn">${m.name}</div><div class="why">${m.why}</div></div></div>`).join("")}</div>`).join("")}
+      </section>`;
+    const ring = TM.ring(132, 3);
+    ring.el.insertAdjacentHTML("beforeend", `<span class="pct" id="pct">0%</span>`);
+    $("#ringHost").appendChild(ring.el);
+    $("#gems").innerHTML = r.gems.map((g) => `<figure class="rv">${TM.gemSVG(g.c, 64)}<figcaption>${g.name}</figcaption></figure>`).join("");
+    $("#finish").textContent = `${r.depth.label} depth: polished and brushed finishes both work; a mix of textures adds interest.`;
+    $("#styles").innerHTML = Object.entries(STYLES).map(([k, items], i) => `<article class="gold-card rv"><span class="eyebrow muted">0${i + 1}</span><h4>${k}</h4><ul>${items.map((x) => `<li>${x}</li>`).join("")}</ul></article>`).join("");
+    // staged reveal (results are never server-rendered, so nothing visible is hidden on first paint)
+    const all = [...document.querySelectorAll("#screen-results .rv")];
+    const words = [...document.querySelectorAll("#res-title .w")];
+    const pct = Math.round(r.confidence * 100);
+    if (TM.reduced()) { ring.set(r.confidence); $("#pct").textContent = pct + "%"; document.querySelector(`.segs i[data-i="${r.depth.mst}"]`).classList.add("me"); return; }
+    all.forEach((el) => { if (el.getBoundingClientRect().top < innerHeight) el.classList.add("pre"); });
+    words.forEach((w, i) => w.animate([{ transform: "translateY(105%)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 800, delay: 120 + i * 110, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" }));
+    let k = 0;
+    all.forEach((el) => { if (!el.classList.contains("pre")) return; setTimeout(() => { el.classList.add("go"); el.classList.remove("pre"); }, 260 + k++ * 90); });
+    TM.wait(500).then(() => { TM.tween(1100, (t) => { ring.set(r.confidence * t); $("#pct").textContent = Math.round(pct * t) + "%"; }); });
+    TM.wait(900).then(() => { const segs = [...document.querySelectorAll(".segs i")]; segs.forEach((s, i) => setTimeout(() => s.classList.toggle("me", i + 1 === r.depth.mst), i * 45)); });
+    TM.wait(700).then(() => document.querySelectorAll(".tier:first-child .metal").forEach((m, i) => setTimeout(() => { m.classList.remove("sweep"); void m.offsetWidth; m.classList.add("sweep"); }, i * 160)));
+    // below-the-fold reveal
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("go"); e.target.classList.remove("pre"); io.unobserve(e.target); } }));
+    all.forEach((el) => { if (el.getBoundingClientRect().top >= innerHeight) { el.classList.add("pre"); io.observe(el); } });
+  };
+
+  /* ---------------- screen routing ---------------- */
+  window.addEventListener("tm:screen", (e) => {
+    const id = e.detail.id;
+    if (id === "landing") { initStory(); demo(); }
+    if (id === "analysis") requestAnimationFrame(runAn);
+    if (id === "refine") initQuiz();
+    if (id === "results") renderResults();
+  });
+})();
+</script>
+</body>
+</html>
