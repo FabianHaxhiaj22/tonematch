@@ -112,7 +112,7 @@ describe("QuizFlow", () => {
   it("follows the interface language from the header switch (locale store)", () => {
     render(<QuizFlow />);
     act(() => useLocaleStore.getState().setLocale("sq"));
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Disa pyetje të shpejta");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Saktëso rezultatin");
     expect(screen.getByRole("radio", { name: "Nuk e di" })).toBeInTheDocument();
   });
 
@@ -182,6 +182,96 @@ describe("QuizFlow", () => {
     fireEvent.click(screen.getByRole("radio", { name: "Both" }));
     expect(screen.getByRole("button", { name: "See my answers" })).toBeEnabled();
     const nav = screen.getByRole("navigation", { name: "Steps" });
-    expect(nav.querySelector('[aria-current="step"]')).toHaveTextContent("Questions");
+    expect(nav.querySelector('[aria-current="step"]')).toHaveTextContent("Refine");
+  });
+
+  const analysed = () =>
+    act(() =>
+      useAnalysisStore.setState({
+        phase: { status: "done", warnings: [], summary: SUMMARY, size: { width: 1, height: 1 } },
+      }),
+    );
+
+  it("choosing an answer never moves on by itself (WCAG 2.2 3.2.2)", () => {
+    render(<QuizFlow />);
+    fireEvent.click(screen.getByRole("radio", { name: "Blue or purple" }));
+    expect(useQuizStore.getState().step).toBe(0);
+    expect(screen.getByRole("group", { name: /Question 1 of 4/ })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Blue or purple" })).toBeChecked();
+  });
+
+  it("'Reading now' says it appears after the photo when there is no analysis", () => {
+    render(<QuizFlow />);
+    expect(screen.getByRole("status")).toHaveTextContent("Reading nowAppears after your photo");
+  });
+
+  it("'Reading now' shows the result so far and updates with every answer", () => {
+    analysed();
+    render(<QuizFlow />);
+    const status = screen.getByRole("status");
+    expect(status).toHaveAttribute("aria-atomic", "true");
+    expect(status).toHaveTextContent(/^Reading now.+Confidence \d+%$/);
+    const before = status.textContent;
+    for (const name of ["Green or olive"]) fireEvent.click(screen.getByRole("radio", { name }));
+    act(() => {
+      const q = useQuizStore.getState();
+      q.answer("daylight", "warm");
+      q.answer("metal", "warm");
+      q.answer("white", "warm");
+    });
+    expect(status.textContent).not.toBe(before);
+  });
+
+  it("fills one pearl per answered question ('Not sure' included) and rings the current one", () => {
+    render(<QuizFlow />);
+    const chain = screen.getByTestId("pearl-chain");
+    expect(chain).toHaveAttribute("aria-hidden", "true");
+    expect(chain.querySelectorAll("[data-done]")).toHaveLength(0);
+    fireEvent.click(screen.getByRole("radio", { name: "Not sure / doesn't apply" }));
+    expect(chain.querySelectorAll("[data-done]")).toHaveLength(1);
+    fireEvent.click(next());
+    const pearls = screen.getByTestId("pearl-chain").querySelectorAll(":scope > span[style]");
+    expect(pearls).toHaveLength(4);
+    expect(pearls[1]).toHaveAttribute("data-current", "true");
+  });
+
+  it("draws the answer cards with the sampled skin once there is an analysis", () => {
+    analysed();
+    const { container } = render(<QuizFlow />);
+    const art = container.querySelectorAll("label svg[viewBox='0 0 120 90']");
+    expect(art).toHaveLength(4);
+    // The wrist is filled with a gradient of the user's skin colour (#… from labToSrgb).
+    const stops = [...container.querySelectorAll("label stop")].map((s) =>
+      s.getAttribute("stop-color"),
+    );
+    expect(stops.length).toBeGreaterThan(0);
+    for (const c of stops) expect(c).toMatch(/^#[0-9a-f]{6}$/);
+  });
+
+  it("uses the plain undertone wording and 'Both can work' like the results page", () => {
+    act(() =>
+      useAnalysisStore.setState({
+        phase: {
+          status: "done",
+          warnings: [],
+          summary: { ...SUMMARY, skin: { L: 62, a: 10, b: 24 } },
+          size: { width: 1, height: 1 },
+        },
+      }),
+    );
+    act(() => {
+      const q = useQuizStore.getState();
+      for (const k of ["veins", "daylight", "metal", "white"] as const) q.answer(k, "warm");
+    });
+    render(<QuizFlow />);
+    expect(screen.getByRole("status")).toHaveTextContent(/undertone/);
+    act(() => {
+      const q = useQuizStore.getState();
+      q.answer("veins", "warm");
+      q.answer("daylight", "cool");
+      q.answer("metal", "warm");
+      q.answer("white", "cool");
+    });
+    expect(screen.getByRole("status")).toHaveTextContent("Both can work");
   });
 });

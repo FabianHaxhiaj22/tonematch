@@ -257,7 +257,7 @@ test.describe("quality report", () => {
     await expect(heading(page)).toHaveText("Korrigjo ngjyrat (opsionale)");
     await axe(page);
     await button(page, "Anashkalo këtë hap").click();
-    await expect(heading(page)).toHaveText("Disa pyetje të shpejta");
+    await expect(heading(page)).toHaveText("Saktëso rezultatin");
   });
 
   test("works at phone width without horizontal scrolling", async ({ page }) => {

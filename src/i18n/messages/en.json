@@ -11,18 +11,23 @@
     "steps": {
       "label": "Steps",
       "photo": "Photo",
-      "questions": "Questions",
+      "refine": "Refine",
       "result": "Result"
     }
   },
   "quiz": {
-    "title": "A few quick questions",
+    "title": "Refine your result",
     "intro": "Four taps. If a question doesn't fit you, choose “Not sure”: it's skipped, not counted.",
     "privacy": "Your answers stay in this browser tab.",
     "progress": "Question {current} of {total}",
     "back": "Back",
     "next": "Next",
     "finish": "See my answers",
+    "reading": {
+      "label": "Reading now",
+      "confidence": "Confidence {value}%",
+      "needPhoto": "Appears after your photo"
+    },
     "questions": {
       "veins": {
         "prompt": "Look at the veins on the inside of your wrist. They look…",
@@ -63,7 +68,7 @@
       "seeResults": "See my results",
       "needPhoto": "Your results also need a photo. Your answers are kept."
     },
-    "eyebrow": "Step 2 · Questions"
+    "eyebrow": "Step 2 · Refine"
   },
   "undertone": {
     "cool": "Cool",

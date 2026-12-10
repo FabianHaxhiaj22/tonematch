@@ -104,7 +104,7 @@ test.describe("full flow: upload → analysis → quiz → results", () => {
     // The step indicator leads back to the questions with the answers kept.
     await page
       .getByRole("navigation", { name: "Steps" })
-      .getByRole("link", { name: "2. Questions" })
+      .getByRole("link", { name: "2. Refine" })
       .click();
     await expect(page).toHaveURL("/quiz");
     await expect(page.getByText("Golden or peachy")).toBeVisible();
@@ -136,6 +136,40 @@ test.describe("full flow: upload → analysis → quiz → results", () => {
     expect(reasons).toHaveLength(7);
     expect(new Set(reasons).size).toBe(reasons.length);
     await axe(page);
+  });
+
+  test("refine: 'Reading now' follows the answers and matches the results page", async ({
+    page,
+  }) => {
+    await analysePhoto(page);
+    const reading = page.getByTestId("reading-now").filter({ visible: true });
+    const pearls = page.getByTestId("pearl-chain").filter({ visible: true });
+    // Before any answer: the photo's own reading.
+    await expect(reading).toContainText(/^Reading now.+Confidence \d+%$/);
+    await expect(pearls.locator("[data-done]")).toHaveCount(0);
+    const before = await reading.textContent();
+
+    for (const [i, label] of WARM.entries()) {
+      await page.getByRole("radio", { name: label, exact: true }).check();
+      // Choosing marks the card but never moves on by itself (WCAG 2.2 3.2.2).
+      await expect(
+        page.getByRole("group", { name: new RegExp(`Question ${i + 1} of 4`) }),
+      ).toBeVisible();
+      await expect(pearls.locator("[data-done]")).toHaveCount(i + 1);
+      await page.getByRole("button", { name: i === 3 ? "See my answers" : "Next" }).click();
+    }
+    await expect(page.getByRole("heading", { name: "Your answers" })).toBeFocused();
+    // Four agreeing answers change the reading (they add confidence).
+    await expect(reading).not.toHaveText(before!);
+    const [, label, percent] = (await reading.textContent())!.match(
+      /^Reading now(.+?)Confidence (\d+)%$/,
+    )!;
+
+    await page.getByRole("link", { name: "See my results" }).click();
+    await expect(page.locator("[data-percent]")).toHaveAttribute("data-percent", percent!);
+    await expect(page.getByTestId("profile-heading").filter({ visible: true })).toContainText(
+      label!.trim(),
+    );
   });
 });
 
@@ -233,6 +267,20 @@ test.describe("accessibility", () => {
     await analysePhoto(page);
     await answerQuiz(page, WARM);
     await expect(page.getByRole("link", { name: "See my results" })).toBeVisible();
+    await axe(page);
+  });
+
+  test("a refine question with its reading has no axe violations in light, dark and Albanian", async ({
+    page,
+  }) => {
+    await analysePhoto(page);
+    await page.getByRole("radio", { name: WARM[0], exact: true }).check();
+    await axe(page);
+    await chooseTheme(page, "Dark");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await axe(page);
+    await page.getByRole("button", { name: /Shqip/ }).click();
+    await expect(h1(page)).toHaveText("Saktëso rezultatin");
     await axe(page);
   });
 });

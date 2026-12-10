@@ -8,14 +8,14 @@ import { CONTAINER } from "./container";
 /** The flow's steps, in order (SPEC §13: a progress indicator across steps). */
 export const FLOW_STEPS = [
   { id: "photo", href: "/analyze", labelKey: "flow.steps.photo" },
-  { id: "questions", href: "/quiz", labelKey: "flow.steps.questions" },
+  { id: "refine", href: "/quiz", labelKey: "flow.steps.refine" },
   { id: "result", href: "/results", labelKey: "flow.steps.result" },
 ] as const satisfies readonly { id: string; href: string; labelKey: MessageKey }[];
 
 export type FlowStep = (typeof FLOW_STEPS)[number]["id"];
 
 /**
- * Step indicator under the header on /analyze, /quiz and /results: Photo · Questions · Result.
+ * Step indicator under the header on /analyze, /quiz and /results: Photo · Refine · Result.
  * The current step is marked with `aria-current="step"` and a gold underline; earlier steps are
  * links back (SPEC §13: every step can be revisited); later steps are plain text. On phones only
  * the current step shows its name; the others show their number, with the name kept for screen

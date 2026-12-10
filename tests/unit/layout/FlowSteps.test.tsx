@@ -8,15 +8,15 @@ beforeEach(() => act(() => useLocaleStore.getState().setLocale("en")));
 const nav = () => screen.getByRole("navigation", { name: "Steps" });
 
 describe("FlowSteps", () => {
-  it("lists Photo · Questions · Result in order", () => {
+  it("lists Photo · Refine · Result in order", () => {
     render(<FlowSteps current="photo" />);
     const items = within(nav()).getAllByRole("listitem");
-    expect(items.map((li) => li.textContent)).toEqual(["1. Photo", "2. Questions", "3. Result"]);
+    expect(items.map((li) => li.textContent)).toEqual(["1. Photo", "2. Refine", "3. Result"]);
   });
 
   it("marks the current step with aria-current and links only to earlier steps", () => {
-    render(<FlowSteps current="questions" />);
-    const current = within(nav()).getByText("Questions").closest("[aria-current]");
+    render(<FlowSteps current="refine" />);
+    const current = within(nav()).getByText("Refine").closest("[aria-current]");
     expect(current).toHaveAttribute("aria-current", "step");
     expect(within(nav()).getByRole("link", { name: "1. Photo" })).toHaveAttribute(
       "href",
