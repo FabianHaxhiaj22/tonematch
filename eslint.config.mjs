@@ -26,6 +26,8 @@ const eslintConfig = defineConfig([
     "playwright-report/**",
     "test-results/**",
     "public/models/**",
+    // Static design prototypes, not app code (docs/design/m75/README.md):
+    "docs/design/**",
   ]),
 ]);
 

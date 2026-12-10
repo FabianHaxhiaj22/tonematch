@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ToneMatch · M7.5 wow pass · three directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Jost:wght@300..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/base.css">
+<style>
+header.top { padding: 56px 0 24px; }
+header.top h1 { font-size: clamp(2.75rem, 6vw, 4.5rem); margin: 12px 0 14px; }
+.lede { font-size: 18px; color: var(--tm-muted); max-width: 44em; }
+.dirs { display: grid; gap: 24px; margin-top: 40px; }
+@media (min-width: 1000px) { .dirs { grid-template-columns: repeat(3, 1fr); } }
+.dir { display: flex; flex-direction: column; overflow: hidden; padding: 0; transition: transform 0.35s var(--ease-out), box-shadow 0.35s; }
+.dir:hover { transform: translateY(-4px); box-shadow: var(--tm-shadow); }
+.thumbs { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--tm-line); }
+.thumbs img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: top; }
+.dir .body { padding: 22px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.dir h2 { font-size: 34px; }
+.dir ul { margin: 0; padding-left: 18px; color: var(--tm-muted); font-size: 14px; display: grid; gap: 6px; }
+.dir .go { margin-top: auto; padding-top: 10px; }
+table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 12px 10px; border-top: 1px solid var(--tm-line); }
+th { font-weight: 500; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tm-accent); }
+td:first-child { font-weight: 500; white-space: nowrap; }
+section { padding-top: 56px; }
+section h2.sec { font-size: clamp(2rem, 4vw, 2.75rem); margin: 6px 0 14px; }
+.note { padding: 14px 18px; border-left: 2px solid var(--tm-accent); background: var(--tm-surface); font-size: 15px; }
+.cols { display: grid; gap: 20px; }
+@media (min-width: 900px) { .cols { grid-template-columns: 1fr 1fr; } }
+.cols .gold-card { padding: 22px; }
+.cols h3 { font-size: 28px; margin-bottom: 8px; }
+.cols ul, .plain { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px; }
+code { font-size: 0.92em; background: var(--tm-sunken); padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<main class="container">
+  <header class="top">
+    <p class="eyebrow">ToneMatch · M7.5 “wow pass” · design first</p>
+    <h1>Three directions, <em class="accent">all alive</em></h1>
+    <p class="lede">Each prototype covers the landing page, the analysis screen, “Refine your result” and the results reveal. All of them stay in the Atelier palette and fonts. The analysis is the hero moment in each: a mesh draws in, the cheek and forehead regions light up, colour samples fly into swatches and the needles settle, with the app’s real step labels.</p>
+    <div class="note" style="margin-top:22px">
+      <b>How to review.</b> Open a prototype and use the tabs at the top (Landing · Analysis · Refine · Results). <b>Dark</b> switches the theme, <b>Reduced motion</b> simulates <code>prefers-reduced-motion</code>, and <b>Replay</b> re-runs the current screen. On the Analysis screen, <b>“Try it on your own photo”</b> runs the real MediaPipe face model on your photo, inside the browser tab. In the prototype only, the model is downloaded from a CDN, so it needs internet; the app self-hosts it. If your browser blocks that from a local file, run <code>npx serve</code> in this folder. Nothing is uploaded either way. The default face is an abstract mannequin, not a real person.
+    </div>
+  </header>
+
+  <div class="dirs">
+    <article class="gold-card dir">
+      <div class="thumbs"><img src="previews/a-landing.png" alt="Direction A landing: headline beside a light table of three metal rings on a skin-tone arch, with sliders."><img src="previews/a-analysis.png" alt="Direction A analysis: the mannequin in an arched frame with a gold mesh, region outlines, sampled swatches and needle scales."></div>
+      <div class="body">
+        <p class="eyebrow">Direction A</p><h2>Lumière</h2>
+        <p>Light and material. Calm, editorial Atelier that you can touch.</p>
+        <ul>
+          <li><b>Hero:</b> a “light table”. Two sliders (depth, undertone) recolour a skin surface. Metal rings catch a light that follows your pointer, the ones that suit rise into a spotlight, and the full ranking reorders smoothly.</li>
+          <li><b>Story:</b> a pinned arch frame beside five scrolling steps. The mesh draws in as you scroll, then the regions, the CIELAB numbers and confidence.</li>
+          <li><b>Analysis:</b> an arched portrait, gold-hairline mesh, drops into swatches, two thin needle scales.</li>
+          <li><b>Results:</b> the words rise in, the confidence ring fills, the MST marker steps across and the best metals catch a sheen.</li>
+        </ul>
+        <p class="go"><a class="btn btn-primary" href="a-lumiere.html">Open A <span class="arrow" aria-hidden="true">→</span></a></p>
+      </div>
+    </article>
+    <article class="gold-card dir">
+      <div class="thumbs"><img src="previews/b-landing.png" alt="Direction B landing: dark hero with a gold wireframe face mesh and live CIELAB readout chips."><img src="previews/b-analysis.png" alt="Direction B analysis: three-column instrument panel with steps and log, the scan, an a*b* scatter plot, an undertone dial and confidence factors."></div>
+      <div class="body">
+        <p class="eyebrow">Direction B</p><h2>Instrument</h2>
+        <p>The science made visible. Atelier as a precision instrument: the best portfolio story.</p>
+        <ul>
+          <li><b>Hero:</b> a gold wireframe face that turns with your pointer. One scan sweep draws it, and the region readouts lock in with real L*a*b* numbers. Stat strip: 478 · 3 · 6 · 0 bytes uploaded.</li>
+          <li><b>Story:</b> “Under the hood” in five stations on a rail that fills as you scroll: quality checks tick, a 478-point mesh, pixels filtered to a median, a point on the a*b* plane, then the fusion formula with real numbers.</li>
+          <li><b>Analysis:</b> an instrument panel: steps plus a live log, the scan, an a*b* scatter of sampled pixels, an undertone dial, MST bar and photo-confidence factors.</li>
+          <li><b>Refine:</b> a live dial and formula beside the quiz, moving with every answer.</li>
+          <li><b>Results:</b> three instruments (dial, ring, depth), tilting metal cards, and “How we read it” with every number.</li>
+        </ul>
+        <p class="go"><a class="btn btn-primary" href="b-instrument.html">Open B <span class="arrow" aria-hidden="true">→</span></a></p>
+      </div>
+    </article>
+    <article class="gold-card dir">
+      <div class="thumbs"><img src="previews/c-landing.png" alt="Direction C landing: centred headline above a velvet jewellery case with a ring, hoop and pendant."><img src="previews/c-analysis.png" alt="Direction C analysis: the face in a round locket inside a gold dial ring, with octagon gem swatches below."></div>
+      <div class="body">
+        <p class="eyebrow">Direction C</p><h2>Vitrine</h2>
+        <p>A jewellery showcase. Editorial, tactile and a little theatrical: the most “brand”.</p>
+        <ul>
+          <li><b>Hero:</b> a velvet case that tilts under the glass with your pointer. Pick a skin tone and the ring, hoop and pendant re-plate in the metals that suit it. Magnetic buttons and a one-time gold shine on the headline.</li>
+          <li><b>Story:</b> a horizontal filmstrip driven by vertical scroll (four frames). It falls back to a simple stack on phones and with reduced motion.</li>
+          <li><b>Analysis:</b> the face in a round locket. A gold dial ring fills step by step, samples become octagon “gem cuts”, and two watch dials settle.</li>
+          <li><b>Refine:</b> large 2×2 cards, with progress as pearls on a chain and a “reading now” pendant.</li>
+          <li><b>Results:</b> a jewellery box opens. Skin swatch in a confidence locket, metals as lit discs on a velvet tray, gemstones that glint once.</li>
+        </ul>
+        <p class="go"><a class="btn btn-primary" href="c-vitrine.html">Open C <span class="arrow" aria-hidden="true">→</span></a></p>
+      </div>
+    </article>
+  </div>
+
+  <section aria-labelledby="cmp">
+    <p class="eyebrow">Side by side</p>
+    <h2 class="sec" id="cmp">How they differ</h2>
+    <div style="overflow-x:auto"><table>
+      <tr><th></th><th>A · Lumière</th><th>B · Instrument</th><th>C · Vitrine</th></tr>
+      <tr><td>Shows the tech</td><td>Gently (story steps)</td><td><b>Fully</b>: numbers, plots, formula</td><td>Lightly (filmstrip)</td></tr>
+      <tr><td>Feels like</td><td>Calm luxury catalogue</td><td>Premium tech product page</td><td>Jewellery brand site</td></tr>
+      <tr><td>Fit with today’s Atelier</td><td><b>Closest</b></td><td>Adds dark “night” bands (the existing dark tokens, so contrast is already tested)</td><td>Adds velvet bands, round shapes</td></tr>
+      <tr><td>Motion intensity</td><td>Low–medium</td><td>Medium</td><td>Medium–high</td></tr>
+      <tr><td>Risk</td><td>May still read as “quiet”</td><td>Numbers could feel clinical; we must keep “style guidance, not a measurement” clear</td><td>Theatrical touches (box lid, pinned filmstrip) can feel gimmicky if overdone</td></tr>
+      <tr><td>Build effort (rough)</td><td>About 5–6 days</td><td>About 7–9 days</td><td>About 7–8 days</td></tr>
+    </table></div>
+    <div class="note" style="margin-top:20px"><b>My recommendation: B (Instrument) as the base,</b> because it answers your main point directly: the impressive part becomes the product. Two changes would soften it: borrow A’s light table as a second landing section (it’s the most fun to play with), and keep the night bands to the hero, analysis and results header so the rest stays ivory Atelier. Pieces mix well across directions, since they share one engine.</div>
+  </section>
+
+  <section aria-labelledby="rules">
+    <p class="eyebrow">Shared rules (all three)</p>
+    <h2 class="sec" id="rules">Motion, performance, privacy</h2>
+    <div class="cols">
+      <div class="gold-card"><h3>Motion and first paint</h3><ul>
+        <li>Nothing that is visible on first paint starts hidden. Landing text is final in the HTML; scroll reveals only hide elements that start below the fold. Results animate on appearance because they are never server-rendered, as today (D-039).</li>
+        <li><code>prefers-reduced-motion</code>: no tweens, springs, drops, lid or pinning. Needles and dials are drawn in their final place and the filmstrip becomes a stack. The analysis steps still advance, because they report real progress.</li>
+        <li>Only transform and opacity on DOM elements. The mesh is canvas 2D, batched into 4 alpha groups. Pixel ratio is capped at 2. There are no idle loops: animation runs only during a transition or under the pointer.</li>
+        <li>Pointer effects (tilt, magnetic buttons, sheen) are off without hover. The pinned filmstrip is off under 760 px.</li>
+      </ul></div>
+      <div class="gold-card"><h3>What I measured</h3><ul>
+        <li>Headless Chromium, 390 × 844 at 2× pixel ratio, with the <b>CPU slowed 4×</b> (a rough mid-range-phone stand-in) over the whole analysis: median frame <b>16.7 ms (60 fps)</b> in all three, p95 33 ms. The slow frames fall in the 1.5 s mesh draw and the region fade. I moved the static picture to its own layer to cut them down.</li>
+        <li>Headless Chromium draws canvas without a GPU, so this is pessimistic, but it is <b>not a real-phone test</b>. Before shipping, check on a real mid-range Android and an iPhone (Chrome Performance panel / Safari Web Inspector), together with the M9 phone checks.</li>
+        <li>No console errors in any screen, light or dark, desktop or phone, with or without reduced motion.</li>
+      </ul></div>
+      <div class="gold-card"><h3>Privacy stays exactly as it is</h3><ul>
+        <li>In the app, the worker would also return the 478 landmark coordinates (numbers only) so the page can draw the mesh over the photo it already shows. No new pixel reads on the page (D-038); swatch colours are the worker’s numbers.</li>
+        <li>Landmarks count as biometric-adjacent data, so they live only in memory during the scan and are dropped with the photo. They are never stored or saved.</li>
+        <li>The default illustration is an abstract mannequin with closed eyes and no identity. There are no real faces or copyrighted characters anywhere.</li>
+      </ul></div>
+      <div class="gold-card"><h3>Libraries: no new dependency needed</h3><ul>
+        <li><b>Motion</b> (already installed) covers it all: springs for the needles, <code>layout</code> for the metal re-ranking (FLIP), <code>useScroll</code> for the story and filmstrip, stagger and SVG path drawing. The canvas mesh is plain Canvas 2D.</li>
+        <li><b>GSAP</b> isn’t needed. It would add a second animation system and more JavaScript for things Motion plus CSS <code>position: sticky</code> already do. I’d only suggest it if we wanted a much more complex scroll timeline than any of these.</li>
+        <li>The choreography follows the worker’s real stages, with short minimum durations (about 2.5 s in total) and a “Skip animation” button, so it never holds back a result (SPEC §2: under 3 s).</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="opt">
+    <p class="eyebrow">After M7.5 (optional)</p>
+    <h2 class="sec" id="opt">AI stylist and AR try-on</h2>
+    <p class="muted" style="max-width:44em">Full plan in <code>PLAN-optional-features.md</code> in this folder. In short:</p>
+    <div class="cols" style="margin-top:16px">
+      <div class="gold-card"><h3>(a) AI stylist paragraph</h3><ul>
+        <li>An opt-in button on results. A Vercel route sends <b>numbers and enums only</b> (the saved-result shape, Zod <code>.strict()</code>) to <code>claude-haiku-5-5</code>, with <code>max_tokens</code> about 400. The output is checked against our banned-words list, and nothing is logged.</li>
+        <li>Rate limiting in layers: a Vercel Firewall rule (verify our plan) plus an in-function backstop, and a hard monthly spend limit in the Anthropic Console. Upstash would be optional, but it’s a third-party service, so it needs your approval.</li>
+        <li><b>Cost:</b> about $0.0002–0.0003 per paragraph (Haiku 5.5 at $0.10 / $0.50 per million tokens), so about <b>$2–3 per 10,000</b>. Sonnet 5.5 would be about $40 per 10k.</li>
+        <li>The privacy page has to say that numbers go to Anthropic. That’s legal text for you to approve and a qualified person to review. <b>About 2–3 days.</b></li>
+      </ul></div>
+      <div class="gold-card"><h3>(b) AR earring try-on</h3><ul>
+        <li>The same self-hosted face model in VIDEO mode in the worker. Ear lobes are estimated from jaw-hinge face-oval landmarks plus yaw from the matrix, smoothed with a One Euro filter, and the far ear is hidden past about 20° of yaw.</li>
+        <li>2D canvas earrings drawn from our own metal gradients (no art licensing), labelled “Preview: positions are approximate”. Three.js would be optional, but it’s a heavy dependency, so it would need your approval.</li>
+        <li>All on the device, so it costs <b>$0 to run</b>. Same camera rules as M7: tracks stop on close, when the tab is hidden, on <code>pagehide</code> or unmount. <b>About 5–8 days</b>, plus real-phone testing (iOS Safari is the risk).</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="next" style="padding-bottom:72px">
+    <p class="eyebrow">Next</p>
+    <h2 class="sec" id="next">When you’ve picked</h2>
+    <ol class="plain">
+      <li>You choose a direction, or a mix (e.g. “B + A’s light table”), plus anything to cut or tone down.</li>
+      <li>I write the M7.5 plan on <code>feat/m75-wow</code>: files to touch, new en/sq strings, the worker protocol change (landmarks out), tests (pure helpers in <code>src/lib</code>, e2e for reduced motion and no-hidden-first-paint), and DESIGN.md / DECISIONS.md updates. Then I wait for your OK before writing code.</li>
+    </ol>
+  </section>
+</main>
+</body>
+</html>

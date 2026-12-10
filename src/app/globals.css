@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Static design prototypes are not app code: keep their class names out of the CSS build. */
+@source not "../../docs/design";
 
 /*
  * Design tokens: direction "Atelier" (D-034, docs/DESIGN.md). Ivory paper, ink, champagne gold.
