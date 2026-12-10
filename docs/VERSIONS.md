@@ -13,29 +13,29 @@ Checked with `npm view <package> version` on **2026-11-07**. All versions in `pa
 
 | Package | Pinned | Latest on 2026-11-07 | Notes |
 |---|---|---|---|
-| next | 16.4.6 | 16.4.5 | |
+| next | 16.5.0 | 16.4.5 | |
 | react / react-dom | 19.3.1 | 19.3.1 | |
 | typescript | 5.9.3 | **7.0.2** | Held back: typescript-eslint (8.74 since 2026-12-01) supports TS `<6.1`. TS 6.0.3 is possible; owner chose to stay on 5.9.3 for now. See DECISIONS.md D-012. |
 | tailwindcss / @tailwindcss/turbopack | 4.3.5 | 4.3.5 | Next 16's template uses the Turbopack loader, not PostCSS. |
 | eslint | 9.39.5 | **10.14.0** | Held back: eslint-plugin-jsx-a11y 6.10.2 supports ESLint ≤ 9. |
-| eslint-config-next | 16.4.6 | 16.4.5 | |
+| eslint-config-next | 16.5.0 | 16.4.5 | |
 | eslint-plugin-jsx-a11y | 6.10.2 | 6.10.2 | |
 | eslint-config-prettier | 10.1.9 | 10.1.8 | |
-| prettier | 3.10.1 | 3.9.10 | |
+| prettier | 3.10.2 | 3.9.10 | |
 | vitest / @vitest/coverage-v8 | 5.1.2 | 5.1.0 | |
-| vite | 8.4.0 | 8.3.6 | Peer of vitest and @vitejs/plugin-react. |
-| @vitejs/plugin-react | 6.3.0 | 6.2.1 | |
+| vite | 8.4.1 | 8.3.6 | Peer of vitest and @vitejs/plugin-react. |
+| @vitejs/plugin-react | 6.3.1 | 6.2.1 | |
 | @testing-library/react | 16.3.3 | 16.3.3 | |
 | @testing-library/dom | 10.4.2 | 10.4.2 | |
 | @testing-library/jest-dom | 8.0.0 | 7.0.1 | Major 8 only drops support for vitest < 5 (we use 5.1.x); setup: `import "@testing-library/jest-dom/vitest"` in `tests/setup.ts`. |
 | jsdom | 31.0.1 | 31.0.0 | |
-| @playwright/test | 1.65.1 | 1.65.0 | |
+| @playwright/test | 1.65.2 | 1.65.0 | |
 | @axe-core/playwright | 4.14.1 | 4.14.0 | |
 | husky | 9.1.7 | 9.1.7 | |
 | lint-staged | 17.6.3 | 17.6.0 | |
 | @commitlint/cli / config-conventional | 21.3.0 | 21.2.4 | |
 | zod | 4.6.7 | 4.6.7 | |
-| @mediapipe/tasks-vision | 1.2.3 | 1.2.2 | WASM checksums in `scripts/models.lock.json` (updated for 1.2.3 on 2026-11-22; on the NASA fixture its landmarks and matrix match 1.2.2 within 5e-7). |
+| @mediapipe/tasks-vision | 1.3.0 | 1.2.2 | WASM checksums in `scripts/models.lock.json` (updated for 1.2.3 on 2026-11-22: on the NASA fixture its landmarks and matrix match 1.2.2 within 5e-7; updated for 1.3.0 on 2026-12-10: checksums match the npm tarball, and on the NASA fixture its landmarks and matrix are bit-identical to 1.2.3's, see Updates). |
 | tsx | 4.23.15 | 4.23.15 | Runs `scripts/*.ts`. |
 | @types/node | 24.19.4 | 26.6.6 | Matches the Node 24 runtime. |
 | @types/react / @types/react-dom | 19.3.3 / 19.3.0 | 19.3.0 | |
@@ -77,14 +77,14 @@ Checked with `npm view motion version time` on 2026-11-28.
 |---|---|---|---|
 | `face_landmarker.task` | `storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/` | 3,758,596 B | `64184e22…0bc9ff` (full hash in `scripts/models.lock.json`; cross-checked against the storage MD5 on first download) |
 
-Served from `/models/<tasks-vision version>-<first 8 hex of the model SHA-256>/` (currently `/models/1.2.3-64184e22/`), cached as `immutable` for a year (D-038). What a first visit downloads (measured 2026-11-28, gzip as `next start` serves it): `vision_wasm_internal.wasm` 14.7 MB → 4.15 MB, `face_landmarker.task` 3.76 MB → 3.33 MB (already compressed), `vision_wasm_internal.js` 0.34 MB → 0.08 MB: **≈ 7.6 MB** (19 MB uncompressed). The UI says "about 8 MB" (`MODEL_DOWNLOAD_MB` in `src/lib/models/config.ts`).
+Served from `/models/<tasks-vision version>-<first 8 hex of the model SHA-256>/` (currently `/models/1.3.0-64184e22/`), cached as `immutable` for a year (D-038). What a first visit downloads (measured 2026-11-28, gzip as `next start` serves it): `vision_wasm_internal.wasm` 14.7 MB → 4.15 MB, `face_landmarker.task` 3.76 MB → 3.33 MB (already compressed), `vision_wasm_internal.js` 0.34 MB → 0.08 MB: **≈ 7.6 MB** (19 MB uncompressed). The UI says "about 8 MB" (`MODEL_DOWNLOAD_MB` in `src/lib/models/config.ts`). With 1.3.0 (2026-12-10, estimated with `gzip -6`, not re-measured through `next start`): `vision_wasm_internal.wasm` 14.9 MB → 4.26 MB, so **≈ 7.7 MB** in all; "about 8 MB" still holds.
 
 ## GitHub Actions (pinned to commit SHAs)
 
 | Action | Version |
 |---|---|
 | actions/checkout | v7.0.1 |
-| actions/setup-node | v7.1.0 |
+| actions/setup-node | v7.2.0 |
 | actions/cache | v6.1.0 |
 | actions/upload-artifact | v7.0.2 |
 | amannn/action-semantic-pull-request | v6.1.4 |
@@ -101,6 +101,8 @@ Served from `/models/<tasks-vision version>-<first 8 hex of the model SHA-256>/`
 | 2026-12-01 | `@axe-core/playwright`, `@commitlint/cli`, `@commitlint/config-conventional`, `@types/node`, `@types/react`, `@vitest/coverage-v8`, `eslint-config-prettier`, `lint-staged`, `vite`, `vitest` | 4.14.0 → 4.14.1, 21.2.4 → 21.3.0, 21.2.4 → 21.3.0, 24.19.2 → 24.19.4, 19.3.0 → 19.3.3, 5.1.1 → 5.1.2, 10.1.8 → 10.1.9, 17.6.2 → 17.6.3, 8.3.8 → 8.4.0, 5.1.1 → 5.1.2 | all the same (`@types/node` 24.19.4 is the latest 24.x; 26.6.11 overall) | Dependabot #42 |
 | 2026-12-01 | GitHub Action `amannn/action-semantic-pull-request` | v6.1.3 → v6.1.4 (pinned by commit SHA) | v6.1.4 | Dependabot #37 |
 | 2026-12-01 | `typescript-eslint` / `@typescript-eslint/*` (transitive via `eslint-config-next`), and with it `minimatch` | 8.72.1 → 8.74.0; 10.2.6 → 11.0.10 | 8.74.0; 11.0.10 | #45 (lockfile only); fixes alert #3, closes R-005 |
+| 2026-12-10 | GitHub Action `actions/setup-node` | v7.1.0 → v7.2.0 (pinned by commit SHA) | v7.2.0 | Dependabot #48 |
+| 2026-12-10 | `@mediapipe/tasks-vision`, `next`, `eslint-config-next`, `@playwright/test`, `@vitejs/plugin-react`, `prettier`, `vite` | 1.2.3 → 1.3.0, 16.4.6 → 16.5.0, 16.4.6 → 16.5.0, 1.65.1 → 1.65.2, 6.3.0 → 6.3.1, 3.10.1 → 3.10.2, 8.4.0 → 8.4.1 | 1.3.0, 16.5.1, 16.5.1, 1.66.0, 6.3.1, 3.10.2, 8.4.2 | Dependabot #49. MediaPipe upgraded before M7.5's scan panel (owner). WASM checksums re-recorded with `pnpm models:fetch --update`; all four match the files in the npm tarball, whose sha512 matches the registry's `dist.integrity`. The model is unchanged. On the NASA fixture (IMAGE mode, CPU, the worker's options, headless Chromium) 1.3.0's 478 landmarks and matrix are **bit-identical** to 1.2.3's, so the analysis result is identical. The typings only drop `forGenAiTasks` and `forLiteRtLmTextTasks` (unused). |
 
 ## Planned (installed in the milestone that needs them)
 
