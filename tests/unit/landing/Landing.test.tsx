@@ -1,4 +1,4 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Home from "@/app/page";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -12,6 +12,8 @@ vi.mock("next/navigation", () => ({
 
 beforeEach(() => {
   act(() => useLocaleStore.getState().setLocale("en"));
+  // jsdom has no canvas: the face card then stays in its server state (counter at the total).
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
 });
 
 describe("landing page", () => {
@@ -44,6 +46,57 @@ describe("landing page", () => {
     );
     expect(screen.getByRole("region", { name: "Si funksionon" })).toBeInTheDocument();
     expect(screen.getByLabelText("Zgjidh një foto")).toBeInTheDocument();
+  });
+
+  it("the hero face card: decorative canvas, a counter of 478 and a caption in words", () => {
+    render(<Home />);
+    const card = screen.getByTestId("mesh-scan");
+    expect(card.querySelector("canvas")).toHaveAttribute("aria-hidden", "true");
+    // No canvas in jsdom: the card stays in its server state, counter at the total.
+    expect(screen.getByTestId("mesh-count")).toHaveTextContent("478");
+    expect(screen.getByText("478 points map your face")).toBeInTheDocument();
+    expect(screen.getByText(/so the app can find your cheeks and forehead/)).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/exactly|landmarks found/i);
+  });
+
+  it("has no ring artwork on the landing page", () => {
+    const { container } = render(<Home />);
+    expect(container.querySelectorAll("ellipse, circle")).toHaveLength(0);
+    expect(container.querySelectorAll("[data-sphere]").length).toBeGreaterThan(0);
+  });
+
+  it("the light table: two labelled sliders with readings; the ranking follows the colour", () => {
+    render(<Home />);
+    const table = screen.getByRole("region", { name: "See the rules at work" });
+    const depth = within(table).getByRole("slider", { name: /Depth/ });
+    const tone = within(table).getByRole("slider", { name: /Undertone/ });
+    expect(tone).toHaveAttribute("aria-valuetext", "Warm undertone");
+    const ranking = within(table).getByRole("list", {
+      name: "All seven metals, ranked for this colour",
+    });
+    expect(within(ranking).getAllByRole("listitem")).toHaveLength(7);
+    expect(within(ranking).getAllByRole("listitem")[0]).toHaveTextContent("Yellow gold");
+
+    fireEvent.change(tone, { target: { value: "-100" } });
+    expect(tone).toHaveAttribute("aria-valuetext", "Cool undertone");
+    expect(within(ranking).getAllByRole("listitem")[0]).toHaveTextContent("Silver");
+    expect(screen.getByTestId("table-caption")).toHaveTextContent(/^Cool undertone/);
+
+    fireEvent.change(depth, { target: { value: "100" } });
+    expect(depth).toHaveAttribute("aria-valuetext", "Very deep skin");
+  });
+
+  it("Albanian: the scan caption, the table sentence and the slider readings switch language", () => {
+    render(<Home />);
+    act(() => useLocaleStore.getState().setLocale("sq"));
+    expect(screen.getByText("478 pika ndjekin tiparet e fytyrës sate")).toBeInTheDocument();
+    expect(screen.getByTestId("table-caption")).toHaveTextContent(
+      "Nënton i ngrohtë · Lëkurë ezmere → ar i verdhë dhe ar rozë të rrinë më mirë",
+    );
+    expect(screen.getByRole("slider", { name: /Nëntoni/ })).toHaveAttribute(
+      "aria-valuetext",
+      "Nënton i ngrohtë",
+    );
   });
 
   it("never mentions race or ethnicity, and never claims to detect filters or makeup", () => {

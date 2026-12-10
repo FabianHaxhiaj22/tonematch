@@ -170,7 +170,7 @@ function Question({
           {QUIZ_ANSWERS.map((a) => (
             <label
               key={a}
-              className="flex min-h-14 cursor-pointer items-center gap-4 border border-line bg-surface px-5 py-3 motion-safe:transition-colors hover:border-muted has-checked:border-accent has-checked:font-medium has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-focus"
+              className="flex min-h-14 cursor-pointer items-center gap-4 rounded-control border border-line bg-surface px-5 py-3 motion-safe:transition-colors hover:border-muted has-checked:border-accent has-checked:font-medium has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-focus"
             >
               <input
                 type="radio"

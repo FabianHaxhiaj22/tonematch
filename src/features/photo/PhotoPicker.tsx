@@ -63,7 +63,7 @@ export function PhotoPicker({ onPicked }: { onPicked?: () => void }) {
       }}
       onDragLeave={() => setDragging(false)}
       onDrop={onDrop}
-      className={`relative border bg-surface p-6 sm:p-7 ${dragging ? "border-accent" : "border-line"} before:pointer-events-none before:absolute before:inset-2 before:border before:border-dashed before:border-line`}
+      className={`relative rounded-card border bg-surface p-6 shadow-card sm:p-7 ${dragging ? "border-accent" : "border-line"} before:pointer-events-none before:absolute before:inset-2 before:rounded-control before:border before:border-dashed before:border-line`}
     >
       <div className="relative flex flex-wrap items-center gap-x-5 gap-y-4">
         <input
@@ -80,7 +80,7 @@ export function PhotoPicker({ onPicked }: { onPicked?: () => void }) {
         />
         <label
           htmlFor={inputId}
-          className="inline-flex min-h-12 cursor-pointer items-center gap-2.5 bg-ink px-7 text-sm font-medium tracking-[0.14em] text-on-ink uppercase peer-focus-visible:outline-2 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-focus"
+          className="inline-flex min-h-12 cursor-pointer items-center gap-2.5 rounded-control bg-ink px-7 text-sm font-medium tracking-[0.14em] text-on-ink uppercase peer-focus-visible:outline-2 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-focus"
         >
           <UploadIcon />
           {t("photo.choose")}

@@ -192,7 +192,10 @@ export function CameraCapture() {
   const showVideo = state.name === "starting" || state.name === "live";
 
   return (
-    <section aria-labelledby="camera-title" className="border border-line bg-surface p-6 sm:p-7">
+    <section
+      aria-labelledby="camera-title"
+      className="rounded-card border border-line bg-surface p-6 shadow-card sm:p-7"
+    >
       <h2 id="camera-title" className="font-display text-2xl">
         {t("camera.title")}
       </h2>
@@ -225,7 +228,7 @@ export function CameraCapture() {
 
       {/* Always rendered while starting, so the stream has an element to play in. */}
       <div hidden={!showVideo} className="mt-5">
-        <div className="relative mx-auto aspect-[3/4] max-h-[70vh] w-full max-w-md overflow-hidden bg-ink">
+        <div className="relative mx-auto aspect-[3/4] max-h-[70vh] w-full max-w-md overflow-hidden rounded-card bg-ink">
           <video
             ref={videoRef}
             playsInline

@@ -81,6 +81,29 @@
     "very-deep": "Shumë e zeshkët",
     "mstApprox": "Përafërsisht {value} në shkallën Monk Skin Tone"
   },
+  "tone": {
+    "undertone": {
+      "cool": "Nënton i ftohtë",
+      "neutral-cool": "Nënton neutral, me prirje të ftohtë",
+      "neutral": "Nënton neutral",
+      "neutral-warm": "Nënton neutral, me prirje të ngrohtë",
+      "warm": "Nënton i ngrohtë"
+    },
+    "depth": {
+      "very-light": "Lëkurë shumë e çelët",
+      "light": "Lëkurë e çelët",
+      "medium": "Lëkurë mesatare",
+      "tan": "Lëkurë ezmere",
+      "deep": "Lëkurë e zeshkët",
+      "very-deep": "Lëkurë shumë e zeshkët"
+    },
+    "sentence": {
+      "one": "{undertone} · {depth} → {metals} të rri më mirë",
+      "many": "{undertone} · {depth} → {metals} të rrinë më mirë",
+      "balanced": "{undertone} · {depth} → të rrinë mirë si tonet e arit, ashtu edhe ato të argjendit, dhe metalet e kombinuara shkëlqejnë"
+    },
+    "and": " dhe "
+  },
   "notes": {
     "photoQuizDisagree": "Fotoja dhe përgjigjet e tua nuk përputhen plotësisht, ndaj rezultati është më pak i sigurt. Mund të të rrinë mirë si ari, ashtu edhe argjendi.",
     "lowPhotoConfidence": "Fotoja na dha pak informacion, ndaj përgjigjet e tua kanë më shumë peshë.",
@@ -345,6 +368,20 @@
       "titleEmphasis": "që i rrinë bukur lëkurës sate",
       "lede": "Ngarko një selfie të bërë në dritën e ditës. ToneMatch e lexon tonin dhe nëntonin e lëkurës sate drejtpërdrejt në pajisjen tënde, pastaj të sugjeron metale, stile dhe gurë të çmuar që të rrinë mirë.",
       "privacy": "Fotoja jote nuk del kurrë nga pajisja jote"
+    },
+    "scan": {
+      "title": "{count} pika ndjekin tiparet e fytyrës sate",
+      "body": "Një model që punon brenda pajisjes sate vendos një rrjetë të imët mbi tiparet e tua, që aplikacioni të gjejë faqet dhe ballin, edhe kur koka është pak e kthyer.",
+      "points": "pika"
+    },
+    "table": {
+      "eyebrow": "Provo tryezën e dritës",
+      "title": "Shiko rregullat në veprim",
+      "lede": "Lëviz shiritat për të ndryshuar ngjyrën e sipërfaqes. Metalet që i rrinë mirë ngrihen drejt dritës dhe renditja e plotë ndryshon.",
+      "depth": "Thellësia",
+      "undertone": "Nëntoni, nga i ftohtë te i ngrohtë",
+      "rank": "Të shtatë metalet, të renditura për këtë ngjyrë",
+      "note": "Një ilustrim me rregullat e vetë aplikacionit, i lexuar sikur ngjyrat të ishin korrigjuar me fletë të bardhë. Rezultati yt vjen nga fotoja jote dhe katër pyetje, me një vlerësim të ndershëm të besueshmërisë."
     },
     "how": {
       "eyebrow": "Në tre hapa",

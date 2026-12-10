@@ -83,7 +83,7 @@ export function ThemeToggle() {
       {open && (
         <div
           id={panelId}
-          className="gold-card absolute top-full right-0 z-40 mt-2 w-44 p-2 shadow-[0_14px_30px_-18px_rgba(30,20,10,0.45)]"
+          className="gold-card absolute top-full right-0 z-40 mt-2 w-44 p-2 shadow-raised"
         >
           <fieldset>
             <legend className="eyebrow px-2 pt-1 pb-2 text-[0.6875rem] text-accent">
@@ -94,7 +94,7 @@ export function ThemeToggle() {
               return (
                 <label
                   key={p}
-                  className="flex min-h-10 cursor-pointer items-center gap-3 rounded-lg px-2 text-sm has-checked:bg-sunken has-checked:font-medium has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-focus"
+                  className="flex min-h-10 cursor-pointer items-center gap-3 rounded-control px-2 text-sm has-checked:bg-sunken has-checked:font-medium has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-focus"
                 >
                   <input
                     type="radio"
