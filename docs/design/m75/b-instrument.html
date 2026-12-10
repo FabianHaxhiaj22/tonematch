@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ToneMatch · M7.5 Direction B · Instrument</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Jost:wght@300..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/base.css">
+<style>
+/* ===== Direction B · Instrument: the science made visible. Atelier, as a precision instrument. ===== */
+/* "Night" bands reuse the contrast-tested dark tokens locally, in both themes. */
+.night {
+  --tm-bg: #151210; --tm-surface: #1e1a17; --tm-sunken: #110e0c; --tm-ink: #f3ece2; --tm-muted: #b9ac9c; --tm-line: #3a322b;
+  --tm-accent: #d4b172; --tm-on-ink: #151210; --tm-focus: #d4b172; --tm-gold-a: #8c6e37; --tm-gold-b: #d9bc80; --tm-glow: rgb(212 177 114 / 30%);
+  background: radial-gradient(90% 70% at 75% 30%, #2a221b 0%, #151210 60%); color: var(--tm-ink); color-scheme: dark;
+}
+.tabnum { font-variant-numeric: tabular-nums; }
+.mono { font-variant-numeric: tabular-nums; letter-spacing: 0.04em; font-size: 12px; }
+
+.hero { display: grid; gap: 40px; align-items: center; padding: 56px 0 40px; }
+@media (min-width: 1024px) { .hero { grid-template-columns: 1fr 1.05fr; gap: 56px; padding: 88px 0 56px; } }
+.hero h1 { margin: 18px 0 20px; }
+.hero .lede { font-size: 18px; color: var(--tm-muted); max-width: 31em; }
+.ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.night .btn { border-color: var(--tm-ink); color: var(--tm-ink); }
+.night .btn-primary { background: var(--tm-ink); color: var(--tm-on-ink); }
+.scope { position: relative; display: grid; grid-template-columns: 1fr; gap: 16px; }
+@media (min-width: 640px) { .scope { grid-template-columns: 1fr 210px; } }
+.scope-canvas { position: relative; aspect-ratio: 3 / 4; max-height: 70vh; border: 1px solid var(--tm-line); border-radius: 4px; background: radial-gradient(60% 50% at 50% 40%, rgb(212 177 114 / 8%), transparent 70%); touch-action: pan-y; cursor: grab; }
+.scope-canvas canvas { width: 100%; height: 100%; }
+.corner { position: absolute; width: 18px; height: 18px; border-color: var(--tm-accent); border-style: solid; border-width: 0; }
+.corner.tl { top: -1px; left: -1px; border-top-width: 2px; border-left-width: 2px; } .corner.tr { top: -1px; right: -1px; border-top-width: 2px; border-right-width: 2px; }
+.corner.bl { bottom: -1px; left: -1px; border-bottom-width: 2px; border-left-width: 2px; } .corner.br { bottom: -1px; right: -1px; border-bottom-width: 2px; border-right-width: 2px; }
+.scope-hint { position: absolute; left: 12px; bottom: 10px; font-size: 12px; color: var(--tm-muted); }
+.chips { display: grid; gap: 10px; align-content: center; }
+.chip { padding: 12px 14px; border: 1px solid var(--tm-line); border-radius: 4px; background: rgb(30 26 23 / 70%); transition: border-color 0.4s, transform 0.5s var(--ease-out); }
+.chip.lock { border-color: var(--tm-accent); }
+.chip .k { display: flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--tm-accent); }
+.chip .k i { width: 10px; height: 10px; border-radius: 50%; background: var(--c, var(--tm-line)); transition: background 0.5s; }
+.chip .v { margin-top: 4px; font-size: 12px; color: var(--tm-ink); white-space: nowrap; }
+.specs { display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid var(--tm-line); margin-top: 8px; }
+@media (min-width: 768px) { .specs { grid-template-columns: repeat(4, 1fr); } }
+.specs div { padding: 22px 0 28px; border-bottom: 1px solid var(--tm-line); }
+@media (min-width: 768px) { .specs div { border-bottom: 0; } .specs div + div { border-left: 1px solid var(--tm-line); padding-left: 24px; } }
+.specs b { display: block; font-family: var(--font-display); font-weight: 400; font-size: clamp(2.5rem, 5vw, 3.5rem); line-height: 1; }
+.specs span { font-size: 13px; color: var(--tm-muted); }
+
+/* Pipeline */
+.pipe { padding: 88px 0 40px; }
+.pipe-list { position: relative; list-style: none; margin: 48px 0 0; padding: 0 0 0 44px; }
+.pipe-rail { position: absolute; left: 12px; top: 0; bottom: 0; width: 1px; background: var(--tm-line); }
+.pipe-rail i { position: absolute; left: -0.5px; top: 0; width: 2px; height: 0; background: linear-gradient(var(--tm-gold-a), var(--tm-accent)); }
+.station { position: relative; display: grid; gap: 28px; padding: 40px 0 64px; border-top: 1px solid var(--tm-line); }
+@media (min-width: 900px) { .station { grid-template-columns: 0.9fr 1.1fr; gap: 56px; align-items: center; } }
+.station::before { content: ""; position: absolute; left: -38px; top: 46px; width: 12px; height: 12px; transform: rotate(45deg); background: var(--tm-bg); border: 1px solid var(--tm-line); transition: background 0.4s, border-color 0.4s; }
+.station.on::before { background: var(--tm-accent); border-color: var(--tm-accent); }
+.station .idx { font-size: 12px; letter-spacing: 0.22em; color: var(--tm-accent); }
+.station h3 { font-size: clamp(1.75rem, 3vw, 2.4rem); margin: 8px 0 12px; }
+.station p { color: var(--tm-muted); max-width: 30em; }
+.viz { min-height: 260px; padding: 22px; border: 1px solid var(--tm-line); border-radius: 4px; background: var(--tm-surface); }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; }
+.checks li { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--tm-muted); transition: color 0.3s; }
+.checks li svg { width: 20px; height: 20px; flex: none; }
+.checks li circle { fill: none; stroke: var(--tm-line); stroke-width: 1.4; transition: fill 0.3s, stroke 0.3s; }
+.checks li path { fill: none; stroke: var(--tm-on-ink); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 14; stroke-dashoffset: 14; transition: stroke-dashoffset 0.35s; }
+.checks li.ok { color: var(--tm-ink); } .checks li.ok circle { fill: var(--tm-accent); stroke: var(--tm-accent); } .checks li.ok path { stroke-dashoffset: 0; }
+.checks-note { margin-top: 18px; font-size: 13px; color: var(--tm-muted); }
+.mini-mesh { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: center; }
+.mini-mesh canvas { width: 100%; aspect-ratio: 3 / 4; max-height: 300px; background: var(--tm-sunken); border-radius: 4px; }
+.big-num { font-family: var(--font-display); font-size: 64px; line-height: 1; }
+.pixels { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center; }
+.grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; }
+.grid i { aspect-ratio: 1; border-radius: 2px; background: var(--c); transition: opacity 0.45s, transform 0.6s var(--ease-out); }
+.grid i.out { opacity: 0.08; transform: scale(0.6); }
+.grid i.merge { transform: scale(0.2); opacity: 0; }
+.median { display: grid; justify-items: center; gap: 8px; font-size: 12px; color: var(--tm-muted); text-align: center; }
+.median .swatch { width: 64px; height: 64px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; font-size: 12px; color: var(--tm-muted); }
+.legend b { color: var(--tm-ink); font-weight: 500; }
+.labplot { display: grid; grid-template-columns: minmax(0, 260px) 1fr; gap: 24px; align-items: center; }
+.labplot svg { width: 100%; overflow: visible; }
+.read { font-size: 14px; color: var(--tm-muted); }
+.read b { display: block; font-family: var(--font-display); font-size: 30px; font-weight: 500; color: var(--tm-ink); }
+.fusion { display: grid; gap: 14px; }
+.bar { display: grid; grid-template-columns: 80px 1fr 56px; gap: 12px; align-items: center; font-size: 13px; }
+.bar .tr { height: 8px; background: var(--tm-sunken); border-radius: 4px; overflow: hidden; }
+.bar .tr i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--tm-gold-a), var(--tm-accent)); transition: width 0.9s var(--ease-out); }
+.formula { padding: 12px 14px; border-left: 2px solid var(--tm-accent); background: var(--tm-sunken); font-size: 14px; }
+.zero { padding: 96px 0; text-align: center; }
+.zero b { display: block; font-family: var(--font-display); font-weight: 400; font-size: clamp(5rem, 14vw, 10rem); line-height: 0.9; }
+
+/* Analysis panel */
+.panel { padding: 28px 0 56px; }
+.flowsteps { display: flex; gap: 20px; border-bottom: 1px solid var(--tm-line); }
+.flowsteps span { padding: 10px 0; font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--tm-muted); }
+.flowsteps span.cur { color: var(--tm-ink); box-shadow: inset 0 -2px var(--tm-accent); }
+.panel h1 { font-size: clamp(2.25rem, 4.5vw, 3.5rem); margin: 22px 0 22px; }
+.inst { position: relative; display: grid; gap: 24px; }
+@media (min-width: 1100px) { .inst { grid-template-columns: 280px minmax(0, 1fr) 340px; gap: 28px; } }
+.inst .card { border: 1px solid var(--tm-line); border-radius: 4px; padding: 18px; background: rgb(30 26 23 / 72%); }
+.inst .frame { position: relative; aspect-ratio: 3 / 4; max-height: 72vh; margin: 0 auto; width: 100%; max-width: 480px; border: 1px solid var(--tm-line); background: #0d0b09; }
+.inst .frame canvas { width: 100%; height: 100%; }
+.log { list-style: none; margin: 16px 0 0; padding: 14px 0 0; border-top: 1px solid var(--tm-line); display: grid; gap: 8px; min-height: 180px; }
+.log li { font-size: 12px; color: var(--tm-muted); font-variant-numeric: tabular-nums; animation: logIn 0.4s var(--ease-out) both; }
+.log li b { color: var(--tm-ink); font-weight: 500; }
+@keyframes logIn { from { opacity: 0; transform: translateX(-6px); } }
+.regions-row { display: flex; gap: 14px; justify-content: space-between; margin-bottom: 14px; }
+.regions-row figure { margin: 0; display: grid; justify-items: center; gap: 6px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--tm-muted); }
+.scatter { width: 100%; }
+.scatter circle.pt { transition: opacity 0.4s, r 0.4s; }
+.dial { width: 100%; max-width: 280px; margin: 0 auto; display: block; overflow: visible; }
+.factors { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; font-size: 13px; }
+.factors li { display: flex; justify-content: space-between; gap: 10px; color: var(--tm-muted); animation: logIn 0.4s var(--ease-out) both; }
+.factors li b { color: var(--tm-ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+.pc { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--tm-line); }
+.pc b { font-family: var(--font-display); font-size: 34px; font-weight: 500; }
+.mstbar { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; margin-top: 10px; }
+.mstbar i { height: 8px; background: var(--tm-line); transition: background 0.3s, transform 0.4s var(--ease-spring); }
+.mstbar i.me { background: var(--tm-accent); transform: scaleY(2); }
+.photo-status { font-size: 13px; color: var(--tm-muted); min-height: 1.4em; }
+.k-eyebrow { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--tm-accent); }
+
+/* Refine */
+.refine { display: grid; gap: 32px; padding-top: 8px; }
+@media (min-width: 1100px) { .refine { grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; align-items: start; } }
+.segs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 4px 0 28px; }
+.segs i { height: 3px; background: var(--tm-line); position: relative; overflow: hidden; }
+.segs i::after { content: ""; position: absolute; inset: 0; background: var(--tm-accent); transform: scaleX(0); transform-origin: left; transition: transform 0.5s var(--ease-out); }
+.segs i.done::after { transform: scaleX(1); }
+.segs i.cur { background: color-mix(in srgb, var(--tm-accent) 35%, var(--tm-line)); }
+.fusion-card { position: sticky; top: 72px; }
+.fusion-card .formula { margin-top: 14px; font-size: 13px; line-height: 1.7; }
+.quiz-card { border-radius: 4px; }
+.quiz-art { border-radius: 2px; }
+
+/* Results */
+.res-hero { padding: 40px 0 56px; }
+.res-hero h1 { font-size: clamp(3rem, 8vw, 6rem); line-height: 0.95; margin-top: 14px; }
+.res-hero h1 em { color: var(--tm-accent); }
+.instruments { display: grid; gap: 16px; margin-top: 40px; }
+@media (min-width: 900px) { .instruments { grid-template-columns: repeat(3, 1fr); } }
+.instruments .card { border: 1px solid var(--tm-line); border-radius: 4px; padding: 20px; background: rgb(30 26 23 / 70%); min-height: 220px; display: flex; flex-direction: column; }
+.instruments .card .bottom { margin-top: auto; font-size: 13px; color: var(--tm-muted); }
+.conf-wrap { display: flex; gap: 18px; align-items: center; margin-top: 10px; }
+.conf-wrap .pct { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-display); font-size: 34px; }
+.mcards { display: grid; gap: 14px; margin-top: 22px; }
+@media (min-width: 640px) { .mcards { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .mcards { grid-template-columns: repeat(3, 1fr); } }
+.mcard { --rx: 0deg; --ry: 0deg; position: relative; display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; padding: 18px; border: 1px solid var(--tm-line); border-radius: 4px; background: var(--tm-surface); transform: perspective(700px) rotateX(var(--rx)) rotateY(var(--ry)); transition: transform 0.25s var(--ease-out), box-shadow 0.3s, border-color 0.3s; }
+.mcard:hover { box-shadow: var(--tm-shadow); border-color: var(--tm-gold-a); }
+.mcard .metal { width: 64px; height: 64px; }
+.mcard .tier-k { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--tm-accent); }
+.mcard .mn { font-family: var(--font-display); font-size: 26px; line-height: 1.1; }
+.mcard .why { font-size: 13px; color: var(--tm-muted); grid-column: 1 / -1; }
+.mcard[data-tier="care"] { opacity: 0.8; }
+.howread { margin-top: 40px; border-top: 1px solid var(--tm-line); }
+.howread summary { display: flex; justify-content: space-between; align-items: center; min-height: 56px; cursor: pointer; font-weight: 500; list-style: none; }
+.howread summary::-webkit-details-marker { display: none; }
+.howread summary::after { content: "+"; font-family: var(--font-display); font-size: 28px; color: var(--tm-accent); transition: transform 0.3s; }
+.howread[open] summary::after { transform: rotate(45deg); }
+.howread table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.howread td { padding: 10px 0; border-top: 1px solid var(--tm-line); }
+.howread td:last-child { text-align: right; font-weight: 500; }
+.gems { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 24px; }
+@media (min-width: 640px) { .gems { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1024px) { .gems { grid-template-columns: repeat(6, 1fr); } }
+.gems figure { margin: 0; display: grid; justify-items: center; gap: 8px; font-family: var(--font-display); font-size: 22px; }
+.styles { display: grid; gap: 14px; margin-top: 22px; }
+@media (min-width: 768px) { .styles { grid-template-columns: repeat(4, 1fr); } }
+.styles article { padding: 20px; border: 1px solid var(--tm-line); border-radius: 4px; background: var(--tm-surface); }
+.styles h4 { font-family: var(--font-display); font-weight: 500; font-size: 26px; margin: 4px 0 10px; }
+.styles ul { list-style: none; margin: 0; padding: 0; } .styles li { padding: 8px 0; border-top: 1px solid var(--tm-line); font-size: 15px; }
+.rv.pre { opacity: 0; transform: translateY(14px); }
+.rv.go { opacity: 1; transform: none; transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out); }
+section.light { padding: 64px 0; }
+</style>
+</head>
+<body>
+
+<!-- ================= LANDING ================= -->
+<main class="screen" id="screen-landing">
+  <section class="night" aria-labelledby="hero-title">
+    <div class="container">
+      <div class="hero">
+        <div>
+          <p class="eyebrow">A jewellery colour guide</p>
+          <h1 id="hero-title" class="display-xl">Find the metals <em class="accent">that love your skin</em></h1>
+          <p class="lede">A face model, skin sampling and real colour science, running entirely in your browser. Then four quick questions, and an honest confidence score.</p>
+          <div class="ctas"><a class="btn btn-primary" href="#analysis">Analyse my photo <span class="arrow" aria-hidden="true">→</span></a><a class="btn" href="#pipe">Look under the hood</a></div>
+          <p style="display:flex;gap:8px;align-items:center;margin-top:20px;font-size:14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--tm-accent)" stroke-width="1.6" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="1"/><path d="M8 11V8a4 4 0 1 1 8 0v3"/></svg>Your photo never leaves your device</p>
+        </div>
+        <div class="scope" aria-hidden="true">
+          <div class="scope-canvas" id="scope"><canvas id="heroCanvas"></canvas><span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span><span class="scope-hint">Move to turn the mesh · abstract illustration</span></div>
+          <div class="chips">
+            <div class="chip" data-r="forehead"><div class="k"><i></i>Forehead</div><div class="v mono">L* –– a* –– b* ––</div></div>
+            <div class="chip" data-r="rightCheek"><div class="k"><i></i>Right cheek</div><div class="v mono">L* –– a* –– b* ––</div></div>
+            <div class="chip" data-r="leftCheek"><div class="k"><i></i>Left cheek</div><div class="v mono">L* –– a* –– b* ––</div></div>
+            <div class="chip" data-r="hue"><div class="k"><i></i>Hue angle</div><div class="v mono">h ––° · ––</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="specs">
+        <div><b class="tabnum" data-count="478">478</b><span>face landmarks, on your device</span></div>
+        <div><b class="tabnum" data-count="3">3</b><span>skin regions sampled</span></div>
+        <div><b class="tabnum" data-count="6">6</b><span>photo checks before any colour</span></div>
+        <div><b class="tabnum" data-count="0">0</b><span>bytes of your photo uploaded</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pipe container" id="pipe" aria-labelledby="pipe-title">
+    <p class="eyebrow" data-reveal>Under the hood</p>
+    <h2 id="pipe-title" class="display-l" data-reveal style="margin-top:8px;max-width:16em">What happens in the three seconds after you choose a photo</h2>
+    <ol class="pipe-list" id="pipeList">
+      <span class="pipe-rail" aria-hidden="true"><i id="rail"></i></span>
+      <li class="station" data-st="0"><div><span class="idx">01 · QUALITY GATE</span><h3>First, is the photo usable?</h3><p>Exactly one face, big enough, well exposed, no strong colour cast, sharp, head straight. Problems are explained in plain words, never silently ignored.</p></div>
+        <div class="viz"><ul class="checks" id="checks"></ul><p class="checks-note">We can’t detect beauty filters or skin smoothing, so the photo tips ask you to turn them off.</p></div></li>
+      <li class="station" data-st="1"><div><span class="idx">02 · LANDMARKS</span><h3>A 478-point mesh, in a Web Worker</h3><p>MediaPipe’s face model runs as WebAssembly on your device. The page stays responsive while it works.</p></div>
+        <div class="viz mini-mesh"><canvas id="miniMesh" aria-hidden="true"></canvas><div><div class="big-num tabnum" id="lmCount">0</div><div class="muted small">landmarks</div></div></div></li>
+      <li class="station" data-st="2"><div><span class="idx">03 · SKIN SAMPLING</span><h3>Only clean skin is kept</h3><p>Pixels from the cheeks and forehead. Highlights and shadows are trimmed, then anything far from the median (stray hair, blemishes) is dropped.</p></div>
+        <div class="viz"><div class="pixels"><div class="grid" id="pxGrid" aria-hidden="true"></div><div class="median"><span class="swatch" id="pxMed"></span><span id="pxMedTxt">median</span></div></div><div class="legend"><span><b>1</b> trim brightest and darkest 10%</span><span><b>2</b> drop ΔE &gt; 15 from the median</span><span><b>3</b> median per region</span></div></div></li>
+      <li class="station" data-st="3"><div><span class="idx">04 · CIELAB</span><h3>Colour, the way the eye sees it</h3><p>The sample is converted from sRGB to CIELAB. Lightness drives depth; the hue angle against a neutral 55° says whether skin leans rosy or golden.</p></div>
+        <div class="viz labplot"><svg id="abPlot" viewBox="0 0 260 260" aria-hidden="true"></svg><div class="read"><span>Hue angle</span><b class="tabnum" id="hueRead">––°</b><span id="hueWord">–</span><span style="display:block;margin-top:14px">Lightness</span><b class="tabnum" id="lRead">––</b></div></div></li>
+      <li class="station" data-st="4"><div><span class="idx">05 · FUSION</span><h3>Photo and questions, weighted honestly</h3><p>The photo counts for more when it’s a good photo. Answers that contradict each other, or the photo, lower the confidence instead of hiding it.</p></div>
+        <div class="viz fusion"><div class="bar"><span>Photo</span><span class="tr"><i id="fbP"></i></span><span class="tabnum" id="fvP">0.00</span></div><div class="bar"><span>Questions</span><span class="tr"><i id="fbQ"></i></span><span class="tabnum" id="fvQ">0.00</span></div><div class="bar"><span>Confidence</span><span class="tr"><i id="fbC"></i></span><span class="tabnum" id="fvC">0%</span></div><div class="formula mono" id="formula">s = w·p + (1 − w)·q, &nbsp;w = 0.6 × photo confidence</div></div></li>
+    </ol>
+  </section>
+
+  <section class="night zero" aria-labelledby="zero-title">
+    <div class="container"><b class="tabnum" aria-hidden="true">0</b><h2 id="zero-title" class="display-l" style="margin-top:12px">bytes of your photo leave this device</h2><p class="muted" style="max-width:34em;margin:14px auto 0">No upload, no account, nothing stored. The photo is released as soon as its colours are read.</p><p style="margin-top:28px"><a class="btn btn-primary" href="#analysis">Start with a photo <span class="arrow" aria-hidden="true">→</span></a></p></div>
+  </section>
+  <footer class="site-footer"><div class="container">Style guidance based on colour analysis, not a measurement. Lighting and cameras affect results.</div></footer>
+</main>
+
+<!-- ================= ANALYSIS ================= -->
+<main class="screen night" id="screen-analysis">
+  <div class="container panel">
+    <nav class="flowsteps" aria-label="Progress"><span class="cur" aria-current="step">1. Photo</span><span>2. Refine</span><span>3. Result</span></nav>
+    <h1>Reading your colours</h1>
+    <div class="inst" id="inst">
+      <div class="card">
+        <p class="k-eyebrow">Progress</p>
+        <ol class="steps" id="steps" style="margin-top:10px"></ol>
+        <p class="sr-only" role="status" id="anLive"></p>
+        <ol class="log" id="log" aria-hidden="true"></ol>
+      </div>
+      <div>
+        <div class="frame"><canvas id="anCanvas" aria-hidden="true"></canvas><span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span></div>
+        <div class="photo-tools" style="justify-content:center;margin-top:12px"><label class="btn-text"><input type="file" id="photoIn" accept="image/jpeg,image/png,image/webp">Try it on your own photo</label><button type="button" class="btn-text" id="photoRm" hidden>Remove my photo</button></div>
+        <p class="photo-status" id="photoStatus" style="text-align:center">Abstract mannequin by default. Your own photo stays in this tab.</p>
+      </div>
+      <div style="display:grid;gap:16px;align-content:start">
+        <div class="card">
+          <div class="regions-row"><figure><span class="swatch" id="swF"></span>Forehead</figure><figure><span class="swatch" id="swR"></span>R cheek</figure><figure><span class="swatch" id="swL"></span>L cheek</figure></div>
+          <svg class="scatter" id="scatter" viewBox="0 0 300 170" aria-hidden="true"></svg>
+        </div>
+        <div class="card">
+          <p class="k-eyebrow">Undertone (photo only)</p>
+          <svg class="dial" id="dial" viewBox="0 0 280 160" aria-hidden="true"></svg>
+          <p class="k-eyebrow" style="margin-top:6px">Depth · MST, approximate</p>
+          <div class="mstbar" id="mstbar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <ul class="factors" id="factors" aria-hidden="true"></ul>
+          <div class="pc"><span class="k-eyebrow">Photo confidence</span><b class="tabnum" id="pcVal">––</b></div>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap"><button type="button" class="btn" id="skip">Skip animation</button><a class="btn btn-primary" id="toRefine" href="#refine" hidden>Refine your result <span class="arrow" aria-hidden="true">→</span></a></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ================= REFINE ================= -->
+<main class="screen" id="screen-refine">
+  <div class="container" style="padding-top:28px">
+    <nav class="flowsteps" aria-label="Progress"><span>1. Photo</span><span class="cur" aria-current="step">2. Refine</span><span>3. Result</span></nav>
+    <h1 style="font-size:clamp(2.25rem,4.5vw,3.5rem);margin:22px 0 8px">Refine your result</h1>
+    <p class="muted" style="max-width:38em;margin-bottom:22px">Four questions. Each answer moves the live reading; “not sure” is skipped, not counted as neutral.</p>
+    <div class="refine">
+      <div><div class="segs" id="segs" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="quiz"></div></div>
+      <aside class="card night fusion-card" style="border:1px solid var(--tm-line);border-radius:4px;padding:20px" aria-live="polite">
+        <p class="k-eyebrow">Live reading</p>
+        <svg class="dial" id="dial2" viewBox="0 0 280 160" aria-hidden="true"></svg>
+        <p style="font-family:var(--font-display);font-size:28px;text-align:center" id="liveLabel">–</p>
+        <div class="bar" style="margin-top:10px"><span>Confidence</span><span class="tr"><i id="liveBar"></i></span><span class="tabnum" id="liveConf">0%</span></div>
+        <div class="formula mono" id="liveFormula"></div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<!-- ================= RESULTS ================= -->
+<main class="screen" id="screen-results">
+  <section class="night res-hero"><div class="container" id="resHero"></div></section>
+  <section class="container light" aria-labelledby="m-title"><p class="eyebrow rv">Metals, ranked for you</p><h2 id="m-title" class="display-l rv" style="margin-top:8px">Your metals</h2><div class="mcards" id="mcards"></div>
+    <details class="howread rv"><summary>How we read it: every number behind this result</summary><table id="howTable"></table><p class="small muted" style="margin:12px 0 0">These are style heuristics with honest uncertainty, not a measurement of you.</p></details></section>
+  <section style="background:var(--tm-sunken);padding:64px 0"><div class="container"><p class="eyebrow rv">Gemstones</p><h2 class="display-l rv" style="margin-top:8px">Stones in your palette</h2><div class="gems" id="gems"></div></div></section>
+  <section class="container light"><p class="eyebrow rv">Styles</p><h2 class="display-l rv" style="margin-top:8px">Pieces to try</h2><div class="styles" id="styles"></div>
+    <p style="margin-top:36px;display:flex;gap:12px;flex-wrap:wrap"><button type="button" class="btn btn-primary">Share your result</button><button type="button" class="btn">Remember this result</button><a class="btn-text" href="#landing">Start again</a></p></section>
+  <footer class="site-footer"><div class="container">Style guidance based on colour analysis, not a measurement. Lighting and cameras affect results.</div></footer>
+</main>
+
+<p class="proto-note container" style="margin-bottom:40px">Prototype B · Instrument. Shows the engineering: mesh, sampling, CIELAB and fusion, with every number visible. “Reduced motion” simulates the OS setting; “Replay” re-runs the screen.</p>
+
+<script src="shared/core.js"></script>
+<script src="shared/photo-landmarks.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  TM.initChrome({ name: "Instrument", letter: "B" });
+  const face = TM.faceGeometry();
+  const fmt = (lab) => `L* ${lab.L.toFixed(1)}  a* ${lab.a.toFixed(1)}  b* ${lab.b.toFixed(1)}`;
+  const scramble = (el, final, ms = 700) => {
+    if (TM.reduced()) { el.textContent = final; return Promise.resolve(); }
+    const chars = "0123456789"; const t0 = performance.now();
+    return new Promise((res) => { const f = (now) => { const t = (now - t0) / ms; if (t >= 1) { el.textContent = final; res(); return; } el.textContent = final.replace(/\d/g, (d, i) => (i / final.length < t ? d : chars[(Math.random() * 10) | 0])); requestAnimationFrame(f); }; requestAnimationFrame(f); });
+  };
+
+  /* ---------------- Hero: turning wireframe ---------------- */
+  let hero = null;
+  const heroLab = TM.skinLab(0.42, 0.35), heroSamples = TM.syntheticSamples(heroLab);
+  const initHero = async () => {
+    if (!hero) {
+      hero = new TM.ScanStage($("#heroCanvas"), { mesh: "rgba(217,188,128,0.9)", node: "rgba(243,236,226,0.95)", nodeSize: 1.2, region: "rgba(212,177,114,0.18)", regionStroke: "rgba(236,217,168,0.95)", order: "scan", meshWidth: 0.7 });
+      hero.setSynthetic(face, TM.labToHex(heroLab));
+      hero.set({ hideBg: true });
+      // pointer → gentle head turn, eased in a short-lived rAF loop
+      let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+      const loop = () => { cx += (tx - cx) * 0.12; cy += (ty - cy) * 0.12; hero.set({ yaw: cx, pitch: cy }); raf = Math.abs(tx - cx) + Math.abs(ty - cy) > 0.001 ? requestAnimationFrame(loop) : 0; };
+      $("#scope").addEventListener("pointermove", (e) => { if (TM.reduced()) return; const r = e.currentTarget.getBoundingClientRect(); tx = ((e.clientX - r.left) / r.width - 0.5) * 0.7; ty = -((e.clientY - r.top) / r.height - 0.5) * 0.35; if (!raf) raf = requestAnimationFrame(loop); });
+      $("#scope").addEventListener("pointerleave", () => { tx = 0; ty = 0; if (!raf) raf = requestAnimationFrame(loop); });
+    }
+    const chips = [...document.querySelectorAll(".chip")];
+    chips.forEach((c) => { c.classList.remove("lock"); c.style.removeProperty("--c"); });
+    if (TM.reduced()) {
+      hero.set({ mesh: 1, regions: 1, scan: null });
+    } else {
+      hero.set({ mesh: 0, regions: 0 });
+      await TM.wait(300);
+      await TM.tween(1800, (t) => hero.set({ mesh: t, scan: t < 1 ? t : null }), TM.ease.inOut);
+      await TM.tween(500, (t) => hero.set({ regions: t }));
+    }
+    for (const c of chips) {
+      const r = c.dataset.r, v = c.querySelector(".v");
+      if (r === "hue") { c.style.setProperty("--c", TM.labToHex(heroLab)); await scramble(v, `h ${TM.hue(heroLab).toFixed(1)}° · ${TM.UNDERTONE[TM.bucket(TM.photoScore(heroLab))].toLowerCase()}`); }
+      else { c.style.setProperty("--c", TM.labToHex(heroSamples.regions[r])); await scramble(v, fmt(heroSamples.regions[r]), 500); }
+      c.classList.add("lock");
+    }
+  };
+  // stat counters (start from their final value in the HTML; animate only below the fold)
+  const specs = [...document.querySelectorAll("[data-count]")];
+  const specIO = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; const el = e.target; if (!TM.reduced() && el.dataset.count !== "0") TM.countUp(el, +el.dataset.count, { duration: 1100 }); specIO.unobserve(el); }), { threshold: 0.6 });
+  specs.forEach((s) => specIO.observe(s));
+
+  /* ---------------- Pipeline ---------------- */
+  const CHECKS = ["One face", "Face big enough", "Well exposed", "No strong colour cast", "Sharp", "Head straight"];
+  $("#checks").innerHTML = CHECKS.map((c) => `<li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="M6 10.5l2.6 2.6L14 7.5"/></svg>${c}</li>`).join("");
+  // pixel grid with outliers
+  const rnd = (() => { let s = 11; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); })();
+  const cells = Array.from({ length: 96 }, () => {
+    const r = rnd();
+    const kind = r < 0.08 ? "hi" : r < 0.16 ? "lo" : r < 0.21 ? "hair" : "ok";
+    const lab = kind === "hi" ? TM.shiftLab(heroLab, -2, -4, 24) : kind === "lo" ? TM.shiftLab(heroLab, 1, 1, -22) : kind === "hair" ? { L: 22, a: 4, b: 6 } : TM.shiftLab(heroLab, (rnd() - 0.5) * 3, (rnd() - 0.5) * 3, (rnd() - 0.5) * 7);
+    return { kind, hex: TM.labToHex(lab) };
+  });
+  $("#pxGrid").innerHTML = cells.map((c) => `<i data-k="${c.kind}" style="--c:${c.hex}"></i>`).join("");
+  // a*b* plot
+  const plotAB = () => {
+    const S = 260, P = 22, max = 30, sx = (a) => P + (a / max) * (S - 2 * P), sy = (b) => S - P - (b / max) * (S - 2 * P);
+    const ray = (deg, len = 30) => { const r = (deg * Math.PI) / 180; return `${sx(0)},${sy(0)} ${sx(len * Math.cos(r))},${sy(len * Math.sin(r))}`; };
+    const wedge = (d0, d1, fill) => { const pts = [`${sx(0)},${sy(0)}`]; for (let d = d0; d <= d1; d += 3) { const r = (d * Math.PI) / 180; pts.push(`${sx(29 * Math.cos(r))},${sy(29 * Math.sin(r))}`); } return `<polygon points="${pts.join(" ")}" fill="${fill}"/>`; };
+    $("#abPlot").innerHTML = `
+      ${wedge(20, 52, "rgb(197 140 150 / 16%)")}${wedge(58, 88, "rgb(212 177 114 / 18%)")}
+      <line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(max)}" y2="${sy(0)}" stroke="var(--tm-line)"/><line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(0)}" y2="${sy(max)}" stroke="var(--tm-line)"/>
+      <polyline points="${ray(55)}" stroke="var(--tm-accent)" stroke-dasharray="3 4" fill="none"/>
+      <text x="${sx(17)}" y="${sy(27)}" font-size="11" fill="var(--tm-muted)">neutral 55°</text>
+      <text x="${sx(21)}" y="${sy(6)}" font-size="11" fill="var(--tm-muted)">rosy · cooler</text>
+      <text x="${sx(1.5)}" y="${sy(29)}" font-size="11" fill="var(--tm-muted)">golden · warmer</text>
+      <text x="${sx(max) - 14}" y="${sy(0) + 16}" font-size="11" fill="var(--tm-muted)">a*</text><text x="${sx(0) - 16}" y="${sy(max) + 4}" font-size="11" fill="var(--tm-muted)">b*</text>
+      <line id="abRay" x1="${sx(0)}" y1="${sy(0)}" x2="${sx(0)}" y2="${sy(0)}" stroke="var(--tm-ink)" stroke-width="1"/>
+      <circle id="abPt" cx="${sx(0)}" cy="${sy(0)}" r="7" fill="${TM.labToHex(heroLab)}" stroke="var(--tm-ink)" stroke-width="1.5"/>`;
+    return { sx, sy };
+  };
+  const ab = plotAB();
+  let mini = null;
+  const runStation = async (i) => {
+    const rm = TM.reduced();
+    if (i === 0) { const lis = [...document.querySelectorAll("#checks li")]; for (const li of lis) { li.classList.add("ok"); if (!rm) await TM.wait(180); } }
+    if (i === 1) {
+      if (!mini) { mini = new TM.ScanStage($("#miniMesh"), { mesh: "rgba(212,177,114,0.9)", node: "rgba(212,177,114,1)", nodeSize: 0.9, order: "radial" }); mini.setSynthetic(face, "#000"); mini.set({ hideBg: true }); }
+      await TM.tween(1400, (t) => { mini.set({ mesh: t }); $("#lmCount").textContent = Math.round(478 * t); }, TM.ease.inOut);
+    }
+    if (i === 2) {
+      const g = [...document.querySelectorAll("#pxGrid i")];
+      g.filter((c) => c.dataset.k === "hi" || c.dataset.k === "lo").forEach((c) => c.classList.add("out")); if (!rm) await TM.wait(700);
+      g.filter((c) => c.dataset.k === "hair").forEach((c) => c.classList.add("out")); if (!rm) await TM.wait(700);
+      $("#pxMed").style.setProperty("--c", TM.labToHex(heroLab)); $("#pxMed").classList.add("filled"); $("#pxMedTxt").textContent = fmt(heroLab);
+    }
+    if (i === 3) {
+      const pt = $("#abPt"), ray = $("#abRay");
+      await TM.tween(1100, (t) => { const x = ab.sx(heroLab.a * t), y = ab.sy(heroLab.b * t); pt.setAttribute("cx", x); pt.setAttribute("cy", y); ray.setAttribute("x2", x); ray.setAttribute("y2", y); $("#hueRead").textContent = (TM.hue(heroLab) * t).toFixed(1) + "°"; $("#lRead").textContent = (heroLab.L * t).toFixed(1); }, TM.ease.out);
+      $("#hueWord").textContent = "→ " + TM.UNDERTONE[TM.bucket(TM.photoScore(heroLab))].toLowerCase();
+    }
+    if (i === 4) {
+      const r = TM.computeResult({ skinLab: heroLab, answers: [1, 1, 0, 1] });
+      const w = 0.6 * 0.72;
+      $("#fbP").style.width = (TM.clamp(0.5 + r.p) * 100) + "%"; $("#fvP").textContent = (r.p >= 0 ? "+" : "") + r.p.toFixed(2);
+      setTimeout(() => { $("#fbQ").style.width = (TM.clamp(0.5 + r.q / 2) * 100) + "%"; $("#fvQ").textContent = "+" + r.q.toFixed(2); }, rm ? 0 : 300);
+      setTimeout(() => { $("#fbC").style.width = r.confidence * 100 + "%"; TM.countUp($("#fvC"), r.confidence * 100, { suffix: "%" }); }, rm ? 0 : 700);
+      $("#formula").innerHTML = `w = 0.6 × 0.72 = ${w.toFixed(2)} &nbsp;·&nbsp; s = ${w.toFixed(2)}·${r.p.toFixed(2)} + ${(1 - w).toFixed(2)}·${r.q.toFixed(2)} = <b>${r.s.toFixed(2)}</b> → ${r.label.toLowerCase()}`;
+    }
+  };
+  const ran = new Set();
+  const stations = [...document.querySelectorAll(".station")];
+  const stIO = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; const i = +e.target.dataset.st; e.target.classList.add("on"); if (!ran.has(i)) { ran.add(i); runStation(i); } }), { rootMargin: "-35% 0px -35% 0px" });
+  stations.forEach((s) => stIO.observe(s));
+  TM.onScroll($("#pipeList"), (p, r) => { const mid = innerHeight * 0.5; $("#rail").style.height = TM.clamp((mid - r.top) / r.height) * 100 + "%"; });
+
+  /* ---------------- Analysis ---------------- */
+  $("#steps").innerHTML = TM.STEPS.map((s) => `<li><svg class="tick" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><path d="M6 10.5l2.6 2.6L14 7.5"/></svg><span>${s}</span></li>`).join("");
+  const dialSVG = (el) => {
+    const arc = (a0, a1, r) => { const p = (a) => [140 + r * Math.cos(a), 140 + r * Math.sin(a)]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1}`; };
+    let ticks = ""; for (let i = 0; i <= 12; i++) { const a = Math.PI + (i / 12) * Math.PI, r0 = i % 6 === 0 ? 96 : 102; ticks += `<line x1="${140 + r0 * Math.cos(a)}" y1="${140 + r0 * Math.sin(a)}" x2="${140 + 110 * Math.cos(a)}" y2="${140 + 110 * Math.sin(a)}" stroke="var(--tm-muted)" stroke-width="1"/>`; }
+    el.innerHTML = `<defs><linearGradient id="dg${el.id}" x1="0" x2="1"><stop offset="0" stop-color="#c58c96"/><stop offset=".5" stop-color="#c9a48b"/><stop offset="1" stop-color="#d4b172"/></linearGradient></defs>
+      <path d="${arc(Math.PI, 2 * Math.PI, 118)}" stroke="url(#dg${el.id})" stroke-width="6" fill="none" stroke-linecap="round"/>${ticks}
+      <text x="22" y="156" font-size="11" fill="var(--tm-muted)" letter-spacing="2">COOL</text><text x="140" y="14" font-size="11" fill="var(--tm-muted)" text-anchor="middle" letter-spacing="2">NEUTRAL</text><text x="258" y="156" font-size="11" fill="var(--tm-muted)" text-anchor="end" letter-spacing="2">WARM</text>
+      <g class="nd"><line x1="140" y1="140" x2="140" y2="40" stroke="var(--tm-ink)" stroke-width="2"/><rect x="134" y="44" width="12" height="12" transform="rotate(45 140 50)" fill="var(--tm-accent)"/></g>
+      <circle cx="140" cy="140" r="7" fill="var(--tm-accent)" stroke="var(--tm-bg)" stroke-width="3"/>`;
+    const nd = el.querySelector(".nd");
+    return (deg) => nd.setAttribute("transform", `rotate(${deg} 140 140)`);
+  };
+  const setDial = dialSVG($("#dial")), setDial2 = dialSVG($("#dial2"));
+  const sDeg = (s, range = 0.6) => TM.clamp(s / range, -1, 1) * 80;
+  const scatter = $("#scatter");
+  const drawScatterAxes = () => {
+    scatter.innerHTML = `<line x1="20" y1="150" x2="290" y2="150" stroke="var(--tm-line)"/><line x1="20" y1="10" x2="20" y2="150" stroke="var(--tm-line)"/>
+      <text x="286" y="166" font-size="10" fill="var(--tm-muted)" text-anchor="end">a* →</text><text x="4" y="14" font-size="10" fill="var(--tm-muted)">b*</text>
+      <line x1="20" y1="150" x2="${20 + 140 * Math.cos(-55 * Math.PI / 180) * 1.6}" y2="${150 + 140 * Math.sin(-55 * Math.PI / 180) * 0.9}" stroke="var(--tm-accent)" stroke-dasharray="3 4"/><g id="pts"></g>`;
+  };
+  const sxS = (a) => 20 + (a / 25) * 270, syS = (b) => 150 - (b / 30) * 140;
+  let stage = null, token = null;
+  const sw = { forehead: $("#swF"), rightCheek: $("#swR"), leftCheek: $("#swL") };
+  const log = (html) => { const li = document.createElement("li"); li.innerHTML = html; $("#log").appendChild(li); };
+  const ensureStage = () => { if (stage) return; stage = new TM.ScanStage($("#anCanvas"), { mesh: "rgba(217,188,128,0.95)", node: "rgba(243,236,226,1)", region: "rgba(212,177,114,0.3)", regionStroke: "rgba(236,217,168,1)", dim: "rgba(13,11,9,1)", backdrop: "#2a241f", garment: "#3a322b", hair: "#120e0b" }); stage.setSynthetic(face, TM.labToHex(TM.state.skinLab)); };
+  const runAn = async () => {
+    ensureStage();
+    if (token) token.cancelled = true;
+    token = { cancelled: false };
+    $("#log").innerHTML = ""; $("#factors").innerHTML = ""; $("#pcVal").textContent = "––"; drawScatterAxes(); setDial(-80);
+    document.querySelectorAll("#mstbar i").forEach((i) => i.classList.remove("me"));
+    Object.values(sw).forEach((e) => { e.classList.remove("filled"); e.style.removeProperty("--c"); });
+    $("#toRefine").hidden = true; $("#skip").hidden = false;
+    const samples = TM.state.samples || TM.syntheticSamples(TM.state.skinLab);
+    const isPhoto = !!TM.state.samples;
+    await TM.runAnalysis({
+      stage, container: $("#inst"), swatches: sw, token, dimTo: 0.3,
+      setStep: (i, label) => {
+        [...$("#steps").children].forEach((li, j) => { li.classList.toggle("done", j < i); li.classList.toggle("active", j === i); });
+        $("#anLive").textContent = i < 5 ? label + "…" : "Done. Your colours are read.";
+        if (i === 0) log(`photo prepared · <b>${isPhoto ? "your photo, in this tab" : "1200 × 1600 px"}</b>`);
+        if (i === 2) log(`<b>1 face</b> · 478 landmarks · yaw 3° · pitch 1°`);
+        if (i === 3) log(`exposure ok · colour cast <b>4.3</b> (limit 10) · sharp`);
+        if (i === 4) { const o = samples.overall; log(`median <b>L* ${o.L.toFixed(1)} a* ${o.a.toFixed(1)} b* ${o.b.toFixed(1)}</b> · h ${TM.hue(o).toFixed(1)}°`); }
+      },
+      onCheck: async (tk) => { if (!tk.cancelled) await TM.wait(500); log(`forehead <b>1,843</b> px · cheeks <b>2,214 / 2,051</b> px kept`); },
+      onReadings: async (r, tk) => {
+        // scatter: sampled pixels stream in around each region colour
+        const g = $("#pts"); let html = "";
+        const rr = (() => { let s = 5; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); })();
+        Object.values(samples.regions).forEach((lab) => { for (let k = 0; k < 22; k++) { const a = lab.a + (rr() - 0.5) * 4, b = lab.b + (rr() - 0.5) * 4, L = lab.L + (rr() - 0.5) * 6; html += `<circle class="pt" cx="${sxS(a)}" cy="${syS(b)}" r="3" fill="${TM.labToHex({ L, a, b })}" opacity="0" style="transition-delay:${(k * 25)}ms"/>`; } });
+        html += `<g id="medX" opacity="0" style="transition:opacity .4s .7s"><circle cx="${sxS(r.skinLab.a)}" cy="${syS(r.skinLab.b)}" r="8" fill="none" stroke="var(--tm-ink)" stroke-width="1.5"/><line x1="${sxS(r.skinLab.a) - 13}" y1="${syS(r.skinLab.b)}" x2="${sxS(r.skinLab.a) + 13}" y2="${syS(r.skinLab.b)}" stroke="var(--tm-ink)"/><line x1="${sxS(r.skinLab.a)}" y1="${syS(r.skinLab.b) - 13}" x2="${sxS(r.skinLab.a)}" y2="${syS(r.skinLab.b) + 13}" stroke="var(--tm-ink)"/></g>`;
+        g.innerHTML = html;
+        requestAnimationFrame(() => { g.querySelectorAll(".pt").forEach((c) => c.setAttribute("opacity", "0.85")); g.querySelector("#medX").setAttribute("opacity", "1"); });
+        const springs = TM.spring(-80, sDeg(r.p), setDial, { token: tk });
+        const segs = [...document.querySelectorAll("#mstbar i")];
+        segs.forEach((s, i) => setTimeout(() => s.classList.toggle("me", i + 1 === r.depth.mst), tk.cancelled || TM.reduced() ? 0 : i * 60));
+        const F = [["No white-paper calibration", 0.9], ["Light slightly uneven", 0.95], ["Cheeks differ a little in colour", 0.88], ["Fewer pixels on one cheek", 0.96]];
+        for (const [k, v] of F) { const li = document.createElement("li"); li.innerHTML = `<span>${k}</span><b>× ${v.toFixed(2)}</b>`; $("#factors").appendChild(li); if (!tk.cancelled && !TM.reduced()) await TM.wait(220); }
+        await TM.countUp($("#pcVal"), TM.state.photoConf * 100, { suffix: "%" });
+        await springs;
+        log(`photo score <b>${r.p >= 0 ? "+" : ""}${r.p.toFixed(2)}</b> → ${TM.UNDERTONE[TM.bucket(r.p)].toLowerCase()} · ${r.depth.label.toLowerCase()}, MST ≈ ${r.depth.mst}`);
+      },
+      onDone: () => { $("#toRefine").hidden = false; $("#skip").hidden = true; stage.set({ meshAlpha: 0.25 }); $("#toRefine").focus({ preventScroll: true }); },
+    });
+  };
+  $("#skip").addEventListener("click", () => token && (token.cancelled = true));
+  TM.bindPhoto({ input: $("#photoIn"), remove: $("#photoRm"), status: $("#photoStatus"),
+    onReady: (out) => { ensureStage(); stage.setPhoto(out.img, out.lm); runAn(); },
+    onCleared: () => { stage.setSynthetic(face, TM.labToHex(TM.state.skinLab)); runAn(); } });
+
+  /* ---------------- Refine ---------------- */
+  let lastDeg = 0;
+  const initQuiz = () => {
+    const base = TM.state.samples ? TM.state.samples.overall : TM.state.skinLab;
+    const segs = [...document.querySelectorAll("#segs i")];
+    TM.buildQuiz($("#quiz"), {
+      lab: base,
+      onChange: (idx, answers) => {
+        segs.forEach((s, i) => { s.classList.toggle("done", answers[i] !== undefined); s.classList.toggle("cur", i === idx); });
+        const r = TM.computeResult({ skinLab: base, photoConf: TM.state.photoConf, answers: answers.map((a) => (a === undefined ? null : a)) });
+        const to = sDeg(r.s); TM.spring(lastDeg, to, setDial2, { stiffness: 120, damping: 12 }); lastDeg = to;
+        $("#liveLabel").textContent = r.uncertain ? "Both can work" : r.label;
+        $("#liveBar").style.width = r.confidence * 100 + "%"; $("#liveConf").textContent = Math.round(r.confidence * 100) + "%";
+        const w = 0.6 * TM.state.photoConf;
+        $("#liveFormula").innerHTML = r.n ? `p = ${r.p.toFixed(2)} (photo) · q = ${r.q.toFixed(2)} (${r.n} answered)<br>w = ${w.toFixed(2)} · agreement ${r.consistency.toFixed(2)}<br>s = <b>${r.s.toFixed(2)}</b>` : `p = ${r.p.toFixed(2)} (photo only)<br>no answers yet: s = p`;
+      },
+      onDone: (answers) => { TM.state.answers = answers; TM.go("results"); },
+    });
+  };
+
+  /* ---------------- Results ---------------- */
+  const STYLES = { Rings: ["Delicate stacking bands", "A signet, brushed finish"], Earrings: ["Small hoops", "Fine drops"], Necklaces: ["Fine chain, about 45 cm", "A single pendant"], Bracelets: ["A slim bangle", "A fine chain bracelet"] };
+  const renderResults = () => {
+    const base = TM.state.samples ? TM.state.samples.overall : TM.state.skinLab;
+    const r = TM.computeResult({ skinLab: base, photoConf: TM.state.photoConf, answers: TM.state.answers });
+    $("#resHero").innerHTML = `
+      <p class="eyebrow rv">Your result</p>
+      <h1 class="rv">${r.uncertain ? "Both can work" : `${r.label} <em>· ${r.depth.label}</em>`}</h1>
+      ${r.uncertain ? `<p class="muted rv" style="font-size:18px;margin-top:10px">Undertone reading: ${r.label} · ${r.depth.label}. Both metal families can work; daylight and white paper give a clearer result.</p>` : ""}
+      <div class="instruments">
+        <div class="card rv"><p class="k-eyebrow">Undertone</p><svg class="dial" id="dial3" viewBox="0 0 280 160" aria-hidden="true"></svg><p class="bottom">Photo and answers combined.</p></div>
+        <div class="card rv"><p class="k-eyebrow">Confidence</p><div class="conf-wrap"><div id="ringHost" style="position:relative"></div><p class="small muted">From the photo’s quality and how well your answers agree.</p></div><p class="bottom">${TM.state.calibrated ? "Colours corrected with white paper." : "Capped at 85% without white paper."}</p></div>
+        <div class="card rv"><p class="k-eyebrow">Depth</p><div style="display:flex;gap:14px;align-items:center;margin-top:10px"><span class="swatch filled" style="--c:${r.skinHex};width:64px;height:64px"></span><div><p>Your skin, as sampled</p><p class="small muted">Colours on screen are approximate.</p></div></div><div class="mstbar" id="mst3" style="margin-top:16px">${"<i></i>".repeat(10)}</div><p class="bottom" style="margin-top:10px">About ${r.depth.mst} on the Monk Skin Tone scale (approximate). Monk, 2019 · CC BY 4.0</p></div>
+      </div>`;
+    const set3 = dialSVG($("#dial3"));
+    const ring = TM.ring(116, 3); ring.el.insertAdjacentHTML("beforeend", `<span class="pct" id="pct">0%</span>`); $("#ringHost").appendChild(ring.el);
+    $("#mcards").innerHTML = r.metals.map((m) => `<article class="mcard rv" data-tier="${m.tier}"><span class="metal" style="background:${m.grad}" aria-hidden="true"></span><div><div class="tier-k">${TM.tierName[m.tier]}</div><div class="mn">${m.name}</div></div><p class="why">${m.why}</p></article>`).join("");
+    const w = 0.6 * TM.state.photoConf;
+    $("#howTable").innerHTML = [["Skin sample (CIELAB)", `L* ${r.skinLab.L.toFixed(1)} · a* ${r.skinLab.a.toFixed(1)} · b* ${r.skinLab.b.toFixed(1)}`], ["Hue angle (neutral 55°)", TM.hue(r.skinLab).toFixed(1) + "°"], ["Photo score p (uncalibrated cap 0.6)", r.p.toFixed(2)], ["Photo confidence", Math.round(TM.state.photoConf * 100) + "%"], ["Questions answered", r.n + " of 4"], ["Questions score q", r.q.toFixed(2)], ["Answer agreement", r.consistency.toFixed(2)], ["Photo weight w = 0.6 × photo confidence", w.toFixed(2)], ["Fused score s", r.s.toFixed(2) + " → " + r.label.toLowerCase()], ["Confidence", Math.round(r.confidence * 100) + "%"]].map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("");
+    $("#gems").innerHTML = r.gems.map((g) => `<figure class="rv">${TM.gemSVG(g.c, 64)}<figcaption>${g.name}</figcaption></figure>`).join("");
+    $("#styles").innerHTML = Object.entries(STYLES).map(([k, items], i) => `<article class="rv"><span class="k-eyebrow">0${i + 1}</span><h4>${k}</h4><ul>${items.map((x) => `<li>${x}</li>`).join("")}</ul></article>`).join("");
+    // tilt on metal cards
+    document.querySelectorAll(".mcard").forEach((c) => {
+      c.addEventListener("pointermove", (e) => { if (TM.reduced()) return; const b = c.getBoundingClientRect(); c.style.setProperty("--ry", ((e.clientX - b.left) / b.width - 0.5) * 8 + "deg"); c.style.setProperty("--rx", -((e.clientY - b.top) / b.height - 0.5) * 8 + "deg"); const m = c.querySelector(".metal"), mb = m.getBoundingClientRect(); m.style.setProperty("--mx", ((e.clientX - mb.left) / mb.width) * 100 + "%"); m.style.setProperty("--my", ((e.clientY - mb.top) / mb.height) * 100 + "%"); });
+      c.addEventListener("pointerleave", () => { c.style.setProperty("--rx", "0deg"); c.style.setProperty("--ry", "0deg"); });
+    });
+    const pct = Math.round(r.confidence * 100);
+    const segs = [...document.querySelectorAll("#mst3 i")];
+    if (TM.reduced()) { set3(sDeg(r.s)); ring.set(r.confidence); $("#pct").textContent = pct + "%"; segs[r.depth.mst - 1].classList.add("me"); return; }
+    set3(-80);
+    const all = [...document.querySelectorAll("#screen-results .rv")];
+    let k = 0;
+    all.forEach((el) => { if (el.getBoundingClientRect().top < innerHeight) { el.classList.add("pre"); setTimeout(() => { el.classList.add("go"); el.classList.remove("pre"); }, 80 + k++ * 110); } });
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("go"); e.target.classList.remove("pre"); io.unobserve(e.target); } }));
+    all.forEach((el) => { if (el.getBoundingClientRect().top >= innerHeight) { el.classList.add("pre"); io.observe(el); } });
+    TM.wait(450).then(() => TM.spring(-80, sDeg(r.s), set3, { stiffness: 60, damping: 7 }));
+    TM.wait(600).then(() => TM.tween(1200, (t) => { ring.set(r.confidence * t); $("#pct").textContent = Math.round(pct * t) + "%"; }));
+    TM.wait(800).then(() => segs.forEach((s, i) => setTimeout(() => s.classList.toggle("me", i + 1 === r.depth.mst), i * 50)));
+    TM.wait(900).then(() => document.querySelectorAll('.mcard[data-tier="best"] .metal').forEach((m, i) => setTimeout(() => { m.classList.remove("sweep"); void m.offsetWidth; m.classList.add("sweep"); }, i * 140)));
+  };
+
+  window.addEventListener("tm:screen", (e) => {
+    const id = e.detail.id;
+    if (id === "landing") initHero();
+    if (id === "analysis") requestAnimationFrame(runAn);
+    if (id === "refine") initQuiz();
+    if (id === "results") renderResults();
+  });
+})();
+</script>
+</body>
+</html>

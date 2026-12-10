@@ -10,5 +10,8 @@ test-results/
 next-env.d.ts
 CHANGELOG.md
 
+# Static design prototypes, not app code (docs/design/m75/README.md).
+docs/design/
+
 # Markdown is hand-written prose with long tables; keep it out of Prettier to avoid churn.
 *.md
