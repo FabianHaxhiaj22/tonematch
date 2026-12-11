@@ -42,10 +42,16 @@ export function WarningsReport({
   warnings,
   onAnalyseAnyway,
   onChooseAnother,
+  photoHeld,
 }: {
   warnings: readonly QualityIssue[];
   onAnalyseAnyway: () => void;
   onChooseAnother: () => void;
+  /**
+   * The photo is still held for the white-paper step (M7): say it's still only on this device
+   * and when it goes. False once it was released (the user left /analyze and came back).
+   */
+  photoHeld: boolean;
 }) {
   const t = useT();
   return (
@@ -67,7 +73,7 @@ export function WarningsReport({
         ))}
       </ul>
       <p className="mt-6">{t("analyze.report.reviewChoice")}</p>
-      <RemovedNote />
+      <RemovedNote held={photoHeld} />
       <div className="mt-8 flex flex-wrap items-center gap-4">
         <button type="button" onClick={onChooseAnother} className={BUTTON_PRIMARY}>
           {t("analyze.another")}
@@ -115,12 +121,13 @@ export function DoneReport({ accepted, calibrated }: { accepted: boolean; calibr
   );
 }
 
-function RemovedNote() {
+/** Where the photo is: removed (blocked, or released), or held until the white-paper step ends. */
+function RemovedNote({ held = false }: { held?: boolean }) {
   const t = useT();
   return (
     <p className="mt-6 flex items-start gap-3 text-sm text-muted">
       <LockIcon className="mt-0.5 shrink-0 text-accent" />
-      {t("analyze.report.removedNote")}
+      {t(held ? "analyze.report.heldNote" : "analyze.report.removedNote")}
     </p>
   );
 }

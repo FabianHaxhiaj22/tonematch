@@ -157,6 +157,13 @@ describe("PhotoStep (/analyze)", () => {
       .getAllByRole("listitem")
       .filter((li) => !li.closest("nav") && !li.closest("[data-testid=scan-summary]"));
     expect(items).toHaveLength(2);
+    // The photo is still held for the white-paper step, so the note says so (not "removed").
+    expect(
+      screen.getByText(
+        "Your photo is still only on this device. It's removed when you finish or skip the white-paper step.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/has been removed from this page/)).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Analyse anyway" }));
     expect(useAnalysisStore.getState().phase.status).toBe("done");
@@ -174,6 +181,7 @@ describe("PhotoStep (/analyze)", () => {
     call.resolve(SMALL_AND_DARK);
     await flush();
     act(() => useFlowStore.getState().clearPhoto());
+    expect(screen.getByText(/has been removed from this page/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Analyse anyway" }));
     expect(push).toHaveBeenCalledWith("/quiz");
   });
@@ -194,6 +202,8 @@ describe("PhotoStep (/analyze)", () => {
     await flush();
     expect(h1()).toHaveTextContent("We couldn't use this photo");
     expect(screen.getByText(/We couldn't find a face/)).toBeInTheDocument();
+    // A blocked photo is released at once.
+    expect(screen.getByText(/has been removed from this page/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Analyse anyway" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Choose another photo" }));
     expect(h1()).toHaveTextContent("Choose a photo");

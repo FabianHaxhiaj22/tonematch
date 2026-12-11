@@ -201,6 +201,7 @@ export function PhotoStep() {
               warnings={view.phase.warnings}
               onAnalyseAnyway={analyseAnyway}
               onChooseAnother={chooseAnother}
+              photoHeld={photo !== null}
             />
           )}
 

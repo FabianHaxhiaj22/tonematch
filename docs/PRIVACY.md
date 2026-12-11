@@ -23,7 +23,7 @@ Never collected: images, race or ethnicity, names, account data (until Phase 3).
 
 ## While your photo is being read
 
-*Notice source text for the scan panel (M7.5b). Wording set by the owners on 2026-12-11; the parts filled in from the code await their review. Not legal advice.*
+*Notice source text for the scan panel (M7.5b). Wording set by the owners on 2026-12-11 and 2026-12-12, checked against the code. Not legal advice.*
 
 To show you what the app is doing, the analysis screen draws over your photo:
 - the 478 points the face model places on your features
@@ -32,7 +32,9 @@ To show you what the app is doing, the analysis screen draws over your photo:
 
 These are positions and colour values, not a copy of your photo, and like your photo they never leave your device.
 
-They are kept only in this tab's memory and are cleared at the same moment as your photo: when you finish or skip the white-paper step, when a photo can't be used, when you choose another photo or start again, and when you leave the page. After that, only your overall skin colour (three numbers: L\*, a\*, b\*), the photo's size in pixels and the results of the photo checks (any warning you accepted with the number behind it, how many skin pixels were used, and whether your cheeks and forehead matched) remain, as part of your result. The points, outlines and sampled colours are never saved, not even with "Remember this result" (which keeps only the date, your undertone and depth, the approximate Monk Skin Tone value, the confidence, your overall skin colour, your quiz answers and short note codes, under a random id), and are never sent or shared, including on the share card.
+They are kept only in this tab's memory and are cleared at the same moment as your photo: when you finish or skip the white-paper step, when a photo can't be used, when you choose another photo or start again, and when you leave the page. After that, your result keeps only your overall skin colour (three numbers), the photo's size and the results of the photo checks, such as a warning you accepted.
+
+"Remember this result" saves only the date, your undertone and depth, the approximate Monk Skin Tone value, the confidence, your overall skin colour, your quiz answers and short note codes, under a random id. The points, outlines and sampled colours are never saved, never sent anywhere and never shown on the share card.
 
 ## To cover in the notice
 
