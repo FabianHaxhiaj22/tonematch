@@ -46,15 +46,22 @@ export function CalibrationStep({
   onUse,
   onSkip,
   onChooseAnother,
+  onPreview,
 }: {
   photo: FlowPhoto;
   summary: PhotoSummary;
   onUse: (calibrated: PhotoSummary) => void;
   onSkip: () => void;
   onChooseAnother: () => void;
+  /** The calibrated summary while its before/after is shown, else null (the scan card, M7.5b). */
+  onPreview?: (calibrated: PhotoSummary | null) => void;
 }) {
   const t = useT();
-  const [state, setState] = useState<StepState>({ name: "idle" });
+  const [state, setStepState] = useState<StepState>({ name: "idle" });
+  const setState = (next: StepState) => {
+    setStepState(next);
+    onPreview?.(next.name === "measured" ? next.summary : null);
+  };
   const [marker, setMarker] = useState<CalibrationPoint | null>(null);
   const instructionsId = useId();
 

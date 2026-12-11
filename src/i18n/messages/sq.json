@@ -510,7 +510,9 @@
       "checking": "Po kontrollojmë foton",
       "download": "Shkarkohet vetëm një herë, rreth {size} MB. Shfletuesi e ruan për herë tjetër.",
       "slow": "Po zgjat më shumë se zakonisht. Me lidhje të ngadaltë, shkarkimi i parë mund të zgjasë një ose dy minuta.",
-      "onDevice": "E gjithë kjo ndodh në pajisjen tënde."
+      "onDevice": "E gjithë kjo ndodh në pajisjen tënde.",
+      "sampling": "Po marrim mostra nga faqet dhe balli",
+      "reading": "Po lexojmë nëntonin dhe thellësinë"
     },
     "report": {
       "blockedTitle": "Nuk mund ta përdorim këtë foto",
@@ -587,6 +589,60 @@
         "onFace": "Aty është fytyra jote. Prek fletën e bardhë.",
         "failed": "Nuk e kontrolluam dot atë pikë. Provo sërish, ose anashkaloje këtë hap."
       }
+    },
+    "scan": {
+      "title": "Po lexojmë ngjyrat e tua",
+      "label": "Skanimi i drejtpërdrejtë i fotos sate",
+      "progress": "Ecuria",
+      "skip": "Anashkalo animacionin",
+      "regions": {
+        "forehead": "Balli",
+        "rightCheek": "Faqja e djathtë",
+        "leftCheek": "Faqja e majtë"
+      },
+      "log": {
+        "size": "Fotoja gati · {width} × {height} px",
+        "face": "1 fytyrë · {count} pika të vendosura",
+        "angles": "Kthimi i kokës {yaw}° · animi {pitch}°",
+        "cast": "Nuanca e sfondit · forca {chroma}",
+        "castUnknown": "Nuanca e sfondit · shumë pak zona të thjeshta për ta kontrolluar",
+        "forehead": "Balli · {count} piksele lëkure të mbajtura",
+        "rightCheek": "Faqja e djathtë · {count} piksele lëkure të mbajtura",
+        "leftCheek": "Faqja e majtë · {count} piksele lëkure të mbajtura",
+        "lab": "Ngjyra e lëkurës · L* {L} · a* {a} · b* {b}",
+        "hue": "Toni {hue}° · vija neutrale te {neutral}°"
+      },
+      "plot": {
+        "title": "Ngjyrat e marra si mostër",
+        "caption": "Çdo pikë është një ngjyrë lëkure e marrë si mostër, rrethi është ajo në mes. Mbi vijë duket më e ngrohtë, nën të më e ftohtë."
+      },
+      "dial": {
+        "title": "Nëntoni (vetëm nga fotoja)"
+      },
+      "mst": {
+        "title": "Thellësia"
+      },
+      "factors": {
+        "title": "Çfarë e ul besueshmërinë e fotos",
+        "none": "Asnjë: të gjitha kontrollet kaluan.",
+        "FACE_TOO_SMALL": "Fytyrë e vogël në foto",
+        "TOO_DARK": "Shumë e errët",
+        "TOO_BRIGHT": "Shumë e ndriçuar",
+        "COLOR_CAST": "Dritë me nuancë",
+        "BLURRY": "E turbullt",
+        "HEAD_TILTED": "Koka e kthyer ose e anuar",
+        "uncalibrated": "Pa fletë të bardhë",
+        "fewPixels": "Pak piksele lëkure",
+        "lowPixelRegion": "Një zonë me pak piksele lëkure",
+        "cheekImbalance": "Njëra faqe është kryesisht e fshehur",
+        "cheekDisagreement": "Faqet ndryshojnë në ngjyrë",
+        "unevenLighting": "Dritë e pabarabartë në faqe",
+        "cheekRedness": "Faqet më të kuqe se balli",
+        "other": "Një kontroll tjetër i fotos"
+      },
+      "confidence": "Besueshmëria e fotos",
+      "summaryTitle": "Leximi nga fotoja jote",
+      "readingText": "Leximi nga fotoja: {undertone}. Besueshmëria e fotos {percent}%."
     }
   },
   "meta": {

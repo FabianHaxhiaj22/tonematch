@@ -8,6 +8,7 @@
 |---|---|---|
 | Photo (chosen or taken with the camera) | Processed in the browser only (MediaPipe WASM in a Web Worker) | No. Held in memory only while the photo step lasts: released at once if it can't be used, otherwise when the user finishes or skips the optional white-paper step, chooses another photo, or leaves `/analyze` (M7, D-042). Never written to storage |
 | Camera (M7, D-042) | Used only after the user presses **Take a photo**: video only, never the microphone. The live view plays in the page; for the live tips, a small copy of the picture (320 px) goes to the Web Worker at most every 0.8 s and is discarded after each check, and only codes and a few numbers come back. Taking the photo turns one frame into the photo above | No. Every camera track stops as soon as the photo is taken, when the user closes the camera or leaves the page, when the tab is hidden, and on any error. No frame is stored or sent anywhere |
+| Scan panel data (M7.5b, D-043): face points, area outlines, sampled colours, head angle, background tint strength | Worked out by the Web Worker from the photo and shown on `/analyze`: the page draws lines over the photo and never reads its pixels. Positions are fractions of the photo; colours are L\*a\*b\* numbers (up to 24 per area) | No. In this tab's memory only, cleared at the same moment as the photo: when the white-paper step is used or skipped, when a photo can't be used, when the user chooses another photo or starts again, and when they leave `/analyze`. Never in saved results, never on the share card, never written to the console, never sent anywhere. One exception, as before M7.5b: if the head angle or the background tint is strong enough to raise a warning, that one number stays with the warning in the result (in memory, never saved) |
 | White-paper calibration (M7) | The user taps the paper in their photo; the tap position goes to the Web Worker, which measures that spot and returns colour numbers | No. Only the corrected colour numbers are kept, like any result |
 | Skin colour numbers (L*, a*, b*, scores) | Stay in the browser | In memory for the tab. In `localStorage` only if the user clicks "Remember this result" (below) |
 | Quiz answers | Stay in the browser | Same as above |
@@ -19,6 +20,19 @@
 | Numbers + quiz answers (Phase 2, opt-in) | Sent to `/api/explain` → Claude API, for the AI explanation | Not logged by the app |
 
 Never collected: images, race or ethnicity, names, account data (until Phase 3).
+
+## While your photo is being read
+
+*Notice source text for the scan panel (M7.5b). Wording set by the owners on 2026-12-11; the parts filled in from the code await their review. Not legal advice.*
+
+To show you what the app is doing, the analysis screen draws over your photo:
+- the 478 points the face model places on your features
+- the outlines of the cheek and forehead areas it samples
+- some of the colours it picked from those areas (up to 24 per area)
+
+These are positions and colour values, not a copy of your photo, and like your photo they never leave your device.
+
+They are kept only in this tab's memory and are cleared at the same moment as your photo: when you finish or skip the white-paper step, when a photo can't be used, when you choose another photo or start again, and when you leave the page. After that, only your overall skin colour (three numbers: L\*, a\*, b\*), the photo's size in pixels and the results of the photo checks (any warning you accepted with the number behind it, how many skin pixels were used, and whether your cheeks and forehead matched) remain, as part of your result. The points, outlines and sampled colours are never saved, not even with "Remember this result" (which keeps only the date, your undertone and depth, the approximate Monk Skin Tone value, the confidence, your overall skin colour, your quiz answers and short note codes, under a random id), and are never sent or shared, including on the share card.
 
 ## To cover in the notice
 

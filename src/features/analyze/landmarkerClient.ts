@@ -6,6 +6,8 @@
 import type { CalibrationOutcome, CalibrationPoint } from "@/lib/analysis/calibration";
 import type { PhotoAnalysis } from "@/lib/analysis/pipeline";
 import type { PreviewCheck } from "@/lib/camera";
+import type { ScanGeometry } from "@/lib/scan/geometry";
+import type { ScanReadings } from "@/lib/scan/readings";
 import type {
   AnalysisStage,
   DetectResponse,
@@ -26,7 +28,13 @@ export class LandmarkerError extends Error {
   }
 }
 
-export type AnalysisResult = { analysis: PhotoAnalysis; width: number; height: number };
+export type AnalysisResult = {
+  analysis: PhotoAnalysis;
+  width: number;
+  height: number;
+  /** The scan panel's numbers (M7.5b); null without a skin sample. */
+  readings: ScanReadings | null;
+};
 
 type Pending = {
   onMessage: (msg: WorkerResponse) => void;
@@ -109,11 +117,13 @@ export class LandmarkerClient {
 
   /**
    * Analyse a photo in the worker (M6b): decode with EXIF orientation, downscale, landmarks,
-   * quality checks, skin sampling. Resolves with numbers only. `onProgress` gets each stage.
+   * quality checks, skin sampling. Resolves with numbers only. `onProgress` gets each stage,
+   * `onScan` the scan panel's drawing once one face is found (M7.5b).
    */
   analyse(
     photo: Blob,
     onProgress?: (stage: AnalysisStage) => void,
+    onScan?: (geometry: ScanGeometry) => void,
     timeoutMs = ANALYSIS_TIMEOUT_MS,
   ): Promise<AnalysisResult> {
     return this.request<AnalysisResult>(
@@ -121,8 +131,10 @@ export class LandmarkerClient {
       timeoutMs,
       (msg, done) => {
         if (msg.type === "progress") onProgress?.(msg.stage);
+        else if (msg.type === "scan") onScan?.(msg.geometry);
         else if (msg.type === "analysis") {
-          done({ analysis: msg.analysis, width: msg.width, height: msg.height });
+          const { analysis, width, height, readings } = msg;
+          done({ analysis, width, height, readings });
         }
       },
     );

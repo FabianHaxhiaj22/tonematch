@@ -19,6 +19,18 @@ import {
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+// The scan panel's pacing (M7.5b) is tested in ScanPanel.test.tsx and timeline.test.ts; here the
+// panel moves with the worker's stages and finishes as soon as the result is in, so these tests
+// see what follows straight away.
+vi.mock("@/lib/scan/timeline", async (importOriginal) => {
+  const real = await importOriginal<typeof import("@/lib/scan/timeline")>();
+  const zero = { prepare: 0, load: 0, face: 0, check: 0, sample: 0, read: 0 };
+  return {
+    ...real,
+    scanTimeline: (input: Parameters<typeof real.scanTimeline>[0]) =>
+      real.scanTimeline({ ...input, now: Number.MAX_SAFE_INTEGER, minMs: zero }),
+  };
+});
 
 let calls: Call[];
 let calibrations: CalibrateCall[];
@@ -83,7 +95,7 @@ describe("PhotoStep (/analyze)", () => {
 
   it("previews the photo and announces each stage in one live region", () => {
     const call = renderWithPhoto();
-    expect(h1()).toHaveTextContent("Your photo");
+    expect(h1()).toHaveTextContent("Reading your colours");
     expect(screen.getByRole("img", { name: "The photo you chose" })).toHaveAttribute(
       "src",
       "blob:photo",
@@ -140,8 +152,10 @@ describe("PhotoStep (/analyze)", () => {
     expect(screen.getByText("Your face is small in the photo")).toBeInTheDocument();
     expect(screen.getByText("The photo is too dark")).toBeInTheDocument();
     expect(screen.getByText("Face a window in daylight, or add more light.")).toBeInTheDocument();
-    // Two warnings (the step indicator's list items don't count).
-    const items = screen.getAllByRole("listitem").filter((li) => !li.closest("nav"));
+    // Two warnings (the step indicator's and the scan card's list items don't count).
+    const items = screen
+      .getAllByRole("listitem")
+      .filter((li) => !li.closest("nav") && !li.closest("[data-testid=scan-summary]"));
     expect(items).toHaveLength(2);
 
     fireEvent.click(screen.getByRole("button", { name: "Analyse anyway" }));

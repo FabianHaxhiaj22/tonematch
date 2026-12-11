@@ -510,7 +510,9 @@
       "checking": "Checking the photo",
       "download": "A one-time download of about {size} MB. Your browser keeps it for next time.",
       "slow": "This is taking a while. On a slow connection the first download can take a minute or two.",
-      "onDevice": "All of this happens on your device."
+      "onDevice": "All of this happens on your device.",
+      "sampling": "Sampling your cheeks and forehead",
+      "reading": "Reading undertone and depth"
     },
     "report": {
       "blockedTitle": "We couldn't use this photo",
@@ -587,6 +589,60 @@
         "onFace": "That's your face. Tap the white paper instead.",
         "failed": "We couldn't check that spot. Try again, or skip this step."
       }
+    },
+    "scan": {
+      "title": "Reading your colours",
+      "label": "Live scan of your photo",
+      "progress": "Progress",
+      "skip": "Skip animation",
+      "regions": {
+        "forehead": "Forehead",
+        "rightCheek": "Right cheek",
+        "leftCheek": "Left cheek"
+      },
+      "log": {
+        "size": "Photo ready · {width} × {height} px",
+        "face": "1 face · {count} points placed",
+        "angles": "Head turn {yaw}° · tilt {pitch}°",
+        "cast": "Background tint · strength {chroma}",
+        "castUnknown": "Background tint · too few plain areas to check",
+        "forehead": "Forehead · {count} skin pixels kept",
+        "rightCheek": "Right cheek · {count} skin pixels kept",
+        "leftCheek": "Left cheek · {count} skin pixels kept",
+        "lab": "Skin colour · L* {L} · a* {a} · b* {b}",
+        "hue": "Hue {hue}° · neutral line at {neutral}°"
+      },
+      "plot": {
+        "title": "Sampled colours",
+        "caption": "Each dot is a sampled skin colour, the ring is the middle one. Above the line reads warmer, below it cooler."
+      },
+      "dial": {
+        "title": "Undertone (photo only)"
+      },
+      "mst": {
+        "title": "Depth"
+      },
+      "factors": {
+        "title": "What lowers the photo confidence",
+        "none": "None: every check passed.",
+        "FACE_TOO_SMALL": "Small face in the photo",
+        "TOO_DARK": "Too dark",
+        "TOO_BRIGHT": "Too bright",
+        "COLOR_CAST": "Tinted light",
+        "BLURRY": "Blurry",
+        "HEAD_TILTED": "Head turned or tilted",
+        "uncalibrated": "No white paper used",
+        "fewPixels": "Few skin pixels",
+        "lowPixelRegion": "An area with few skin pixels",
+        "cheekImbalance": "One cheek is mostly hidden",
+        "cheekDisagreement": "The cheeks differ in colour",
+        "unevenLighting": "Uneven light on the cheeks",
+        "cheekRedness": "Cheeks redder than the forehead",
+        "other": "Another photo check"
+      },
+      "confidence": "Photo confidence",
+      "summaryTitle": "Your photo reading",
+      "readingText": "Photo reading: {undertone}. Photo confidence {percent}%."
     }
   },
   "meta": {

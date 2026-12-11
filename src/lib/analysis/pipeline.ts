@@ -5,8 +5,8 @@
  */
 import type { FlatMatrix } from "./matrix";
 import type { RgbaImage } from "./image";
-import { assessQuality, type QualityIssue } from "./quality";
-import { sampleSkin } from "./sampler";
+import { assessQuality, type QualityIssue, type QualityResult } from "./quality";
+import { sampleSkin, type SkinSample } from "./sampler";
 import { summarizePhoto, type PhotoSummary } from "./score";
 import type { WhiteBalanceGains } from "./whiteBalance";
 
@@ -29,15 +29,35 @@ export type PhotoAnalysis =
   /** `warnings` empty = the photo passed every check. */
   | { kind: "analysed"; warnings: QualityIssue[]; summary: PhotoSummary };
 
+/** The stages inside the analysis, reported for the scan panel (M7.5b). */
+export type PipelineStage = "sampling" | "reading";
+
+export type AnalyseOptions = {
+  /**
+   * White-balance gains from the calibration step (M7, SPEC §6.3), applied to the skin pixels
+   * before conversion; the summary is then marked calibrated.
+   */
+  gains?: WhiteBalanceGains;
+  /** Called as the analysis moves on to sampling the skin, then to reading the colour. */
+  onStage?: (stage: PipelineStage) => void;
+};
+
 /**
- * `opts.gains`: white-balance gains from the calibration step (M7, SPEC §6.3), applied to the
- * skin pixels before conversion; the summary is then marked calibrated.
+ * The analysis with its working parts: the quality result and, when a single face was found,
+ * the skin sample. The worker builds the scan panel's numbers from them (src/lib/scan); the
+ * parts themselves stay in the worker.
  */
-export function analysePhoto(
+export type PhotoAnalysisParts = {
+  analysis: PhotoAnalysis;
+  quality: QualityResult;
+  sample: SkinSample | null;
+};
+
+export function analysePhotoParts(
   img: RgbaImage,
   faces: readonly DetectedFace[],
-  opts: { gains?: WhiteBalanceGains } = {},
-): PhotoAnalysis {
+  opts: AnalyseOptions = {},
+): PhotoAnalysisParts {
   const facesPx = faces.map((f) => ({
     landmarksPx: f.landmarks.map((p) => ({ x: p.x * img.width, y: p.y * img.height })),
     matrix: f.matrix,
@@ -45,13 +65,31 @@ export function analysePhoto(
   const quality = assessQuality(img, facesPx);
   const blocking = quality.issues.find((i) => i.severity === "blocking");
   if (blocking) {
-    return { kind: "blocked", reason: blocking.code === "NO_FACE" ? "NO_FACE" : "MULTIPLE_FACES" };
+    const reason = blocking.code === "NO_FACE" ? "NO_FACE" : "MULTIPLE_FACES";
+    return { analysis: { kind: "blocked", reason }, quality, sample: null };
   }
-  const summary = summarizePhoto(sampleSkin(img, facesPx[0]!.landmarksPx, opts), quality);
-  if (!summary) return { kind: "blocked", reason: "NOT_ENOUGH_SKIN" };
+  opts.onStage?.("sampling");
+  const sample = sampleSkin(img, facesPx[0]!.landmarksPx, { gains: opts.gains });
+  opts.onStage?.("reading");
+  const summary = summarizePhoto(sample, quality);
+  if (!summary)
+    return { analysis: { kind: "blocked", reason: "NOT_ENOUGH_SKIN" }, quality, sample };
   return {
-    kind: "analysed",
-    warnings: quality.issues.filter((i) => i.severity === "warning"),
-    summary,
+    analysis: {
+      kind: "analysed",
+      warnings: quality.issues.filter((i) => i.severity === "warning"),
+      summary,
+    },
+    quality,
+    sample,
   };
+}
+
+/** The analysis alone (see analysePhotoParts). */
+export function analysePhoto(
+  img: RgbaImage,
+  faces: readonly DetectedFace[],
+  opts: AnalyseOptions = {},
+): PhotoAnalysis {
+  return analysePhotoParts(img, faces, opts).analysis;
 }
