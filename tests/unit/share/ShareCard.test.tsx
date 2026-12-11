@@ -47,14 +47,16 @@ describe("ShareCard", () => {
     const link = await download();
     expect(link).toHaveAttribute("download", "tonematch-result-story.png");
     expect(link).toHaveAttribute("href", "blob:card-1");
-    const img = screen.getByRole("img", { name: /^Preview of your result card: Warm · / });
+    const img = screen.getByRole("img", {
+      name: /^Preview of your result card: Warm undertone · /,
+    });
     expect(img).toHaveAttribute("src", "blob:card-1");
     expect(img).toHaveAttribute("width", "1080");
     expect(img).toHaveAttribute("height", "1920");
     // The card gets the view's strings and colours only.
     const [size, content] = renderCard.mock.calls[0]!;
     expect(size).toBe("story");
-    expect(content.title).toBe("Warm");
+    expect(content.title).toBe("Warm undertone");
     expect(JSON.stringify(content)).not.toMatch(/blob:|data:/);
   });
 

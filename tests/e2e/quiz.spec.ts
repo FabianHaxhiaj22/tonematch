@@ -5,7 +5,10 @@ const A11Y_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 test("quiz: keyboard-only run through all four questions, no axe violations", async ({ page }) => {
   await page.goto("/quiz");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("A few quick questions");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Refine your result");
+  // No analysis yet: the pendant says when the reading appears; the step is named Refine.
+  await expect(page.getByTestId("reading-now")).toHaveText("Reading nowAppears after your photo");
+  await expect(page.locator('[aria-current="step"]')).toContainText("Refine");
   expect((await new AxeBuilder({ page }).withTags(A11Y_TAGS).analyze()).violations).toEqual([]);
 
   for (let i = 1; i <= 4; i++) {
@@ -23,7 +26,7 @@ test("quiz: Albanian has no axe violations and sets lang", async ({ page }) => {
   await page.goto("/quiz");
   await page.getByRole("button", { name: /Shqip/ }).click(); // header language switch
   await expect(page.locator("html")).toHaveAttribute("lang", "sq");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Disa pyetje të shpejta");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Saktëso rezultatin");
   expect((await new AxeBuilder({ page }).withTags(A11Y_TAGS).analyze()).violations).toEqual([]);
 });
 

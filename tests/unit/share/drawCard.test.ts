@@ -74,7 +74,12 @@ describe("drawCard helpers", () => {
       paintCard(ctx, layout, FONTS);
       expect(calls[0]).toBe("rect"); // background
       expect(calls).toContain("text:ToneMatch");
-      expect(calls).toContain("text:Warm");
+      // The title may wrap ("Warm undertone" takes two lines on the square card): every line is painted.
+      const titleLines = layout.ops.flatMap((op) =>
+        op.kind === "text" && op.group === "title" ? [op.text] : [],
+      );
+      expect(titleLines.join(" ")).toBe("Warm undertone");
+      for (const line of titleLines) expect(calls).toContain(`text:${line}`);
       // Eyebrows are drawn letter by letter.
       expect(calls).toContain("text:Y");
       const arcs = calls.filter((c) => c === "arc").length;

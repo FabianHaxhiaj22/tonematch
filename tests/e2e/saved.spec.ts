@@ -49,7 +49,7 @@ async function saveTwo(page: Page) {
   // Change the white/cream answer: a different result, so it can be saved too.
   await page
     .getByRole("navigation", { name: "Steps" })
-    .getByRole("link", { name: "2. Questions" })
+    .getByRole("link", { name: "2. Refine" })
     .click();
   await expect(page).toHaveURL("/quiz");
   await page.getByRole("button", { name: "Change answer to question 4" }).click();

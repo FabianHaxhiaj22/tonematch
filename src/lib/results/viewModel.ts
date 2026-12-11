@@ -7,7 +7,7 @@
  * needs: the skin colour for display (`labToSrgb`), metal/gemstone swatches and names from the
  * data, tiers grouped in order, and which note becomes the prominent "both can work" message.
  */
-import { DEPTH_SCALE, type DepthLabel } from "@/lib/analysis/config";
+import { DEPTH_SCALE, OVERALL_MAX_UNCALIBRATED, type DepthLabel } from "@/lib/analysis/config";
 import type { PhotoSummary } from "@/lib/analysis/score";
 import { scorePhoto } from "@/lib/analysis/score";
 import type { QuizAnswers, UndertoneLabel } from "@/lib/analysis/undertone";
@@ -26,6 +26,7 @@ import {
   type RecommendData,
   type Tier,
 } from "@/lib/recommend/schema";
+import { BUCKET_CENTRE } from "./dial";
 
 export type MetalView = {
   id: string;
@@ -51,6 +52,19 @@ export type ResultsView = {
   mstApprox: number;
   /** Overall confidence as a whole percentage, 0–100. */
   confidencePercent: number;
+  /** The overall cap without white-paper calibration, as a whole percentage (85). */
+  capPercent: number;
+  /**
+   * Where the undertone dial points, −1 (cool) … +1 (warm): the fused score for a live result;
+   * a saved result keeps only its label, so its dial points at the middle of that bucket.
+   */
+  undertoneScore: number;
+  /**
+   * The "best" metals to name under the heading ("Yellow gold & rose gold suit you best"), in
+   * engine order, at most BEST_LINE_MAX; empty when the heading shouldn't name metals (an uncertain
+   * or neutral result says both families work instead).
+   */
+  bestMetals: string[];
   /** The sampled skin colour for display. Approximate: screens and cameras differ. */
   skinHex: string;
   /**
@@ -91,6 +105,9 @@ const SHORT_BESIDE_LEAD_NOTE: Partial<Record<RecommendationNote, string>> = {
   photoQuizDisagree: "results.notes.disagreeWhy",
 };
 
+/** At most this many metals are named under the heading (the plain tone wording, M7.5). */
+export const BEST_LINE_MAX = 3;
+
 /** Whole percentage for display (0.744 → 74). */
 export function toPercent(confidence: number): number {
   return Math.round(Math.min(1, Math.max(0, confidence)) * 100);
@@ -105,13 +122,23 @@ export function resultInput(summary: PhotoSummary, answers: QuizAnswers): Recomm
   return fromScoreResult(scorePhoto(summary, answers));
 }
 
+/** The engine input plus the fused undertone score (for the dial), for a live result. */
+export function liveInput(
+  summary: PhotoSummary,
+  answers: QuizAnswers,
+): { input: RecommendInput; undertoneScore: number } {
+  const score = scorePhoto(summary, answers);
+  return { input: fromScoreResult(score), undertoneScore: score.undertone.score };
+}
+
 /** The live result: score the photo summary with the answers, then build the view. */
 export function buildResultsView(
   summary: PhotoSummary,
   answers: QuizAnswers,
   data: RecommendData,
 ): ResultsView {
-  return buildViewFromInput(resultInput(summary, answers), summary.skin, data);
+  const { input, undertoneScore } = liveInput(summary, answers);
+  return buildViewFromInput(input, summary.skin, data, undertoneScore);
 }
 
 /**
@@ -123,6 +150,8 @@ export function buildViewFromInput(
   input: RecommendInput,
   skin: Lab,
   data: RecommendData,
+  /** The fused undertone score, when known (a live result); saved results leave it out. */
+  undertoneScore?: number,
 ): ResultsView {
   const rec = recommend(input, data);
   const uncertain = rec.notes.includes(UNCERTAIN_NOTE);
@@ -152,6 +181,15 @@ export function buildViewFromInput(
     depth: rec.depth,
     mstApprox: rec.mstApprox,
     confidencePercent: toPercent(rec.confidence),
+    capPercent: toPercent(OVERALL_MAX_UNCALIBRATED),
+    undertoneScore: undertoneScore ?? BUCKET_CENTRE[rec.undertone],
+    bestMetals:
+      uncertain || rec.undertone === "neutral"
+        ? []
+        : rec.metals
+            .filter((m) => m.tier === "best")
+            .slice(0, BEST_LINE_MAX)
+            .map((m) => m.id),
     skinHex: rgbToHex(labToSrgb(skin)),
     mstSteps: DEPTH_SCALE.length,
     summaryKey: uncertain ? null : rec.summaryKey,

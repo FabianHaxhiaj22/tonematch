@@ -11,18 +11,23 @@
     "steps": {
       "label": "Hapat",
       "photo": "Fotoja",
-      "questions": "Pyetjet",
+      "refine": "Saktëso",
       "result": "Rezultati"
     }
   },
   "quiz": {
-    "title": "Disa pyetje të shpejta",
+    "title": "Saktëso rezultatin",
     "intro": "Vetëm 4 pyetje. Nëse nuk e di përgjigjen, zgjidh „Nuk e di” dhe ajo pyetje nuk do të llogaritet.",
     "privacy": "Përgjigjet e tua mbeten vetëm në këtë faqe.",
     "progress": "Pyetja {current} nga {total}",
     "back": "Mbrapa",
     "next": "Vazhdo",
     "finish": "Shiko përgjigjet",
+    "reading": {
+      "label": "Rezultati deri tani",
+      "confidence": "Besueshmëria {value}%",
+      "needPhoto": "Shfaqet pas fotos"
+    },
     "questions": {
       "veins": {
         "prompt": "Shiko venat në pjesën e brendshme të kyçit të dorës. Ato duken…",
@@ -63,7 +68,7 @@
       "seeResults": "Shiko rezultatet",
       "needPhoto": "Për rezultatet duhet edhe një foto. Përgjigjet e tua ruhen."
     },
-    "eyebrow": "Hapi 2 · Pyetjet"
+    "eyebrow": "Hapi 2 · Saktëso"
   },
   "undertone": {
     "cool": "I ftohtë",
@@ -218,6 +223,18 @@
     "eyebrow": "Hapi 3 · Rezultati yt",
     "uncertainTitle": "Të dyja mund të të rrinë mirë",
     "reading": "Nëntoni sipas analizës: {undertone}",
+    "best": {
+      "one": "{metals} të rri më mirë",
+      "many": "{metals} të rrinë më mirë",
+      "balanced": "Të rrinë mirë si tonet e arit, ashtu edhe ato të argjendit, dhe metalet e kombinuara shkëlqejnë"
+    },
+    "boxes": {
+      "undertone": "Nëntoni",
+      "depth": "Thellësia"
+    },
+    "dial": {
+      "caption": "Bazuar në foton dhe përgjigjet e tua."
+    },
     "skin": {
       "label": "Lëkura jote, siç duket në foto",
       "approx": "Ngjyrat në ekran janë të përafërta."
@@ -233,7 +250,8 @@
       "label": "Besueshmëria",
       "value": "{value}%",
       "hint": "Sa të sigurt jemi, bazuar në foton dhe përgjigjet e tua.",
-      "calibrated": "Ngjyrat u korrigjuan me ndihmën e fletës së bardhë."
+      "calibrated": "Ngjyrat u korrigjuan me ndihmën e fletës së bardhë.",
+      "cap": "Deri në {max}% pa kalibrim me fletë të bardhë."
     },
     "metals": {
       "title": "Metalet për ty"

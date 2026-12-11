@@ -83,8 +83,11 @@ describe("ResultsPage: a confident warm result", () => {
 
   it("leads with the undertone and depth, the skin swatch and the approximate MST", () => {
     renderPage();
-    expect(headingParts()).toEqual({ undertone: "Warm", depth: "·, Medium" });
-    expect(h1()).toHaveAccessibleName(/^Warm ?, Medium$/);
+    expect(headingParts()).toEqual({ undertone: "Warm undertone", depth: "·, Medium skin" });
+    expect(h1()).toHaveAccessibleName(/^Warm undertone ?, Medium skin$/);
+    expect(screen.getByTestId("best-line")).toHaveTextContent(
+      "Yellow gold & rose gold suit you best",
+    );
     expect(screen.getByText("Your skin, as sampled")).toBeInTheDocument();
     expect(screen.getByText("Colours on screen are approximate.")).toBeInTheDocument();
     expect(
@@ -128,11 +131,27 @@ describe("ResultsPage: a confident warm result", () => {
     expect(licence).toHaveAttribute("rel", "license");
   });
 
-  it("shows the confidence as a percentage, with the bar at that value", () => {
+  it("shows three summary boxes: undertone dial, confidence ring with the cap note, depth", () => {
     renderPage();
-    expect(screen.getByText("Confidence")).toBeInTheDocument();
-    expect(screen.getByText("85%")).toBeInTheDocument();
+    const view = buildResultsView(WARM_SKIN, all("warm"), loadRecommendData());
+    const undertone = screen.getByRole("region", { name: "Undertone" });
+    expect(within(undertone).getByTestId("undertone-dial")).toHaveAttribute(
+      "data-score",
+      view.undertoneScore.toFixed(3),
+    );
+    expect(
+      within(undertone).getByText("Based on your photo and your answers."),
+    ).toBeInTheDocument();
+    const confidence = screen.getByRole("region", { name: "Confidence" });
+    expect(within(confidence).getByText("85%")).toBeInTheDocument();
     expect(main().querySelector("[data-percent]")).toHaveAttribute("data-percent", "85");
+    expect(
+      within(confidence).getByText("Up to 85% without white-paper calibration."),
+    ).toBeInTheDocument();
+    const depth = screen.getByRole("region", { name: "Depth" });
+    expect(within(depth).getByText("Your skin, as sampled")).toBeInTheDocument();
+    expect(depth.querySelector("[data-mst-track]")).not.toBeNull();
+    expect(within(depth).getByRole("link", { name: "CC BY 4.0" })).toBeInTheDocument();
   });
 
   it("shows the one-line summary and no 'both can work' message", () => {
@@ -141,7 +160,7 @@ describe("ResultsPage: a confident warm result", () => {
     expect(screen.queryByTestId("lead-note")).toBeNull();
   });
 
-  it("lists metals by tier, each with a skin + metal swatch pair and a reason", () => {
+  it("lists metals by tier as spheres on the skin colour, each with its reason", () => {
     renderPage();
     const metals = screen.getByRole("region", { name: "Metals for you" });
     const tiers = within(metals).getAllByRole("heading", { level: 3 });
@@ -151,7 +170,14 @@ describe("ResultsPage: a confident warm result", () => {
     expect(
       within(yellow).getByText("Matches the way your skin tone leans, so it looks effortless."),
     ).toBeInTheDocument();
-    expect(yellow.querySelector('[data-swatch="#d4af37"]')).not.toBeNull();
+    expect(yellow.querySelector("[data-skin-disc]")).not.toBeNull();
+    const sphere = yellow.querySelector("[data-sphere] > span:last-child") as HTMLElement;
+    expect(sphere.style.background).toContain("rgb(212, 175, 55)"); // #d4af37, the data swatch
+    // "Best for you" spheres are larger than the other tiers.
+    const silver = metals.querySelector(
+      '[data-metal="silver"] [data-sphere] > span:last-child',
+    ) as HTMLElement;
+    expect(parseFloat(sphere.style.width)).toBeGreaterThan(parseFloat(silver.style.width));
   });
 
   it("puts the styles in one card per category, with finish advice", () => {
@@ -187,7 +213,7 @@ describe("ResultsPage: a confident warm result", () => {
 
   it("recomputes when an answer changes", () => {
     renderPage();
-    expect(headingParts().undertone).toBe("Warm");
+    expect(headingParts().undertone).toBe("Warm undertone");
     act(() => useQuizStore.setState({ answers: all("cool") }));
     expect(screen.getByText("Good to know")).toBeInTheDocument();
     expect(
@@ -203,7 +229,7 @@ describe("ResultsPage: low confidence", () => {
     renderPage();
     expect(h1()).toHaveTextContent("Both can work");
     expect(
-      screen.getByText("Undertone reading: Neutral, leaning cool · Medium"),
+      screen.getByText("Undertone reading: Neutral, leaning cool · Medium skin"),
     ).toBeInTheDocument();
     expect(screen.queryByTestId("profile-heading")).toBeNull();
   });
@@ -237,7 +263,8 @@ describe("ResultsPage in Albanian", () => {
     arrive(COOL_SKIN, all("cool"));
     act(() => useLocaleStore.getState().setLocale("sq"));
     renderPage();
-    expect(headingParts()).toEqual({ undertone: "I ftohtë", depth: "·, Mesatare" });
+    expect(headingParts()).toEqual({ undertone: "Nënton i ftohtë", depth: "·, Lëkurë mesatare" });
+    expect(screen.getByText("Deri në 85% pa kalibrim me fletë të bardhë.")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Metalet për ty" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Stile për t'i provuar" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Gurë të çmuar" })).toBeInTheDocument();

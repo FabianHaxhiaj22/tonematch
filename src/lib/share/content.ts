@@ -16,9 +16,12 @@ export type CardGem = { name: string; color: string };
 export type CardContent = {
   brand: string;
   eyebrow: string;
-  /** The undertone ("Warm"), or "Both can work" when uncertain. */
+  /** The undertone in plain words ("Warm undertone"), or "Both can work" when uncertain. */
   title: string;
-  /** The depth ("Medium"), or the undertone reading with the depth when uncertain. */
+  /**
+   * The skin in plain words ("Medium skin"), or, when uncertain, the undertone reading with it
+   * as on the results page ("Undertone reading: Neutral, leaning cool · Medium skin").
+   */
   subtitle: string;
   uncertain: boolean;
   skinHex: string;
@@ -35,16 +38,20 @@ export type CardContent = {
   disclaimer: string;
 };
 
-/** The card's content: up to CARD_MAX_METALS "best" metals and CARD_MAX_GEMS gemstones. */
+/**
+ * The card's content: up to CARD_MAX_METALS "best" metals and CARD_MAX_GEMS gemstones. The tone
+ * uses the plain wording (M7.5, D-043: tone.undertone.*, tone.depth.*), undertone on top and the
+ * skin below; the uncertain reading keeps the short undertone label, like the results page.
+ */
 export function cardContent(view: ResultsView, t: Translate): CardContent {
-  const undertone = t(`undertone.${view.undertone}`);
-  const depth = t(`depth.${view.depth}`);
+  const depth = t(`tone.depth.${view.depth}`);
+  const reading = t("results.reading", { undertone: t(`undertone.${view.undertone}`) });
   const best = view.metalTiers.find((tier) => tier.tier === "best")?.metals ?? [];
   return {
     brand: t("common.brand"),
     eyebrow: t("share.card.eyebrow"),
-    title: view.uncertain ? t("results.uncertainTitle") : undertone,
-    subtitle: view.uncertain ? `${t("results.reading", { undertone })} · ${depth}` : depth,
+    title: view.uncertain ? t("results.uncertainTitle") : t(`tone.undertone.${view.undertone}`),
+    subtitle: view.uncertain ? `${reading} · ${depth}` : depth,
     uncertain: view.uncertain,
     skinHex: view.skinHex,
     skinLabel: t("results.skin.label"),

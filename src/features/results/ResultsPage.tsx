@@ -8,7 +8,7 @@ import { MotionRoot } from "@/components/motion/MotionRoot";
 import { BUTTON_TEXT } from "@/components/ui/buttons";
 import { RememberResult } from "@/features/saved/RememberResult";
 import { useT } from "@/i18n/useT";
-import { buildViewFromInput, resultInput } from "@/lib/results";
+import { buildViewFromInput, liveInput } from "@/lib/results";
 import { toSavedContent } from "@/lib/saved";
 import { selectSummary, useAnalysisStore } from "@/store/analysis";
 import { useFlowStore } from "@/store/flow";
@@ -32,9 +32,9 @@ export function ResultsPage() {
   const startOver = useFlowStore((s) => s.startOver);
   const result = useMemo(() => {
     if (!summary) return null;
-    const input = resultInput(summary, answers);
+    const { input, undertoneScore } = liveInput(summary, answers);
     return {
-      view: buildViewFromInput(input, summary.skin, RECOMMEND_DATA),
+      view: buildViewFromInput(input, summary.skin, RECOMMEND_DATA, undertoneScore),
       saved: toSavedContent(input, summary.skin, answers),
     };
   }, [summary, answers]);

@@ -55,8 +55,19 @@ test.describe("full flow: upload → analysis → quiz → results", () => {
     // Profile
     const heading = page.getByTestId("profile-heading").filter({ visible: true });
     await expect(heading.locator("> span").first()).toHaveText(
-      /^(Cool|Neutral|Warm|Neutral, leaning (cool|warm))$/,
+      /^(Cool|Neutral|Warm) undertone(, leaning (cool|warm))?$/,
     );
+    await expect(page.getByTestId("best-line").filter({ visible: true })).toHaveText(
+      /suit(s)? you best$|both suit you/,
+    );
+    // The three summary boxes (M7.5).
+    for (const name of ["Undertone", "Confidence", "Depth"]) {
+      await expect(page.getByRole("region", { name, exact: true })).toBeVisible();
+    }
+    const dialScore = Number(await page.getByTestId("undertone-dial").getAttribute("data-score"));
+    expect(dialScore).toBeGreaterThanOrEqual(-1);
+    expect(dialScore).toBeLessThanOrEqual(1);
+    await expect(page.getByText(/^Up to 85% without white-paper calibration.$/)).toBeVisible();
     await expect(page.locator("[data-mst-track] > span")).toHaveCount(10);
     await expect(page.locator("[data-mst-track] > [data-current]")).toHaveCount(1);
     await expect(page.getByText("Your skin, as sampled")).toBeVisible();
@@ -68,11 +79,12 @@ test.describe("full flow: upload → analysis → quiz → results", () => {
     const percent = await page.locator("[data-percent]").getAttribute("data-percent");
     await expect(page.getByText(`${percent}%`, { exact: true })).toBeVisible();
 
-    // Summary, metals with swatch pairs, styles in four cards, gemstones
+    // Summary, metals as spheres on the skin colour, styles in four cards, gemstones
     const metals = page.getByRole("region", { name: "Metals for you" });
     await expect(metals.getByRole("heading", { name: "Best for you" })).toBeVisible();
     expect(await metals.locator("[data-metal]").count()).toBe(7);
-    expect(await metals.locator("[data-swatch]").count()).toBe(7);
+    expect(await metals.locator("[data-sphere]").count()).toBe(7);
+    expect(await metals.locator("[data-skin-disc]").count()).toBe(7);
     const cards = page.getByRole("region", { name: "Styles to try" }).locator("[data-category]");
     await expect(cards).toHaveCount(4);
     await expect(
@@ -92,7 +104,7 @@ test.describe("full flow: upload → analysis → quiz → results", () => {
     // The step indicator leads back to the questions with the answers kept.
     await page
       .getByRole("navigation", { name: "Steps" })
-      .getByRole("link", { name: "2. Questions" })
+      .getByRole("link", { name: "2. Refine" })
       .click();
     await expect(page).toHaveURL("/quiz");
     await expect(page.getByText("Golden or peachy")).toBeVisible();
@@ -124,6 +136,40 @@ test.describe("full flow: upload → analysis → quiz → results", () => {
     expect(reasons).toHaveLength(7);
     expect(new Set(reasons).size).toBe(reasons.length);
     await axe(page);
+  });
+
+  test("refine: 'Reading now' follows the answers and matches the results page", async ({
+    page,
+  }) => {
+    await analysePhoto(page);
+    const reading = page.getByTestId("reading-now").filter({ visible: true });
+    const pearls = page.getByTestId("pearl-chain").filter({ visible: true });
+    // Before any answer: the photo's own reading.
+    await expect(reading).toContainText(/^Reading now.+Confidence \d+%$/);
+    await expect(pearls.locator("[data-done]")).toHaveCount(0);
+    const before = await reading.textContent();
+
+    for (const [i, label] of WARM.entries()) {
+      await page.getByRole("radio", { name: label, exact: true }).check();
+      // Choosing marks the card but never moves on by itself (WCAG 2.2 3.2.2).
+      await expect(
+        page.getByRole("group", { name: new RegExp(`Question ${i + 1} of 4`) }),
+      ).toBeVisible();
+      await expect(pearls.locator("[data-done]")).toHaveCount(i + 1);
+      await page.getByRole("button", { name: i === 3 ? "See my answers" : "Next" }).click();
+    }
+    await expect(page.getByRole("heading", { name: "Your answers" })).toBeFocused();
+    // Four agreeing answers change the reading (they add confidence).
+    await expect(reading).not.toHaveText(before!);
+    const [, label, percent] = (await reading.textContent())!.match(
+      /^Reading now(.+?)Confidence (\d+)%$/,
+    )!;
+
+    await page.getByRole("link", { name: "See my results" }).click();
+    await expect(page.locator("[data-percent]")).toHaveAttribute("data-percent", percent!);
+    await expect(page.getByTestId("profile-heading").filter({ visible: true })).toContainText(
+      label!.trim(),
+    );
   });
 });
 
@@ -176,32 +222,20 @@ test.describe("layout", () => {
     expect([...seen].sort()).toEqual([false, true]); // both layouts were checked
   });
 
-  test("on desktop the profile stays in view beside the metals", async ({ page }) => {
+  test("the three summary boxes sit side by side on desktop and stack on phones", async ({
+    page,
+  }) => {
+    await reachResults(page);
+    const tops = () =>
+      Promise.all(
+        ["box-undertone", "box-confidence", "box-depth"].map(async (id) =>
+          Math.round((await page.getByTestId(id).filter({ visible: true }).boundingBox())!.y),
+        ),
+      );
     await page.setViewportSize({ width: 1440, height: 900 });
-    await reachResults(page);
-    const profile = page
-      .getByTestId("profile-heading")
-      .filter({ visible: true })
-      .locator("xpath=..");
-    // Scroll 200 px past where the profile starts (it sticks 32 px from the top; at the very end
-    // of the metals it scrolls away with its row, as sticky elements do).
-    const metalsTitle = page.getByRole("heading", { name: "Metals for you" });
-    const before = (await metalsTitle.boundingBox())!.y;
-    const start = await profile.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
-    await page.evaluate((y) => window.scrollTo(0, y), start + 200);
-    await expect.poll(async () => Math.round((await profile.boundingBox())!.y)).toBe(32);
-    // …while the metals column scrolled on.
-    expect((await metalsTitle.boundingBox())!.y).toBeLessThan(before - 200);
-  });
-
-  test("on a short window the profile scrolls normally (not sticky)", async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 700 });
-    await reachResults(page);
-    const profile = page
-      .getByTestId("profile-heading")
-      .filter({ visible: true })
-      .locator("xpath=..");
-    expect(await profile.evaluate((el) => getComputedStyle(el).position)).toBe("static");
+    await expect.poll(async () => new Set(await tops()).size).toBe(1);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(async () => new Set(await tops()).size).toBe(3);
   });
 });
 
@@ -233,6 +267,20 @@ test.describe("accessibility", () => {
     await analysePhoto(page);
     await answerQuiz(page, WARM);
     await expect(page.getByRole("link", { name: "See my results" })).toBeVisible();
+    await axe(page);
+  });
+
+  test("a refine question with its reading has no axe violations in light, dark and Albanian", async ({
+    page,
+  }) => {
+    await analysePhoto(page);
+    await page.getByRole("radio", { name: WARM[0], exact: true }).check();
+    await axe(page);
+    await chooseTheme(page, "Dark");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await axe(page);
+    await page.getByRole("button", { name: /Shqip/ }).click();
+    await expect(h1(page)).toHaveText("Saktëso rezultatin");
     await axe(page);
   });
 });
@@ -290,44 +338,53 @@ test.describe("without an analysis", () => {
 
 test.describe("motion", () => {
   /**
-   * Record the confidence fill's first inline width as soon as the results render (before any
-   * animation frame), then the settled one.
+   * Record the confidence ring's first stroke-dashoffset as soon as it renders (before any
+   * animation frame). The ring is empty at the circumference and full at 0.
    */
-  async function watchFill(page: Page) {
+  async function watchRing(page: Page) {
     await page.evaluate(() => {
-      const w = window as unknown as { __fill?: string[] };
-      w.__fill = [];
+      const w = window as unknown as { __ring?: number[] };
+      w.__ring = [];
       new MutationObserver(() => {
-        const fill = document.querySelector<HTMLElement>("[data-percent] > div");
-        if (fill && w.__fill!.length === 0) w.__fill!.push(fill.style.width);
+        const ring = document.querySelector<SVGCircleElement>('[data-testid="confidence-ring"]');
+        if (ring && w.__ring!.length === 0) {
+          w.__ring!.push(parseFloat(getComputedStyle(ring).strokeDashoffset));
+        }
       }).observe(document.body, { childList: true, subtree: true });
     });
   }
-  const firstWidth = (page: Page) =>
-    page.evaluate(() => (window as unknown as { __fill: string[] }).__fill[0]);
+  const ringState = (page: Page) =>
+    page.evaluate(() => {
+      const ring = document.querySelector<SVGCircleElement>('[data-testid="confidence-ring"]')!;
+      const circumference = 2 * Math.PI * ring.r.baseVal.value;
+      const percent = Number(ring.dataset.percent);
+      return {
+        first: (window as unknown as { __ring: number[] }).__ring[0]!,
+        now: parseFloat(getComputedStyle(ring).strokeDashoffset),
+        empty: circumference,
+        full: circumference * (1 - percent / 100),
+      };
+    });
 
-  test("sections reveal in sequence and the confidence bar fills from 0", async ({ page }) => {
+  test("the boxes reveal and the confidence ring fills from empty", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await analysePhoto(page);
     await answerQuiz(page, WARM);
-    await watchFill(page);
+    await watchRing(page);
     await page.getByRole("link", { name: "See my results" }).click();
     await expect(page.getByRole("heading", { name: "Metals for you" })).toBeVisible();
-    expect(await firstWidth(page)).toBe("0%");
-    const percent = await page.locator("[data-percent]").getAttribute("data-percent");
-    await expect(page.locator("[data-percent] > div")).toHaveAttribute(
-      "style",
-      new RegExp(`width: ${percent}%`),
-    );
+    const r = await ringState(page);
+    expect(r.first).toBeCloseTo(r.empty, 0);
+    await expect.poll(async () => Math.round((await ringState(page)).now)).toBe(Math.round(r.full));
   });
 
-  test("with reduced motion the bar is drawn at its value straight away", async ({ page }) => {
+  test("with reduced motion the ring is drawn at its value straight away", async ({ page }) => {
     await analysePhoto(page);
     await answerQuiz(page, WARM);
-    await watchFill(page);
+    await watchRing(page);
     await page.getByRole("link", { name: "See my results" }).click();
     await expect(page.getByRole("heading", { name: "Metals for you" })).toBeVisible();
-    const percent = await page.locator("[data-percent]").getAttribute("data-percent");
-    expect(await firstWidth(page)).toBe(`${percent}%`);
+    const r = await ringState(page);
+    expect(r.first).toBeCloseTo(r.full, 0);
   });
 });
