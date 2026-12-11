@@ -42,9 +42,9 @@ describe("Remember this result", () => {
     arrive();
     render(<ResultsPage />);
     expect(rememberButton()).toBeInTheDocument();
-    expect(
-      screen.getByText(/Saves the numbers only \(never your photo\) in this browser\./),
-    ).toHaveTextContent("Keeps your 20 most recent.");
+    expect(screen.getByText(/Never saves your photo\./)).toHaveTextContent(
+      "Keeps your 20 most recent.",
+    );
     expect(localStorage.length).toBe(0);
   });
 

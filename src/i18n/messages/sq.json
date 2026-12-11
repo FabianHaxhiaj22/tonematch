@@ -308,7 +308,7 @@
   "saved": {
     "remember": {
       "action": "Ruaje këtë rezultat",
-      "note": "Ruhen vetëm numrat, jo fotoja jote, në këtë shfletues.",
+      "note": "Nuk e ruan kurrë foton tënde.",
       "limit": "Mbahen {max} rezultatet më të fundit.",
       "done": "U ruajt në këtë shfletues",
       "open": "Shiko rezultatet e ruajtura",
@@ -802,7 +802,7 @@
       },
       "saved": {
         "q": "Çfarë ruhet dhe ku?",
-        "a": "Asgjë, përveç nëse zgjedh ta ruash. Nëse zgjedh “Ruaje këtë rezultat”, numrat e tij, jo fotoja, ruhen në këtë shfletues, në këtë pajisje, deri në {max} rezultatet më të fundit. Nëse zgjedh temën E çelët ose E errët, mbahet mend edhe kjo zgjedhje. Asgjë nuk ruhet në një server dhe nuk ka llogari."
+        "a": "Asgjë, përveç nëse zgjedh ta ruash. Nëse zgjedh “Ruaje këtë rezultat”, rezultati, jo fotoja, ruhet në këtë shfletues, në këtë pajisje, deri në {max} rezultatet më të fundit. Nëse zgjedh temën E çelët ose E errët, mbahet mend edhe kjo zgjedhje. Asgjë nuk ruhet në një server dhe nuk ka llogari."
       },
       "delete": {
         "q": "Si i fshij rezultatet e ruajtura?",
