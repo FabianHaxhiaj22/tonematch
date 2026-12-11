@@ -136,7 +136,7 @@ Design responses to these:
 ```
 
 - MediaPipe runs in a **Web Worker** so the UI thread doesn't freeze. Since M6b-1 the worker does all pixel work (decode with EXIF orientation, downscale to a 1600 px long side, landmarks, quality gate, skin sampling) and returns numbers only; the page never reads the photo's pixels (D-038).
-- The photo (File, object URL, bitmap, pixels) is released when the photo step ends: at once for a blocked or unreadable photo, otherwise when the optional white-paper step is used or skipped, another photo is chosen, or the user is anywhere but `/analyze` (M7, D-042); only the numeric result stays, in memory. The worker also answers `preview` (a small camera frame → the codes behind a live hint) and `calibrate` (the held photo + a tapped point → the white patch and a calibrated summary); both return numbers only. Nothing goes to `localStorage` except optional numeric results if the user clicks "Remember this result", and the colour-theme preference once the user picks Light or Dark (D-037).
+- The photo (File, object URL, bitmap, pixels) is released when the photo step ends: at once for a blocked or unreadable photo, otherwise when the optional white-paper step is used or skipped, another photo is chosen, or the user is anywhere but `/analyze` (M7, D-042); only the numeric result stays, in memory. The worker also answers `preview` (a small camera frame → the codes behind a live hint) and `calibrate` (the held photo + a tapped point → the white patch and a calibrated summary); both return numbers only. For the scan panel (M7.5b, D-043) `analyse` also posts a `scan` message once exactly one face is found (the 478 landmark positions, the mesh lines from MediaPipe's tessellation and the clipped region outlines, as fractions of the photo) and adds `readings` to its result (per region the median colour, the kept-pixel count and up to 24 sampled colours; head yaw/pitch; background cast strength). They live in `src/store/scan.ts` (memory only) and are cleared in `clearPhoto`, together with the photo; they never reach saved results, the share card, storage, the console or the network. The page draws lines over the `<img>` on a canvas and still never reads pixels. Nothing goes to `localStorage` except optional numeric results if the user clicks "Remember this result", and the colour-theme preference once the user picks Light or Dark (D-037).
 - **Saved results** (M6c, D-040): key `tm-results`, a JSON array (newest first, at most `MAX_SAVED` = 20; a 21st save drops the oldest). Each entry is exactly `{ v: 1, id, savedAt (ISO), undertone, depth, mstApprox (1–10, from the depth's row), confidence (0–1), skin: { L, a, b }, answers (the four quiz enums, unanswered left out), notes (M4 note codes) }`, validated with a strict Zod schema on **every read** (`src/lib/saved`); invalid, corrupt or other-version entries are skipped and dropped on the next write. Nothing that could hold an image is accepted. Opening a saved result runs `recommend()` again from these numbers (`buildViewFromInput`), so it shows what the live result showed. Blocked or full storage: saving reports it and never throws.
 
 ---
@@ -308,7 +308,7 @@ type Recommendation = {
 │   ├── features/landing/      # landing page sections: hero + face card (MeshScan, scan/ canvas: prototype A's story frame), light table, how it works, privacy promise (M7.5)
 │   ├── features/content/      # /about, /guide, /faq, /contact: page shell, PageMeta (localised title), config (contact address, FAQ groups) (M6d)
 │   ├── features/photo/        # PhotoPicker (upload + drop) and photo tips, shared by landing and /analyze
-│   ├── features/analyze/      # photo step, status, quality report, white-paper step (CalibrationStep, M7), runAnalysis.ts (outside React); landmarkerClient.ts (worker wrapper)
+│   ├── features/analyze/      # photo step, quality report, white-paper step (CalibrationStep, M7), runAnalysis.ts (outside React); landmarkerClient.ts (worker wrapper); scan/ (the live scan panel, overlay and readings card, M7.5b)
 │   ├── features/camera/       # CameraCapture: "Take a photo", live view, oval guide, live hints, capture (M7, D-042)
 │   ├── features/results/      # results page (view, swatches, confidence bar, "start with a photo"); try-on (Phase 2)
 │   ├── features/share/        # share card: ShareCard.tsx (Story/Square, preview, Download, Share) and drawCard.ts (canvas painter) (M6c)
@@ -323,6 +323,7 @@ type Recommendation = {
 │   ├── lib/content/           # unfinished-copy markers: findPlaceholders, used by content:check (pure, D-041)
 │   ├── lib/guide/             # guide helpers: gemstone palettes from affinity, depth bands from the depth table (pure, D-041)
 │   ├── lib/mannequin/         # the landing mannequin: seeded synthetic face, Delaunay mesh, reveal order (pure, M7.5, from prototype A)
+│   ├── lib/scan/              # scan panel: stages and steps, timeline, mesh reveal, fit, readings, log lines, factor labels, a*b* plot, photo reading (pure, M7.5b, D-043)
 │   ├── lib/landing/           # landing demos: illustrative tones, readings with the app's own rules, the plain tone sentence (pure, M7.5, D-043)
 │   ├── lib/image/             # photo file checks: format sniffing (JPEG/PNG/WebP, HEIC detection), size limit, analysis size (pure, D-035)
 │   ├── lib/camera/            # camera constraints, error classes, live-hint rules and pacing, the preview-frame check (pure, M7, D-042)
@@ -330,11 +331,12 @@ type Recommendation = {
 │   ├── workers/landmarker.worker.ts   # + landmarker.protocol.ts (message types)
 │   ├── data/                  # metals/styles/gemstones/copy JSON
 │   ├── i18n/                  # next-intl config + messages/en.json, messages/sq.json
-│   ├── store/                 # zustand stores: flow (photo, in memory), analysis (numbers only), quiz, locale
+│   ├── store/                 # zustand stores: flow (photo, in memory), analysis (numbers only), scan (scan panel numbers, cleared with the photo; M7.5b), quiz, locale
 │   └── proxy.ts               # next-intl locale routing (Next.js 16 name for middleware.ts)
 ├── tests/
 │   ├── unit/
 │   ├── e2e/
+│   ├── perf/                  # report-only checks, local only (`pnpm perf:scan`; never in CI)
 │   └── fixtures/              # synthetic + openly licensed test images, listed in SOURCES.md (see §11)
 ├── CLAUDE.md                  # short summary of §15 for Claude Code; points to this spec
 ├── AGENTS.md                  # added by Next.js: points agents to node_modules/next/dist/docs/
@@ -438,7 +440,7 @@ Weekly npm + GitHub Actions updates, grouped (minor/patch together), separate PR
 - **Calibration set (manual, outside CI):** the user collects consenting volunteers' results (photo stays on device; only record numbers + self-reported undertone) to tune thresholds. Log results in `docs/CALIBRATION.md`.
 - **E2E (Playwright):** upload fixture → quiz → results; camera permission denied path; quality-gate warnings; locale switch; share card download.
 - **Accessibility:** `@axe-core/playwright` on every page.
-- **Performance:** Lighthouse CI budget (LCP < 2.5 s on landing, model lazy-loaded only on `/analyze`).
+- **Performance:** Lighthouse CI budget (LCP < 2.5 s on landing, model lazy-loaded only on `/analyze`). Frame times on `/analyze` while the scan panel plays, with 4× CPU throttling: `pnpm perf:scan`, **report only** (prints median / p95, never fails, not in CI: a timing gate would flake on shared runners, cf. R-008).
 
 ---
 
@@ -472,6 +474,7 @@ Weekly npm + GitHub Actions updates, grouped (minor/patch together), separate PR
 - Landing (M7.5, rev. 3): the hero pairs the promise and upload with prototype A's face card, kept exactly as the owners chose it: an abstract mannequin with closed eyes in an arched frame, a gold mesh drawing in behind a scan line, a counter to 478 and "478 points map your face" (a canvas; it plays once when in view, and is drawn finished with reduced motion). The second section is the light table: two sliders recolour a skin-coloured surface, the metal spheres that suit it rise into the light, and the full ranking reorders. No ring artwork on the landing. Both demos are illustrations; a real result comes from the user's photo and quiz.
 - Photo guide: shown as "Tips for a good photo" next to the upload (landing and `/analyze`) rather than a separate screen before it (D-034); the guide page repeats the tips. M7 adds one tip: hold a plain sheet of white paper next to your face.
 - Camera (M7, D-042): "Use your camera" under the upload on `/analyze` (not on the landing page). Live view mirrored for front cameras, an oval face guide, one live hint at a time (fit your face in the oval · only one face · move closer · move back · centre your face · too dark · too bright · face the window · look straight · looks good), steadied over two checks so it doesn't flicker; capture, switch camera (two or more cameras) and close. Errors (blocked, no camera, in use, not supported) say what to do and point to the upload.
+- Scan panel (M7.5b, D-043): while `/analyze` analyses the photo, prototype B's panel on the night surface: the steps (real worker stages: preparing, loading the tool on a first visit, finding the face, checking, sampling, reading) with a live log from real numbers; the user's photo with the face mesh drawing in and the three sampled regions lighting up; the region colours, an a\*b\* plot of the sampled colours with the neutral hue line, the photo-only undertone dial, the approximate MST position with the credit, and what lowers the photo confidence. Each step lasts at least a short minimum (about 2.5 s in all, `src/lib/scan/config.ts`) and never holds a result back longer; "Skip animation" jumps to the end. With reduced motion the steps still advance but nothing tweens. A blocked photo goes straight to its report (the photo is released at once). After the scan, while the photo is held, a readings card sits above the warnings report and the white-paper step, and re-settles on the calibrated numbers.
 - White-paper step (M7): see §6.3. Keyboard: the photo is one button; arrow keys move the marker by 4%, Enter or Space checks it. Rejections are friendly ("That's your face", too dark, glare, not paper). The results page says "Colours corrected with white paper." under the confidence when it was used.
 - Content pages (M6d, D-041): `/about` (who we are, why, how it works, privacy first, AI-assisted development; bios, photos and links are placeholders), `/guide` "Metals & undertones" (undertone and its limits, depth and MST with the CC BY credit, every metal and gemstone from the data, how to read a result, photo tips), `/faq` (native `<details>`, grouped under h2 headings) and `/contact` (a `mailto:` link only: no form, no third party). No reviews or testimonials.
 - Navigation (M6d): the header links Guide · About · FAQ (`aria-current="page"` on the current one); below 768 px they move into a Menu button (`aria-expanded`, Escape closes and returns focus, closes on a link, a tap outside, focus leaving or any route change). The footer links About · Guide · FAQ · Contact · My results; Privacy joins in M8. The landing page's "How it works" links to `/guide`.
@@ -583,6 +586,7 @@ NEXT_PUBLIC_ANALYTICS_PROVIDER=none  # none | vercel | plausible
 | `typecheck` | `next typegen && tsc --noEmit` (generates route types first) |
 | `test` / `test:watch` / `test:coverage` | Vitest |
 | `e2e` | Playwright |
+| `perf:scan` | Report-only frame times on `/analyze` during the scan panel, 4× CPU throttling (`playwright.perf.config.ts`, `tests/perf/`; local only, never in CI) |
 | `validate:data` | Zod-validate `src/data/*.json` |
 | `content:check` | List every unfinished-copy placeholder (`⟦…⟧`) under `src/`: message files by key, other files by line. `--strict` exits 1 while any remain (M9 release checklist, D-041) |
 | `models:fetch` | Copy the MediaPipe WASM files from the pinned `@mediapipe/tasks-vision` package in `node_modules` into `public/models/<version>/`, download only `face_landmarker.task` from a pinned (versioned) URL, and verify SHA-256 checksums. `<version>` is the package version plus the model hash (D-038), so `/models/*` can be cached as immutable; older folders are removed. Skips work when the files already match. `public/models/` is gitignored. |

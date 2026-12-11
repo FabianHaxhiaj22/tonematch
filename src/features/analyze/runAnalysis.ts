@@ -12,15 +12,21 @@
 import type { CalibrationOutcome, CalibrationPoint } from "@/lib/analysis/calibration";
 import type { PhotoSummary } from "@/lib/analysis/score";
 import type { PreviewCheck } from "@/lib/camera";
+import type { ScanGeometry } from "@/lib/scan/geometry";
 import { useAnalysisStore } from "@/store/analysis";
 import { useFlowStore, type FlowPhoto } from "@/store/flow";
+import { useScanStore } from "@/store/scan";
 import type { AnalysisStage } from "@/workers/landmarker.protocol";
 import { SLOW_LOAD_MS } from "./config";
 import { LandmarkerClient, LandmarkerError, type AnalysisResult } from "./landmarkerClient";
 
 /** What the photo step needs from the worker client (a fake in unit tests). */
 export type Analyser = {
-  analyse: (photo: Blob, onProgress: (stage: AnalysisStage) => void) => Promise<AnalysisResult>;
+  analyse: (
+    photo: Blob,
+    onProgress: (stage: AnalysisStage) => void,
+    onScan?: (geometry: ScanGeometry) => void,
+  ) => Promise<AnalysisResult>;
   /** Live camera hint for a small preview frame (M7). */
   preview: (frame: ImageBitmap) => Promise<PreviewCheck>;
   /** White-paper calibration of the held photo at a tapped point (M7). */
@@ -55,20 +61,30 @@ export async function runAnalysis(photo: FlowPhoto): Promise<void> {
   let slowTimer: ReturnType<typeof setTimeout> | undefined;
 
   analysis.start();
+  useScanStore.getState().start(performance.now());
   try {
-    const result = await getAnalyser().analyse(photo.file, (stage) => {
-      if (!current()) return;
-      useAnalysisStore.getState().setStage(stage);
-      clearTimeout(slowTimer);
-      if (stage === "loading-model") {
-        slowTimer = setTimeout(
-          () => current() && useAnalysisStore.getState().markSlow(),
-          SLOW_LOAD_MS,
-        );
-      }
-    });
+    const onScan = (geometry: ScanGeometry) => {
+      if (current()) useScanStore.getState().setGeometry(geometry);
+    };
+    const result = await getAnalyser().analyse(
+      photo.file,
+      (stage) => {
+        if (!current()) return;
+        useScanStore.getState().stage(stage, performance.now());
+        useAnalysisStore.getState().setStage(stage);
+        clearTimeout(slowTimer);
+        if (stage === "loading-model") {
+          slowTimer = setTimeout(
+            () => current() && useAnalysisStore.getState().markSlow(),
+            SLOW_LOAD_MS,
+          );
+        }
+      },
+      onScan,
+    );
     if (!current()) return;
-    const { analysis: outcome, width, height } = result;
+    const { analysis: outcome, width, height, readings } = result;
+    useScanStore.getState().finish(readings, performance.now());
     useAnalysisStore.getState().finish(outcome, { width, height });
     // A blocked photo is released now. A usable one stays for the optional white-paper step and
     // is released when that step ends (finishPhotoStep) or the user leaves /analyze (M7, D-042).
@@ -97,6 +113,7 @@ export function finishPhotoStep(calibrated?: PhotoSummary): void {
 export function retryAnalysis(): void {
   const photo = useFlowStore.getState().photo;
   if (!photo) return;
+  useScanStore.getState().clear();
   useAnalysisStore.getState().reset();
   void runAnalysis(photo);
 }

@@ -55,6 +55,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "e2e": "playwright test",
+    "perf:scan": "playwright test --config playwright.perf.config.ts",
     "validate:data": "tsx scripts/validate-data.ts",
     "content:check": "tsx scripts/content-check.ts",
     "models:fetch": "tsx scripts/fetch-models.ts",

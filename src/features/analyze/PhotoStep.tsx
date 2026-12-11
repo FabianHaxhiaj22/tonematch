@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { CONTAINER_NARROW } from "@/components/layout/container";
+import { CONTAINER, CONTAINER_NARROW } from "@/components/layout/container";
 import { FlowSteps } from "@/components/layout/FlowSteps";
 import { MotionRoot } from "@/components/motion/MotionRoot";
 import { Reveal } from "@/components/motion/Reveal";
@@ -16,10 +16,12 @@ import { useT } from "@/i18n/useT";
 import type { PhotoSummary } from "@/lib/analysis/score";
 import { useAnalysisStore, type AnalysisPhase } from "@/store/analysis";
 import { useFlowStore, type FlowPhoto } from "@/store/flow";
-import { AnalysisStatus } from "./AnalysisStatus";
+import { useScanStore } from "@/store/scan";
 import { CalibrationStep } from "./CalibrationStep";
 import { BlockedReport, CheckOutcome, DoneReport, WarningsReport } from "./QualityReport";
 import { finishPhotoStep, retryAnalysis, runAnalysis } from "./runAnalysis";
+import { ScanPanel } from "./scan/ScanPanel";
+import { ScanSummary } from "./scan/ScanReadings";
 
 /** What /analyze shows, from the photo (if still held) and the analysis phase. */
 type View =
@@ -33,7 +35,14 @@ type View =
   | { name: "calibrate"; photo: FlowPhoto; phase: Extract<AnalysisPhase, { status: "done" }> }
   | { name: "done"; phase: Extract<AnalysisPhase, { status: "done" }> };
 
-function viewFor(photo: FlowPhoto | null, phase: AnalysisPhase): View {
+/**
+ * `played`: the scan panel has finished (or was skipped). Until then a result with the photo
+ * still held keeps showing the panel (M7.5b), so the scan plays out before the report.
+ */
+function viewFor(photo: FlowPhoto | null, phase: AnalysisPhase, played: boolean): View {
+  if (photo && !played && (phase.status === "review" || phase.status === "done")) {
+    return { name: "analysing", photo, phase };
+  }
   switch (phase.status) {
     case "blocked":
       return { name: "blocked", phase };
@@ -50,7 +59,7 @@ function viewFor(photo: FlowPhoto | null, phase: AnalysisPhase): View {
 
 const TITLES: Record<View["name"], MessageKey> = {
   pick: "analyze.emptyTitle",
-  analysing: "analyze.title",
+  analysing: "analyze.scan.title",
   loadFailed: "analyze.failed.loadTitle",
   decodeFailed: "analyze.failed.decodeTitle",
   blocked: "analyze.report.blockedTitle",
@@ -73,7 +82,12 @@ export function PhotoStep() {
   const chooseAnother = useFlowStore((s) => s.chooseAnother);
   const phase = useAnalysisStore((s) => s.phase);
   const acceptWarnings = useAnalysisStore((s) => s.acceptWarnings);
-  const view = viewFor(photo, phase);
+  const played = useScanStore((s) => s.played);
+  const readings = useScanStore((s) => s.readings);
+  const view = viewFor(photo, phase, played);
+  // The calibrated summary while the white-paper step shows its before/after (M7.5b).
+  // Tied to the photo it belongs to, so another photo never shows an earlier preview.
+  const [preview, setPreview] = useState<{ url: string; summary: PhotoSummary } | null>(null);
 
   // Start analysing a newly chosen photo (runAnalysis ignores repeats while one is running).
   useEffect(() => {
@@ -110,7 +124,7 @@ export function PhotoStep() {
     <MotionRoot>
       <FlowSteps current="photo" />
       <div
-        className={`${CONTAINER_NARROW} py-12 md:py-20`}
+        className={`${view.name === "analysing" ? CONTAINER : CONTAINER_NARROW} py-12 md:py-20`}
         // The size the worker analysed (after EXIF orientation and downscaling), for e2e tests:
         // a sideways photo is still detected, so only the size shows orientation was applied.
         data-analysed-size={
@@ -138,20 +152,11 @@ export function PhotoStep() {
           )}
 
           {view.name === "analysing" && (
-            <>
-              {/* A blob: URL of the user's own file; next/image can't optimise it and needn't. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={view.photo.url}
-                alt={t("analyze.previewAlt")}
-                className="max-h-[50vh] w-auto max-w-full rounded-card border border-line bg-surface object-contain p-2"
-              />
-              {view.phase.status === "running" ? (
-                <AnalysisStatus stage={view.phase.stage} slow={view.phase.slow} />
-              ) : (
-                <AnalysisStatus stage="preparing" slow={false} />
-              )}
-            </>
+            <ScanPanel
+              photo={view.photo}
+              slow={view.phase.status === "running" && view.phase.slow}
+              summary={"summary" in view.phase ? view.phase.summary : null}
+            />
           )}
 
           {view.name === "loadFailed" && (
@@ -186,11 +191,17 @@ export function PhotoStep() {
             </>
           )}
 
+          {view.name === "review" && photo && (
+            <div className="mb-8">
+              <ScanSummary summary={view.phase.summary} readings={readings} />
+            </div>
+          )}
           {view.name === "review" && (
             <WarningsReport
               warnings={view.phase.warnings}
               onAnalyseAnyway={analyseAnyway}
               onChooseAnother={chooseAnother}
+              photoHeld={photo !== null}
             />
           )}
 
@@ -198,12 +209,21 @@ export function PhotoStep() {
             <>
               <CheckOutcome accepted={view.phase.warnings.length > 0} />
               <div className="mt-8">
+                <ScanSummary
+                  summary={preview?.url === view.photo.url ? preview.summary : view.phase.summary}
+                  readings={readings}
+                />
+              </div>
+              <div className="mt-8">
                 <CalibrationStep
                   photo={view.photo}
                   summary={view.phase.summary}
                   onUse={finish}
                   onSkip={() => finish()}
                   onChooseAnother={chooseAnother}
+                  onPreview={(summary) =>
+                    setPreview(summary ? { url: view.photo.url, summary } : null)
+                  }
                 />
               </div>
             </>

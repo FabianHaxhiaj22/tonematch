@@ -5,6 +5,8 @@ import type { PhotoSummary } from "@/lib/analysis/score";
 import type { PreviewCheck } from "@/lib/camera";
 import type { AnalysisResult } from "@/features/analyze/landmarkerClient";
 import type { Analyser } from "@/features/analyze/runAnalysis";
+import type { ScanGeometry } from "@/lib/scan/geometry";
+import type { ScanReadings } from "@/lib/scan/readings";
 import type { AnalysisStage } from "@/workers/landmarker.protocol";
 
 export const SUMMARY: PhotoSummary = {
@@ -47,10 +49,44 @@ export const SMALL_AND_DARK: PhotoAnalysis = {
 };
 export const NO_FACE: PhotoAnalysis = { kind: "blocked", reason: "NO_FACE" };
 
+/** A tiny scan drawing (M7.5b): three points, one triangle, one region. Numbers only. */
+export function geometry(): ScanGeometry {
+  return {
+    width: 1280,
+    height: 1600,
+    points: Float32Array.from([0.4, 0.3, 0.6, 0.3, 0.5, 0.6]),
+    edges: Uint16Array.from([0, 1, 1, 2, 0, 2]),
+    regions: {
+      forehead: Float32Array.from([0.45, 0.32, 0.55, 0.32, 0.5, 0.36]),
+      rightCheek: new Float32Array(0),
+      leftCheek: new Float32Array(0),
+    },
+  };
+}
+
+const lab = (L: number, a: number, b: number) => ({ L, a, b });
+
+/** Readings for the scan panel (M7.5b). */
+export const READINGS: ScanReadings = {
+  regions: {
+    forehead: { median: lab(63, 12, 19), kept: 2100, samples: [lab(62, 12, 18), lab(64, 13, 20)] },
+    rightCheek: { median: lab(61, 14, 19), kept: 1500, samples: [lab(61, 14, 19)] },
+    leftCheek: { median: lab(62, 13, 18), kept: 1400, samples: [lab(62, 13, 18)] },
+  },
+  angles: { yaw: 4.2, pitch: -3.1 },
+  castChroma: 2.4,
+};
+
 export type Call = {
   photo: Blob;
   progress: (stage: AnalysisStage) => void;
-  resolve: (analysis: PhotoAnalysis, size?: { width: number; height: number }) => void;
+  /** The worker's `scan` message (M7.5b). */
+  scan: (geometry: ScanGeometry) => void;
+  resolve: (
+    analysis: PhotoAnalysis,
+    size?: { width: number; height: number },
+    readings?: ScanReadings | null,
+  ) => void;
   reject: (err: Error) => void;
 };
 
@@ -77,12 +113,14 @@ export function fakeAnalyser(): {
   const previews: PreviewCall[] = [];
   const calibrations: CalibrateCall[] = [];
   const analyser: Analyser = {
-    analyse: (photo, progress) =>
+    analyse: (photo, progress, onScan) =>
       new Promise<AnalysisResult>((res, reject) => {
         calls.push({
           photo,
           progress,
-          resolve: (analysis, size = { width: 1280, height: 1600 }) => res({ analysis, ...size }),
+          scan: (g) => onScan?.(g),
+          resolve: (analysis, size = { width: 1280, height: 1600 }, readings = null) =>
+            res({ analysis, ...size, readings }),
           reject,
         });
       }),

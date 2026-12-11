@@ -423,7 +423,7 @@
     "privacy": {
       "eyebrow": "Premtimi i privatësisë",
       "title": "Fotoja jote mbetet te ti",
-      "body": "Analiza bëhet tërësisht në shfletuesin tënd. Asgjë nuk ngarkohet, nuk ruhet dhe nuk u jepet të tjerëve, dhe fotoja fshihet kur largohesh nga faqja.",
+      "body": "Analiza bëhet tërësisht në shfletuesin tënd. Asgjë nuk ngarkohet dhe nuk u jepet të tjerëve, asgjë nuk ruhet nëse nuk e zgjedh ti, dhe fotoja fshihet kur largohesh nga faqja.",
       "points": {
         "noUpload": {
           "title": "Pa ngarkim",
@@ -510,7 +510,9 @@
       "checking": "Po kontrollojmë foton",
       "download": "Shkarkohet vetëm një herë, rreth {size} MB. Shfletuesi e ruan për herë tjetër.",
       "slow": "Po zgjat më shumë se zakonisht. Me lidhje të ngadaltë, shkarkimi i parë mund të zgjasë një ose dy minuta.",
-      "onDevice": "E gjithë kjo ndodh në pajisjen tënde."
+      "onDevice": "E gjithë kjo ndodh në pajisjen tënde.",
+      "sampling": "Po marrim mostra nga faqet dhe balli",
+      "reading": "Po lexojmë nëntonin dhe thellësinë"
     },
     "report": {
       "blockedTitle": "Nuk mund ta përdorim këtë foto",
@@ -524,6 +526,7 @@
       "reviewChoice": "Mund ta analizosh gjithsesi, por rezultati do të jetë më pak i sigurt. Një foto e re zakonisht jep një përgjigje më të qartë.",
       "anyway": "Analizoje gjithsesi",
       "removedNote": "Fotoja jote u hoq nga kjo faqe. Ruhen vetëm rezultatet e kontrolleve.",
+      "heldNote": "Fotoja jote është ende vetëm në këtë pajisje. Hiqet kur përfundon ose anashkalon hapin me fletën e bardhë.",
       "issues": {
         "FACE_TOO_SMALL": {
           "title": "Fytyra jote duket e vogël në foto",
@@ -553,7 +556,7 @@
     },
     "done": {
       "title": "Fotoja jote u analizua dhe u hoq",
-      "body": "Ruhen vetëm disa numra ngjyrash, në këtë faqe. Fshihen kur fillon nga e para ose kur mbyll faqen.",
+      "body": "Ruhen vetëm numrat e ngjyrës së lëkurës dhe rezultatet e kontrolleve të fotos, në këtë faqe. Fshihen kur fillon nga e para, zgjedh një foto tjetër ose mbyll faqen.",
       "passed": "Fotoja kaloi të gjitha kontrollet.",
       "accepted": "Zgjodhe ta analizosh gjithsesi, ndaj rezultati do të jetë më pak i sigurt.",
       "calibrated": "Ngjyrat u korrigjuan me ndihmën e fletës së bardhë."
@@ -587,6 +590,60 @@
         "onFace": "Aty është fytyra jote. Prek fletën e bardhë.",
         "failed": "Nuk e kontrolluam dot atë pikë. Provo sërish, ose anashkaloje këtë hap."
       }
+    },
+    "scan": {
+      "title": "Po lexojmë ngjyrat e tua",
+      "label": "Skanimi i drejtpërdrejtë i fotos sate",
+      "progress": "Ecuria",
+      "skip": "Anashkalo animacionin",
+      "regions": {
+        "forehead": "Balli",
+        "rightCheek": "Faqja e djathtë",
+        "leftCheek": "Faqja e majtë"
+      },
+      "log": {
+        "size": "Fotoja gati · {width} × {height} px",
+        "face": "1 fytyrë · {count} pika të vendosura",
+        "angles": "Kthimi i kokës {yaw}° · animi {pitch}°",
+        "cast": "Nuanca e sfondit · forca {chroma}",
+        "castUnknown": "Nuanca e sfondit · shumë pak zona njëngjyrëshe për ta kontrolluar",
+        "forehead": "Balli · {count} piksele lëkure të përdorura",
+        "rightCheek": "Faqja e djathtë · {count} piksele lëkure të përdorura",
+        "leftCheek": "Faqja e majtë · {count} piksele lëkure të përdorura",
+        "lab": "Ngjyra e lëkurës · L* {L} · a* {a} · b* {b}",
+        "hue": "Toni {hue}° · vija neutrale në {neutral}°"
+      },
+      "plot": {
+        "title": "Ngjyrat e marra si mostër",
+        "caption": "Çdo pikë është një ngjyrë lëkure e marrë si mostër, rrethi tregon ngjyrën e mesme. Mbi vijë ngjyra duket më e ngrohtë, nën të më e ftohtë."
+      },
+      "dial": {
+        "title": "Nëntoni (vetëm nga fotoja)"
+      },
+      "mst": {
+        "title": "Thellësia"
+      },
+      "factors": {
+        "title": "Çfarë e ul besueshmërinë e fotos",
+        "none": "Asnjë: të gjitha kontrollet kaluan.",
+        "FACE_TOO_SMALL": "Fytyrë e vogël në foto",
+        "TOO_DARK": "Shumë e errët",
+        "TOO_BRIGHT": "Shumë e ndriçuar",
+        "COLOR_CAST": "Dritë me nuancë",
+        "BLURRY": "E turbullt",
+        "HEAD_TILTED": "Koka e kthyer ose e anuar",
+        "uncalibrated": "Pa fletë të bardhë",
+        "fewPixels": "Pak piksele lëkure",
+        "lowPixelRegion": "Një zonë me pak piksele lëkure",
+        "cheekImbalance": "Njëra faqe është kryesisht e fshehur",
+        "cheekDisagreement": "Faqet ndryshojnë në ngjyrë",
+        "unevenLighting": "Faqet kanë dritë të pabarabartë",
+        "cheekRedness": "Faqet më të kuqe se balli",
+        "other": "Një kontroll tjetër i fotos"
+      },
+      "confidence": "Besueshmëria e fotos",
+      "summaryTitle": "Leximi nga fotoja jote",
+      "readingText": "Leximi nga fotoja: {undertone}. Besueshmëria e fotos {percent}%."
     }
   },
   "meta": {
@@ -643,7 +700,7 @@
     },
     "privacy": {
       "title": "Privatësia në radhë të parë",
-      "body": "Analiza bëhet tërësisht në shfletuesin tënd. Fotoja jote nuk ngarkohet kurrë dhe hiqet nga faqja sapo mbaron analiza: mbeten vetëm disa numra ngjyrash, në atë faqe. Asgjë nuk ruhet, përveç nëse zgjedh “Ruaje këtë rezultat”, dhe atëherë ruhen vetëm ata numra, në shfletuesin tënd.",
+      "body": "Analiza bëhet tërësisht në shfletuesin tënd. Fotoja jote nuk ngarkohet kurrë. Hiqet nga faqja kur përfundon ose anashkalon hapin me fletën e bardhë, ose kur largohesh nga faqja: mbeten vetëm numrat e ngjyrës së lëkurës dhe rezultatet e kontrolleve të fotos, në atë faqe. Asgjë nuk ruhet, përveç nëse zgjedh “Ruaje këtë rezultat”, dhe atëherë ruhen vetëm numrat e rezultatit dhe përgjigjet e tua, në shfletuesin tënd.",
       "link": "Pyetjet për privatësinë"
     },
     "ai": {
@@ -741,7 +798,7 @@
     "items": {
       "photo": {
         "q": "A largohet fotoja ime nga pajisja?",
-        "a": "Jo. Analiza bëhet tërësisht në shfletuesin tënd, në pajisjen tënde. Fotoja nuk ngarkohet kurrë dhe hiqet nga faqja sapo mbaron analiza. Mbeten vetëm disa numra ngjyrash, në atë faqe të shfletuesit."
+        "a": "Jo. Analiza bëhet tërësisht në shfletuesin tënd, në pajisjen tënde. Fotoja nuk ngarkohet kurrë dhe hiqet nga faqja kur përfundon ose anashkalon hapin me fletën e bardhë, ose kur largohesh nga faqja. Mbeten vetëm numrat e ngjyrës së lëkurës dhe rezultatet e kontrolleve të fotos, në atë faqe të shfletuesit."
       },
       "saved": {
         "q": "Çfarë ruhet dhe ku?",

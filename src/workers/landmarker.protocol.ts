@@ -8,6 +8,11 @@ import type { CalibrationOutcome, CalibrationPoint } from "@/lib/analysis/calibr
 import type { FlatMatrix } from "@/lib/analysis/matrix";
 import type { PhotoAnalysis } from "@/lib/analysis/pipeline";
 import type { PreviewCheck } from "@/lib/camera";
+import type { AnalysisStage } from "@/lib/scan/steps";
+import type { ScanGeometry } from "@/lib/scan/geometry";
+import type { ScanReadings } from "@/lib/scan/readings";
+
+export { ANALYSIS_STAGES, type AnalysisStage } from "@/lib/scan/steps";
 
 /** One landmark, normalised: x and y in [0, 1] of image width/height; z is relative depth. */
 export type Landmark = { x: number; y: number; z: number };
@@ -61,14 +66,15 @@ export type DetectResponse = {
   initMs: number;
 };
 
-/**
- * Where an analysis is, in order. `loading-model` is only reported when the WASM and model aren't
- * loaded yet in this worker (the first photo of a visit).
- */
-export const ANALYSIS_STAGES = ["preparing", "loading-model", "finding-face", "checking"] as const;
-export type AnalysisStage = (typeof ANALYSIS_STAGES)[number];
-
 export type ProgressMessage = { type: "progress"; id: number; stage: AnalysisStage };
+
+/**
+ * The scan panel's drawing (M7.5b, D-043), posted as soon as exactly one face is found: landmark
+ * positions, mesh lines and region outlines, as fractions of the photo. Numbers only, never
+ * pixels. Not sent for no face or several faces (no mesh is drawn over anyone else). The page
+ * keeps it in memory only (src/store/scan.ts) and clears it with the photo.
+ */
+export type ScanMessage = { type: "scan"; id: number; geometry: ScanGeometry };
 
 export type AnalyseResponse = {
   type: "analysis";
@@ -77,6 +83,12 @@ export type AnalyseResponse = {
   /** Size the photo was analysed at (after orientation and downscaling). */
   width: number;
   height: number;
+  /**
+   * The scan panel's numbers (M7.5b): region colours and kept-pixel counts, a few sampled
+   * colours per region, head angles, cast strength. Null when no skin sample was taken (no face
+   * or several faces). Memory only on the page, cleared with the photo.
+   */
+  readings: ScanReadings | null;
 };
 
 /** `decode`: the browser couldn't read the photo. `model`: the WASM or model didn't load. */
@@ -94,4 +106,5 @@ export type WorkerResponse =
   | PreviewResponse
   | CalibrateResponse
   | ProgressMessage
+  | ScanMessage
   | ErrorResponse;

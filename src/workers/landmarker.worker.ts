@@ -16,7 +16,10 @@
  * Requests:
  * - `analyse` (the app, M6b): photo File in → numbers out. Decoding, EXIF orientation,
  *   downscaling, landmarks, quality checks and skin sampling all happen here, so the pixels never
- *   reach the page. They are dropped when the request finishes (SPEC §5).
+ *   reach the page. They are dropped when the request finishes (SPEC §5). For the scan panel
+ *   (M7.5b) it also posts a `scan` message (landmark positions, mesh lines, region outlines)
+ *   once one face is found, and adds the readings (region colours, a few sampled colours, head
+ *   angles, cast strength) to the result: numbers only.
  * - `preview` (M7): a small camera frame in → the face and light checks behind the live hints.
  * - `calibrate` (M7): photo File + tapped point in → the white patch and a calibrated summary.
  * - `detect` (dev-only /dev/landmarks): landmarks for a bitmap the dev page keeps.
@@ -26,10 +29,14 @@
  */
 import { FaceLandmarker, FilesetResolver } from "@mediapipe/tasks-vision";
 import { calibratePhoto, type CalibrationPoint } from "@/lib/analysis/calibration";
-import { analysePhoto } from "@/lib/analysis/pipeline";
+import { analysePhotoParts } from "@/lib/analysis/pipeline";
+import { buildSampledRegions } from "@/lib/analysis/regions";
 import { checkPreviewFrame } from "@/lib/camera/preview";
 import { ANALYSIS_MAX_LONG_SIDE_PX, fitLongSide } from "@/lib/image";
 import { MODEL_PATHS } from "@/lib/models";
+import { buildScanReadings } from "@/lib/scan/readings";
+import { geometryBuffers, packPoints, packRegions, type ScanGeometry } from "@/lib/scan/geometry";
+import { uniqueEdges } from "@/lib/scan/mesh";
 import type {
   AnalysisStage,
   FaceResult,
@@ -83,8 +90,27 @@ async function getLandmarker(): Promise<FaceLandmarker> {
   }
 }
 
-function post(message: WorkerResponse): void {
-  self.postMessage(message);
+function post(message: WorkerResponse, transfer: Transferable[] = []): void {
+  self.postMessage(message, transfer);
+}
+
+/** The mesh's unique lines, from MediaPipe's own tessellation (computed once per worker). */
+let meshEdges: Uint16Array | null = null;
+
+/**
+ * The scan panel's drawing for one face (M7.5b): positions only, as fractions of the photo. The
+ * region outlines are the clipped polygons the sampler will use.
+ */
+function scanGeometry(face: FaceResult, width: number, height: number): ScanGeometry {
+  meshEdges ??= uniqueEdges(FaceLandmarker.FACE_LANDMARKS_TESSELATION);
+  const px = face.landmarks.map((p) => ({ x: p.x * width, y: p.y * height }));
+  return {
+    width,
+    height,
+    points: packPoints(face.landmarks),
+    edges: meshEdges.slice(), // a copy: the transferred buffer is gone from this side
+    regions: packRegions(buildSampledRegions(px).regions, { width, height }),
+  };
 }
 
 function toFaces(result: ReturnType<FaceLandmarker["detect"]>): FaceResult[] {
@@ -132,11 +158,16 @@ async function analyse(id: number, photo: Blob): Promise<void> {
   const landmarker = await getLandmarker();
   progress("finding-face");
   const faces = toFaces(landmarker.detect(pixels));
-  progress("checking");
-  const analysis = analysePhoto(pixels, faces);
   const { width, height } = pixels;
+  if (faces.length === 1) {
+    const geometry = scanGeometry(faces[0]!, width, height);
+    post({ type: "scan", id, geometry }, geometryBuffers(geometry));
+  }
+  progress("checking");
+  const { analysis, quality, sample } = analysePhotoParts(pixels, faces, { onStage: progress });
+  const readings = sample ? buildScanReadings(pixels, sample, quality) : null;
   pixels = null; // the last reference to the photo's pixels in this worker
-  post({ type: "analysis", id, analysis, width, height });
+  post({ type: "analysis", id, analysis, width, height, readings });
 }
 
 /** Live camera hint (M7): quality checks on a small preview frame. Numbers only go back. */
