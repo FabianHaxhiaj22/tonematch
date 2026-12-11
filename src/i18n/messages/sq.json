@@ -606,9 +606,9 @@
         "angles": "Kthimi i kokës {yaw}° · animi {pitch}°",
         "cast": "Nuanca e sfondit · forca {chroma}",
         "castUnknown": "Nuanca e sfondit · shumë pak zona të thjeshta për ta kontrolluar",
-        "forehead": "Balli · {count} piksele lëkure të mbajtura",
-        "rightCheek": "Faqja e djathtë · {count} piksele lëkure të mbajtura",
-        "leftCheek": "Faqja e majtë · {count} piksele lëkure të mbajtura",
+        "forehead": "Balli · {count} piksele lëkure të përdorura",
+        "rightCheek": "Faqja e djathtë · {count} piksele lëkure të përdorura",
+        "leftCheek": "Faqja e majtë · {count} piksele lëkure të përdorura",
         "lab": "Ngjyra e lëkurës · L* {L} · a* {a} · b* {b}",
         "hue": "Toni {hue}° · vija neutrale te {neutral}°"
       },
