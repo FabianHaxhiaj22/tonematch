@@ -308,7 +308,7 @@
   "saved": {
     "remember": {
       "action": "Ruaje këtë rezultat",
-      "note": "Nuk e ruan kurrë foton tënde.",
+      "note": "Fotoja jote nuk ruhet kurrë.",
       "limit": "Mbahen {max} rezultatet më të fundit.",
       "done": "U ruajt në këtë shfletues",
       "open": "Shiko rezultatet e ruajtura",
@@ -423,7 +423,7 @@
     "privacy": {
       "eyebrow": "Premtimi i privatësisë",
       "title": "Fotoja jote mbetet te ti",
-      "body": "Analiza bëhet tërësisht në shfletuesin tënd. Asgjë nuk ngarkohet dhe nuk u jepet të tjerëve, asgjë nuk ruhet nëse nuk e zgjedh ti, dhe fotoja fshihet kur largohesh nga faqja.",
+      "body": "Analiza bëhet tërësisht në shfletuesin tënd. Asgjë nuk ngarkohet dhe nuk ndahet me të tjerët, asgjë nuk ruhet nëse nuk e zgjedh ti, dhe fotoja fshihet kur largohesh nga faqja.",
       "points": {
         "noUpload": {
           "title": "Pa ngarkim",
@@ -556,7 +556,7 @@
     },
     "done": {
       "title": "Fotoja jote u analizua dhe u hoq",
-      "body": "Ruhen vetëm numrat e ngjyrës së lëkurës dhe rezultatet e kontrolleve të fotos, në këtë faqe. Fshihen kur fillon nga e para, zgjedh një foto tjetër ose mbyll faqen.",
+      "body": "Në këtë faqe mbeten vetëm numrat e ngjyrës së lëkurës dhe rezultatet e kontrolleve të fotos. Fshihen kur fillon nga e para, zgjedh një foto tjetër ose mbyll faqen.",
       "passed": "Fotoja kaloi të gjitha kontrollet.",
       "accepted": "Zgjodhe ta analizosh gjithsesi, ndaj rezultati do të jetë më pak i sigurt.",
       "calibrated": "Ngjyrat u korrigjuan me ndihmën e fletës së bardhë."
