@@ -15,6 +15,12 @@ export const PEOPLE = [
   { id: "erdiona", github: "https://github.com/tolaerdiona-commits" },
 ] as const;
 
+/**
+ * "How we build it" chips on /about (M7.5e), in order; each is `about.ai.stack.<id>`. The
+ * Next.js and React versions come from package.json (see src/app/about/page.tsx).
+ */
+export const BUILD_STACK = ["next", "mediapipe", "zod", "tests", "e2e", "wcag"] as const;
+
 /** Sections of /guide, in order: each is an `id` anchor and an "On this page" link. */
 export const GUIDE_SECTIONS = [
   "undertone",

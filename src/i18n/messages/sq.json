@@ -716,22 +716,30 @@
     },
     "why": {
       "title": "Pse e krijuam",
-      "body": "Këshilla se cilat metale të rrinë mirë ka kudo, por rrallë të thonë pse, dhe aplikacionet që analizojnë një selfie shpesh e ngarkojnë atë në internet. Ne donim një udhëzues që e shpjegon arsyetimin, që është i sinqertë se sa i sigurt është dhe që nuk ka nevojë kurrë ta nxjerrë foton nga telefoni yt.",
+      "body": "Këshillat se cilat metale të rrinë mirë rrallë të thonë pse, dhe aplikacionet me selfie shpesh e ngarkojnë foton tënde. Ne donim një që ta shpjegojë veten, të thotë sa i sigurt është dhe ta lërë foton në telefonin tënd.",
       "personal": "⟦Arsyeja jonë personale për ToneMatch, në një ose dy fjali⟧"
     },
     "how": {
       "title": "Si funksionon",
-      "body": "Zgjedh një selfie të bërë në dritën e ditës. Shfletuesi yt gjen fytyrën, kontrollon dritën dhe qartësinë e fotos dhe lexon ngjyrën e faqeve dhe të ballit. Katër pyetje të shpejta shtojnë atë që fotoja nuk e tregon dot. ToneMatch i bashkon të dyja në një nënton dhe një thellësi, me një vlerësim të ndershëm të besueshmërisë, pastaj të sugjeron metale, stile dhe gurë të çmuar. Janë këshilla stili, jo matje shkencore.",
       "link": "Lexo udhëzuesin e plotë"
     },
     "privacy": {
       "title": "Privatësia në radhë të parë",
-      "body": "Analiza bëhet tërësisht në shfletuesin tënd. Fotoja jote nuk ngarkohet kurrë. Hiqet nga faqja kur përfundon ose anashkalon hapin me fletën e bardhë, ose kur largohesh nga faqja: mbeten vetëm numrat e ngjyrës së lëkurës dhe rezultatet e kontrolleve të fotos, në atë faqe. Asgjë nuk ruhet, përveç nëse zgjedh “Ruaje këtë rezultat”, dhe atëherë ruhen vetëm numrat e rezultatit dhe përgjigjet e tua, në shfletuesin tënd.",
+      "body": "Fotoja jote lexohet në shfletuesin tënd dhe nuk ngarkohet kurrë. Asgjë nuk ruhet, përveç nëse zgjedh ta ruash.",
       "link": "Pyetjet për privatësinë"
     },
     "ai": {
       "title": "Si e ndërtojmë",
-      "body": "E ndërtojmë ToneMatch me zhvillim të asistuar nga inteligjenca artificiale, duke përdorur Claude Code si asistent programimi. Arkitektura, vendimet, rishikimet dhe testimi janë tonat. Çdo ndryshim kalon përmes një pull request-i që e rishikojmë ne, me kontrolle dhe teste automatike, para se të bashkohet."
+      "body": "Ne planifikojmë çdo veçori dhe rishikojmë çdo ndryshim, dhe secili kalon përmes një pull request-i me kontrolle automatike.",
+      "stack": {
+        "label": "Me çfarë është ndërtuar",
+        "next": "Next.js {next} · React {react}",
+        "mediapipe": "MediaPipe në një Web Worker",
+        "zod": "TypeScript + Zod",
+        "tests": "Mbi 1000 teste njësie",
+        "e2e": "Playwright + axe",
+        "wcag": "WCAG 2.2 AA"
+      }
     },
     "cta": {
       "title": "Provoje me foton tënde"
@@ -811,7 +819,7 @@
   },
   "faq": {
     "eyebrow": "Pyetje të shpeshta",
-    "title": "Pyetje dhe përgjigje",
+    "title": "Pyetjet e shpeshta",
     "lede": "Përgjigje të shkurtra për privatësinë, saktësinë dhe përdorimin e ToneMatch.",
     "more": "Nuk e gjete përgjigjen?",
     "contactLink": "Na shkruaj",
@@ -824,56 +832,65 @@
     "items": {
       "photo": {
         "q": "A largohet fotoja ime nga pajisja?",
-        "a": "Jo. Analiza bëhet tërësisht në shfletuesin tënd, në pajisjen tënde. Fotoja nuk ngarkohet kurrë dhe hiqet nga faqja kur përfundon ose anashkalon hapin me fletën e bardhë, ose kur largohesh nga faqja. Mbeten vetëm numrat e ngjyrës së lëkurës dhe rezultatet e kontrolleve të fotos, në atë faqe të shfletuesit."
+        "a": "Jo. Analizohet në shfletuesin tënd dhe hiqet kur përfundon ose anashkalon hapin me fletën e bardhë, ose kur largohesh nga faqja."
       },
       "saved": {
         "q": "Çfarë ruhet dhe ku?",
-        "a": "Asgjë, përveç nëse zgjedh ta ruash. Nëse zgjedh “Ruaje këtë rezultat”, rezultati, jo fotoja, ruhet në këtë shfletues, në këtë pajisje, deri në {max} rezultatet më të fundit. Nëse zgjedh temën E çelët ose E errët, mbahet mend edhe kjo zgjedhje. Asgjë nuk ruhet në një server dhe nuk ka llogari."
+        "a": "Asgjë, përveç nëse zgjedh “Ruaje këtë rezultat”: atëherë rezultati, jo fotoja, ruhet në këtë shfletues, deri në {max} rezultatet më të fundit. Ruhet edhe zgjedhja E çelët ose E errët, derisa të zgjedhësh Sipas sistemit."
       },
       "delete": {
         "q": "Si i fshij rezultatet e ruajtura?",
-        "a": "Hap Rezultatet e mia (lidhja është në fund të çdo faqeje) për të fshirë një rezultat ose të gjitha. Edhe fshirja e të dhënave të këtij sajti në shfletues i heq ato. Që të harrohet zgjedhja e temës, zgjidh Sipas sistemit."
+        "a": "Hap Rezultatet e mia, në fund të çdo faqeje, dhe fshi një ose të gjitha. Edhe fshirja e të dhënave të këtij sajti në shfletues i heq ato."
       },
       "accuracy": {
         "q": "Sa i saktë është ToneMatch?",
-        "a": "Jep këshilla stili, jo matje shkencore. Drita ndryshon pamjen e lëkurës dhe kamerat e telefonave i rregullojnë ngjyrat vetë, ndaj ToneMatch e bashkon foton me katër pyetje dhe tregon sa i sigurt është. Merre rezultatin si një pikënisje të dobishme dhe besoji edhe syrit tënd."
+        "a": "Janë këshilla stili, jo matje shkencore. Vlerësimi i besueshmërisë tregon sa i sigurt është për foton dhe përgjigjet e tua."
       },
       "differ": {
         "q": "Pse dy foto më dhanë rezultate të ndryshme?",
-        "a": "Çdo foto bëhet në një dritë tjetër, dhe kamerat e telefonave e rregullojnë vetë balancën e së bardhës dhe ekspozimin, ndaj e njëjta lëkurë mund të duket më e ngrohtë në një foto dhe më e ftohtë në një tjetër. Drita e ditës nga një dritare, pa blic dhe pa filtra, jep rezultatet më të qëndrueshme. Nëse rezultatet ndryshojnë vazhdimisht, mund të të rrinë mirë të dyja familjet e metaleve."
+        "a": "Drita dhe kamerat e telefonave ndryshojnë pamjen e lëkurës. Drita e ditës nga një dritare, pa blic dhe pa filtra, jep rezultatet më të qëndrueshme."
       },
       "both": {
         "q": "Pse thotë që mund të të rrinë mirë të dyja familjet e metaleve?",
-        "a": "Për dy arsye. Disa njerëz kanë nënton neutral, të cilit i rrinë mirë si metalet e ngrohta, ashtu edhe ato të ftohta. Dhe kur fotoja nuk është e qartë, ose fotoja dhe përgjigjet tregojnë drejtime të ndryshme, ToneMatch nuk shtiret si i sigurt: i tregon të dyja familjet si zgjedhje të mira dhe të sugjeron si të marrësh një rezultat më të qartë."
+        "a": "Ose nëntoni yt është neutral, ose ToneMatch nuk është mjaft i sigurt: fotoja nuk është e qartë, ose ajo dhe përgjigjet e tua nuk përputhen. Atëherë mund të të rrinë mirë si tonet e arta, ashtu edhe ato të argjendta."
       },
       "mst": {
         "q": "Çfarë është shkalla Monk Skin Tone?",
-        "a": "Një shkallë me dhjetë tone lëkure, e krijuar nga Ellis Monk dhe e ndarë me licencë të hapur. ToneMatch e përdor për të treguar përafërsisht ku ndodhet thellësia e lëkurës sate, gjithmonë si vlerë e përafërt. Tregon sa e çelët ose e zeshkët duket lëkura jote në foto, asgjë më shumë."
+        "a": "Një shkallë me dhjetë tone lëkure nga Ellis Monk, e ndarë me licencë të hapur. ToneMatch tregon përafërsisht ku bie në këtë shkallë thellësia e lëkurës sate në foto, dhe asgjë më shumë."
       },
       "lighting": {
         "q": "Cila dritë është më e mira?",
-        "a": "Drita e ditës nga një dritare, duke qëndruar përballë saj, pa diell të drejtpërdrejtë në fytyrë. Llambat, blici dhe drita me ngjyrë e ngjyrosin lëkurën. Nëse një foto duket shumë e errët, shumë e ndritshme ose me ngjyrë, ToneMatch ta thotë dhe mund të zgjedhësh një foto tjetër."
+        "a": "Drita e ditës nga një dritare, përballë saj. Shmang diellin e drejtpërdrejtë, llambat, blicin dhe filtrat."
       },
       "calibration": {
         "q": "Çfarë është kalibrimi me fletë të bardhë?",
-        "a": "Mbaj një fletë të thjeshtë të bardhë pranë fytyrës kur bën foton. Pas analizës, prek fletën në foto: ToneMatch e përdor për të korrigjuar ngjyrën e dritës, gjë që mund ta bëjë rezultatin më të besueshëm. Është opsionale dhe mund ta anashkalosh."
+        "a": "Mbaj një fletë të thjeshtë të bardhë pranë fytyrës në foto, pastaj preke: ToneMatch korrigjon ngjyrën e dritës. Është opsionale dhe mund ta bëjë rezultatin më të besueshëm."
       },
       "heic": {
         "q": "Pse nuk pranohet fotoja ime nga iPhone?",
-        "a": "Disa foto në iPhone ruhen si HEIC, një format që shumica e shfletuesve nuk e hapin dot. Fotot e zgjedhura nga biblioteka Photos zakonisht shndërrohen automatikisht në JPG, por skedarët nga aplikacioni Files ose nga një Mac mund të mos shndërrohen. Nëse të shfaqet mesazhi për HEIC, zgjidh një JPG ose PNG, ose për fotot e reja vendos te Settings → Camera → Formats opsionin “Most Compatible”."
+        "a": "Disa foto në iPhone janë HEIC, që shumica e shfletuesve nuk e hapin dot. Zgjidh një JPG ose PNG, ose vendos kamerën te “Most Compatible”."
       },
       "makeup": {
         "q": "A duhet të kem grim në faqe?",
-        "a": "Nëse mundesh, bëje foton pa grim në faqe. Ruzhi dhe bronzeri ua ndryshojnë ngjyrën, dhe ToneMatch lexon ngjyrën e faqeve dhe të ballit. Nuk e dallon dot grimin nga lëkura, ndaj do ta lexonte si ngjyrë të lëkurës sate."
+        "a": "Faqet pa grim japin rezultatin më të mirë: ruzhi dhe bronzeri ua ndryshojnë ngjyrën, dhe ToneMatch nuk e dallon dot grimin nga lëkura."
       },
       "languages": {
         "q": "Cilat gjuhë dhe tema ka?",
-        "a": "Anglisht dhe shqip: ndërroji me EN / SQ në krye të çdo faqeje. Butoni i temës pranë tij ofron E çelët, E errët ose Sipas sistemit, që ndjek cilësimin e pajisjes sate."
+        "a": "Anglisht dhe shqip (EN / SQ në krye), me temë të çelët ose të errët. “Sipas sistemit” ndjek pajisjen tënde."
       },
       "free": {
         "q": "A është falas? A më duhet llogari?",
-        "a": "Falas për t'u përdorur, pa nevojë për llogari. Mjafton të zgjedhësh një foto për të filluar."
+        "a": "Është falas dhe nuk ka llogari."
       }
+    },
+    "search": {
+      "label": "Kërko te pyetjet",
+      "placeholder": "Kërko, p.sh. “ruaj” ose “iPhone”",
+      "all": "{n} pyetje në {groups} grupe",
+      "one": "1 përgjigje për “{q}”",
+      "many": "{n} përgjigje për “{q}”",
+      "none": "Asnjë përgjigje nuk përputhet. Provo një fjalë tjetër.",
+      "ask": "Na pyet"
     }
   },
   "contact": {
@@ -891,5 +908,48 @@
     "hint": "Opsionale. Hamendësimi yt nuk e ndryshon rezultatin. Do ta shohësh pranë leximit në fund.",
     "unsure": "Nuk e di",
     "noted": "U shënua. Do ta shohësh pranë rezultatit."
+  },
+  "pipeline": {
+    "title": "Gjashtë hapa, të gjithë në shfletuesin tënd",
+    "lede": "Zgjidh një hap për të parë çfarë ndodh aty.",
+    "steps": {
+      "photo": {
+        "title": "Fotoja jote",
+        "body": "Zgjedh një selfie të bërë në dritën e ditës ose bën një këtu. Lexohet në shfletuesin tënd dhe nuk ngarkohet kurrë.",
+        "hood": "Hapet në një Web Worker dhe kthehet drejt sipas të dhënave EXIF. Vetë faqja nuk i lexon kurrë pikselët e fotos."
+      },
+      "points": {
+        "title": "{points} pika në fytyrë",
+        "body": "Një model fytyre në pajisjen tënde vendos {points} pika mbi tiparet e tua. Ato tregojnë ku janë faqet dhe balli, edhe kur koka është pak e kthyer.",
+        "hood": "MediaPipe Face Landmarker, me modelin dhe WASM që i shërben vetë ToneMatch. Një foto me më shumë se një fytyrë nuk pranohet. Kthimi dhe animi i kokës vijnë nga matrica e transformimit të modelit (kufijtë {yaw}° dhe {pitch}°)."
+      },
+      "areas": {
+        "title": "Zonat e faqeve dhe të ballit",
+        "body": "Përgjatë këtyre pikave priten tri zona të vogla. Shkëlqimi, hijet dhe fijet e flokëve filtrohen, që të lexohet vetëm lëkura.",
+        "hood": "Pika me numra të caktuar, të prera brenda konturit të fytyrës. Hiqen {trim}% e pikselëve më të ndritshëm dhe më të errët, pastaj pikselët më larg se ΔE {deltaE} nga mediana; një zonë me më pak se {pixels} piksel të mbetur nuk përdoret."
+      },
+      "numbers": {
+        "title": "Numrat e ngjyrës",
+        "body": "Pikselët e lëkurës kthehen në CIELAB, një hapësirë ngjyrash e ndërtuar sipas mënyrës si sheh syri. Kështu dalin tre numra: çelësia, kuq–gjelbër dhe verdhë–blu.",
+        "hood": "sRGB → linear → XYZ (D65) → L*a*b*, pastaj një mediane për çdo zonë dhe një mediane e ponderuar për të gjitha. Nëse përdore fletën e bardhë, korrigjimi i saj zbatohet më parë në çdo piksel."
+      },
+      "reading": {
+        "title": "Nëntoni dhe thellësia",
+        "body": "Këndi i tonit tregon nëse lëkura jote ka më shumë nuancë rozë apo të artë, dhe çelësia e vendos në shkallën Monk Skin Tone. Katër përgjigjet e tua bashkohen me to, me një vlerësim të besueshmërisë.",
+        "hood": "Toni krahasohet me një vijë neutrale; thellësia vjen kryesisht nga L*, me pak ITA°. Kontrollet e fotos e ulin besueshmërinë, e cila pa fletën e bardhë mbetet {cap}% ose më pak."
+      },
+      "picks": {
+        "title": "Rekomandimet",
+        "body": "Një grup rregullash rendit {metals} metale, pastaj stile dhe gurë të çmuar, për atë nënton dhe atë thellësi. Çdo zgjedhje të thotë pse të rri mirë.",
+        "hood": "Rregulla të thjeshta TypeScript mbi të dhëna JSON të kontrolluara me Zod: pa server dhe pa AI në këtë hap."
+      }
+    },
+    "stepOf": "Hapi {n} nga {total}",
+    "hood": "Si funksionon teknikisht",
+    "illustration": "Ilustrim",
+    "caption": {
+      "reading": "{tone} · rreth MST {mst}",
+      "picks": "Nga më i përshtatshmi"
+    }
   }
 }

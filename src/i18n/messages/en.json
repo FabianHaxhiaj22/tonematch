@@ -716,22 +716,30 @@
     },
     "why": {
       "title": "Why we built it",
-      "body": "Advice on which metals suit your skin is everywhere, but it rarely says why, and apps that analyse a selfie often upload it. We wanted a guide that explains its reasoning, is honest about how sure it is, and never needs your photo to leave your phone.",
+      "body": "Advice on which metals suit you rarely says why, and selfie apps often upload your photo. We wanted one that explains itself, says how sure it is, and keeps your photo on your phone.",
       "personal": "⟦Our own reason for building ToneMatch, in a sentence or two⟧"
     },
     "how": {
       "title": "How it works",
-      "body": "You choose a selfie taken in daylight. Your browser finds your face, checks the light and sharpness, and reads the colour of your cheeks and forehead. Four quick questions add what a photo can't show. ToneMatch combines both into an undertone and a depth with an honest confidence score, then suggests metals, styles and gemstones. It's style guidance, not a measurement.",
       "link": "Read the full guide"
     },
     "privacy": {
       "title": "Privacy first",
-      "body": "The analysis runs entirely in your browser. Your photo is never uploaded. It's removed from the page when you finish or skip the white-paper step, or leave the page: only your skin colour numbers and the results of the photo checks stay, in that tab. Nothing is saved unless you choose “Remember this result”, and then only the result's numbers and your answers, in your browser.",
+      "body": "Your photo is read in your browser and never uploaded. Nothing is saved unless you choose to.",
       "link": "Privacy questions in the FAQ"
     },
     "ai": {
       "title": "How we build it",
-      "body": "We build ToneMatch with AI-assisted development, using Claude Code as a coding assistant. The architecture, the decisions, the reviews and the testing are ours. Every change goes through a pull request that we review, with automated checks and tests, before it's merged."
+      "body": "We plan every feature and review every change, and each one goes through a pull request with automated checks.",
+      "stack": {
+        "label": "What it's built with",
+        "next": "Next.js {next} · React {react}",
+        "mediapipe": "MediaPipe in a Web Worker",
+        "zod": "TypeScript + Zod",
+        "tests": "1,000+ unit tests",
+        "e2e": "Playwright + axe",
+        "wcag": "WCAG 2.2 AA"
+      }
     },
     "cta": {
       "title": "Try it with your own photo"
@@ -811,7 +819,7 @@
   },
   "faq": {
     "eyebrow": "FAQ",
-    "title": "Questions and answers",
+    "title": "Questions, answered",
     "lede": "Short answers about privacy, accuracy and using ToneMatch.",
     "more": "Didn't find your answer?",
     "contactLink": "Get in touch",
@@ -824,56 +832,65 @@
     "items": {
       "photo": {
         "q": "Does my photo leave my device?",
-        "a": "No. The analysis runs entirely in your browser, on your device. The photo is never uploaded, and it's removed from the page when you finish or skip the white-paper step, or leave the page. Only your skin colour numbers and the results of the photo checks stay, in that browser tab."
+        "a": "No. It's analysed in your browser and removed when you finish or skip the white-paper step, or leave the page."
       },
       "saved": {
         "q": "What is saved, and where?",
-        "a": "Nothing, unless you choose to save it. If you choose “Remember this result”, its result (never the photo) is saved in this browser on this device, up to your {max} most recent. If you pick Light or Dark, that choice is remembered too. Nothing is saved on a server, and there's no account."
+        "a": "Nothing, unless you choose “Remember this result”: then the result (never the photo) is saved in this browser, up to your {max} most recent. A Light or Dark choice is remembered too, until you choose System."
       },
       "delete": {
         "q": "How do I delete my saved results?",
-        "a": "Open My results (the link is at the bottom of every page) to delete one result or all of them. Clearing this site's data in your browser removes them too. To forget a theme choice, choose System."
+        "a": "Open My results, linked at the bottom of every page, and delete one or all of them. Clearing this site's data in your browser does it too."
       },
       "accuracy": {
         "q": "How accurate is ToneMatch?",
-        "a": "It gives style guidance, not a measurement. Light changes how skin looks and phone cameras adjust colours by themselves, so ToneMatch combines your photo with four questions and shows how confident it is. Treat the result as a helpful starting point, and trust your own eye too."
+        "a": "It's style guidance, not a measurement. The confidence score shows how sure it is for your photo and answers."
       },
       "differ": {
         "q": "Why did two photos give me different results?",
-        "a": "Every photo is taken in different light, and phone cameras adjust white balance and exposure on their own, so the same skin can read warmer in one photo and cooler in another. Daylight from a window, with no flash or filters, gives the most consistent results. If your results keep changing, both metal families may suit you."
+        "a": "Light and phone cameras change how skin looks. Daylight from a window, with no flash or filters, gives the steadiest results."
       },
       "both": {
         "q": "Why does it say both metal families can work?",
-        "a": "For two reasons. Some people have a neutral undertone, which suits warm and cool metals alike. And when the photo is unclear, or the photo and your answers point different ways, ToneMatch won't pretend to be sure: it shows both families as good choices and suggests how to get a clearer result."
+        "a": "Either your undertone is neutral, or ToneMatch isn't sure enough: the photo is unclear, or it and your answers disagree. Then gold and silver tones can both suit you."
       },
       "mst": {
         "q": "What is the Monk Skin Tone scale?",
-        "a": "A scale of ten skin tones created by Ellis Monk and shared under an open licence. ToneMatch uses it to show roughly where the depth of your skin sits, always as an approximate value. It describes how light or deep your skin looks in the photo, nothing more."
+        "a": "A scale of ten skin tones by Ellis Monk, shared under an open licence. ToneMatch shows roughly where your skin's depth in the photo sits on it, and nothing more."
       },
       "lighting": {
         "q": "What light works best?",
-        "a": "Daylight from a window, facing it, without direct sun on your face. Lamps, flash and coloured light tint your skin. If a photo looks too dark, too bright or tinted, ToneMatch tells you, and you can choose another photo."
+        "a": "Daylight from a window, facing it. Avoid direct sun, lamps, flash and filters."
       },
       "calibration": {
         "q": "What is white-paper calibration?",
-        "a": "Hold a plain sheet of white paper next to your face when you take the photo. After the analysis, tap the paper in your photo: ToneMatch uses it to correct the colour of the light, which can make your result more certain. It's optional, and you can skip it."
+        "a": "Hold a plain white sheet next to your face in the photo, then tap it: ToneMatch corrects the colour of the light. It's optional and can make your result more certain."
       },
       "heic": {
         "q": "Why isn't my iPhone photo accepted?",
-        "a": "Some iPhone photos are saved as HEIC, a format most browsers can't open. Photos picked from the Photos library are usually converted to JPG automatically, but files from the Files app or a Mac may not be. If you see the HEIC message, choose a JPG or PNG, or set Settings → Camera → Formats to “Most Compatible” for new photos."
+        "a": "Some iPhone photos are HEIC, which most browsers can't open. Choose a JPG or PNG, or set the camera to “Most Compatible”."
       },
       "makeup": {
         "q": "Should I wear makeup on my cheeks?",
-        "a": "If you can, take the photo without makeup on your cheeks. Blush and bronzer change their colour, and ToneMatch reads the colour of your cheeks and forehead. It can't tell makeup from skin, so it would read it as your skin."
+        "a": "Bare cheeks work best: blush and bronzer change their colour, and ToneMatch can't tell makeup from skin."
       },
       "languages": {
         "q": "Which languages and themes are there?",
-        "a": "English and Albanian: switch with EN / SQ at the top of every page. The theme button next to it offers Light, Dark or System, which follows your device's setting."
+        "a": "English and Albanian (EN / SQ at the top), in light or dark. System follows your device."
       },
       "free": {
         "q": "Is it free? Do I need an account?",
-        "a": "Free to use, no account needed. Just choose a photo to start."
+        "a": "It's free, and there's no account."
       }
+    },
+    "search": {
+      "label": "Search the questions",
+      "placeholder": "Search, e.g. “saved” or “iPhone”",
+      "all": "{n} questions in {groups} groups",
+      "one": "1 answer for “{q}”",
+      "many": "{n} answers for “{q}”",
+      "none": "No answers match. Try another word.",
+      "ask": "Ask us"
     }
   },
   "contact": {
@@ -891,5 +908,48 @@
     "hint": "Optional. Your guess doesn't change your result. You'll see it next to the reading at the end.",
     "unsure": "Not sure",
     "noted": "Noted. You'll see it next to your result."
+  },
+  "pipeline": {
+    "title": "Six steps, all in your browser",
+    "lede": "Choose a step to see what happens there.",
+    "steps": {
+      "photo": {
+        "title": "Your photo",
+        "body": "You choose a daylight selfie or take one here. It's read in your browser and never uploaded.",
+        "hood": "Decoded in a Web Worker, turned the right way up from its EXIF data. The page itself never reads the photo's pixels."
+      },
+      "points": {
+        "title": "{points} face points",
+        "body": "A face model on your device places {points} points on your features. They show where your cheeks and forehead are, even with your head slightly turned.",
+        "hood": "MediaPipe Face Landmarker, with its model and WASM served by ToneMatch itself. A photo with more than one face is refused. Head turn and tilt come from the model's transformation matrix (limits {yaw}° and {pitch}°)."
+      },
+      "areas": {
+        "title": "Cheek and forehead areas",
+        "body": "Three small areas are cut out along those points. Shine, shadow and stray hairs are filtered out, so only skin is read.",
+        "hood": "Fixed point numbers, clipped to the face outline. The brightest and darkest {trim}% are dropped, then pixels more than ΔE {deltaE} from the median; an area with fewer than {pixels} pixels left isn't used."
+      },
+      "numbers": {
+        "title": "Colour numbers",
+        "body": "The skin pixels become CIELAB, a colour space built around how the eye sees. That gives three numbers: lightness, red–green and yellow–blue.",
+        "hood": "sRGB → linear → XYZ (D65) → L*a*b*, then a median per area and a weighted median overall. If you used the white paper, its correction is applied to every pixel first."
+      },
+      "reading": {
+        "title": "Undertone and depth",
+        "body": "The hue angle says whether your skin leans rosy or golden, and lightness places it on the Monk Skin Tone scale. Your four answers are blended in, with a confidence score.",
+        "hood": "Hue compared with a neutral line; depth from mostly L* with a little ITA°. The photo checks lower the confidence, which stays at {cap}% or below without the white paper."
+      },
+      "picks": {
+        "title": "Recommendations",
+        "body": "A set of rules ranks {metals} metals, then styles and gemstones, for that undertone and depth. Each pick says why it suits you.",
+        "hood": "Plain TypeScript rules over JSON data checked with Zod: no server and no AI at this step."
+      }
+    },
+    "stepOf": "Step {n} of {total}",
+    "hood": "Under the hood",
+    "illustration": "Illustration",
+    "caption": {
+      "reading": "{tone} · about MST {mst}",
+      "picks": "Best first"
+    }
   }
 }
