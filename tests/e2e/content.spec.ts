@@ -25,8 +25,8 @@ const PAGES = [
   {
     path: "/faq",
     link: "FAQ",
-    h1: "Questions and answers",
-    sqH1: "Pyetje dhe përgjigje",
+    h1: "Questions, answered",
+    sqH1: "Pyetje me përgjigje",
     title: "FAQ · ToneMatch",
   },
   {
@@ -219,7 +219,7 @@ test.describe("FAQ disclosures", () => {
     await page.goto("/faq");
     const item = page.locator("#faq-heic");
     const summary = item.locator("summary");
-    const answer = item.getByText(/saved as HEIC/);
+    const answer = item.getByText(/photos are HEIC/);
     await expect(answer).toBeHidden();
 
     await summary.click();

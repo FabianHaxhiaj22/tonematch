@@ -1,6 +1,7 @@
 /**
  * The landing scan's canvas (M7.5): the mannequin painted once on a lower canvas, and the mesh,
- * its points, the scan line and a faint dim drawn on top for each frame. Ported from the M7.5
+ * its points, the scan line, the three sampled areas and a faint dim drawn on top for each frame
+ * (the areas and the mesh strength were added for the About pipeline, M7.5e). Ported from the M7.5
  * prototype A `ScanStage` (synthetic face only), with the story frame's style. Redraws only when
  * asked: no idle loop.
  */
@@ -15,6 +16,10 @@ export const STAGE_STYLE = {
   nodeSize: 0.9,
   scan: "rgba(255,236,190,0.9)",
   dim: "rgba(20,16,12,0.45)",
+  /** The cheek and forehead areas (About pipeline): a light veil with a gold outline. */
+  region: "rgba(255,244,214,0.42)",
+  regionStroke: "rgba(126,95,38,0.95)",
+  regionWidth: 1.4,
 } as const;
 
 /** Pixel ratio cap: sharp enough, and keeps phones from drawing 9× the pixels. */
@@ -36,6 +41,10 @@ export type StageState = {
   scan: number | null;
   /** Faint darkening over the picture, 0 … 1. */
   dim: number;
+  /** The three sampled areas, 0 (hidden) … 1 (shown). */
+  regions: number;
+  /** Strength of the mesh and its points, 0 … 1 (fades behind the areas). */
+  meshAlpha: number;
 };
 
 export class ScanStage {
@@ -48,7 +57,7 @@ export class ScanStage {
   private yLo: number;
   private yHi: number;
   private observer: ResizeObserver;
-  state: StageState = { mesh: 0, scan: null, dim: 0 };
+  state: StageState = { mesh: 0, scan: null, dim: 0, regions: 0, meshAlpha: 1 };
 
   constructor(
     private canvas: HTMLCanvasElement,
@@ -119,7 +128,7 @@ export class ScanStage {
       ctx.lineWidth = STAGE_STYLE.meshWidth;
       buckets.forEach((list, bi) => {
         if (!list.length) return;
-        ctx.globalAlpha = (bi + 1) / ALPHA_BUCKETS;
+        ctx.globalAlpha = ((bi + 1) / ALPHA_BUCKETS) * s.meshAlpha;
         ctx.beginPath();
         for (const [u, v] of list) {
           ctx.moveTo(P[u]!.x, P[u]!.y);
@@ -127,7 +136,7 @@ export class ScanStage {
         }
         ctx.stroke();
       });
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = s.meshAlpha;
       ctx.fillStyle = STAGE_STYLE.node;
       const cut = this.yLo + (this.yHi - this.yLo) * s.mesh * NODE_LEAD;
       ctx.beginPath();
@@ -137,6 +146,25 @@ export class ScanStage {
         ctx.arc(P[i]!.x, P[i]!.y, STAGE_STYLE.nodeSize, 0, Math.PI * 2);
       });
       ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    if (s.regions > 0) {
+      ctx.globalAlpha = s.regions;
+      ctx.lineWidth = STAGE_STYLE.regionWidth;
+      for (const poly of Object.values(face.regions)) {
+        ctx.beginPath();
+        poly.forEach((p, i) => {
+          const q = this.map(p);
+          if (i === 0) ctx.moveTo(q.x, q.y);
+          else ctx.lineTo(q.x, q.y);
+        });
+        ctx.closePath();
+        ctx.fillStyle = STAGE_STYLE.region;
+        ctx.fill();
+        ctx.strokeStyle = STAGE_STYLE.regionStroke;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
     }
     if (s.scan !== null && s.scan > 0 && s.scan < 1) {
       const top = this.map({ x: 0, y: this.yLo }).y - SCAN_OVERSHOOT_PX;

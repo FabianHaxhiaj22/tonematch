@@ -10,6 +10,8 @@ import { GuidePage } from "@/features/content/GuidePage";
 import { PHOTO_TIPS } from "@/features/photo/PhotoTips";
 import { pageMetadata } from "@/features/content/metadata";
 import { getMessage } from "@/i18n/messages";
+import { pipelineSample } from "@/lib/pipeline/sample";
+import { loadRecommendData } from "@/lib/recommend";
 import { MAX_SAVED } from "@/lib/saved/config";
 import { TIERS } from "@/lib/recommend/schema";
 import { useLocaleStore } from "@/store/locale";
@@ -17,7 +19,19 @@ import { useLocaleStore } from "@/store/locale";
 beforeEach(() => {
   act(() => useLocaleStore.getState().setLocale("en"));
   document.head.innerHTML = '<title>x</title><meta name="description" content="x">';
+  // jsdom has no canvas: the pipeline picture then stays empty (its text is what is tested).
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
 });
+afterEach(() => vi.restoreAllMocks());
+
+const data = loadRecommendData();
+const About = () => (
+  <AboutPage
+    sample={pipelineSample(data)}
+    metalCount={data.metals.length}
+    versions={{ next: "16", react: "19" }}
+  />
+);
 
 const setLocale = (l: "en" | "sq") => act(() => useLocaleStore.getState().setLocale(l));
 const description = () =>
@@ -150,7 +164,7 @@ describe("/faq", () => {
     for (const text of [
       "HEIC",
       "Monk Skin Tone",
-      "Free to use, no account needed",
+      "It's free, and there's no account",
       "calibration",
     ]) {
       expect(container).toHaveTextContent(text);
@@ -168,7 +182,7 @@ describe("/faq", () => {
 
 describe("/about", () => {
   it("has the sections, the authors with their GitHub links, and visible placeholders", () => {
-    const { container } = render(<AboutPage />);
+    const { container } = render(<About />);
     for (const id of ["who", "why", "how", "privacy", "build"]) {
       expect(document.getElementById(id), id).not.toBeNull();
     }
@@ -192,14 +206,14 @@ describe("/about", () => {
   });
 
   it("has no reviews or testimonials", () => {
-    const { container } = render(<AboutPage />);
+    const { container } = render(<About />);
     expect(container.textContent).not.toMatch(
       /review(s|ed) by (our )?(users|customers)|testimonial|★/i,
     );
   });
 
   it("switches to Albanian", () => {
-    render(<AboutPage />);
+    render(<About />);
     setLocale("sq");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Historia jonë");
     expect(document.title).toBe("Rreth nesh · ToneMatch");

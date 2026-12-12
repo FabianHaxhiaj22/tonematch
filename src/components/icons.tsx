@@ -82,6 +82,15 @@ export function MenuIcon({ className }: IconProps) {
   );
 }
 
+/** A plus; turned 45° it reads as a close cross (disclosures that open and close). */
+export function PlusIcon({ className }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
 export function CloseIcon({ className }: IconProps) {
   return (
     <svg {...base} className={className}>
