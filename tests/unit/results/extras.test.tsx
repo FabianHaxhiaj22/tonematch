@@ -125,7 +125,7 @@ describe("TryOnBoard", () => {
     expect(
       screen.getByRole("heading", { name: "Krahasoji mbi ngjyrën tënde" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Pastro tabelën" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Hiqi të gjitha" })).toBeInTheDocument();
   });
 });
 

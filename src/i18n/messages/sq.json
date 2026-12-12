@@ -303,11 +303,11 @@
       "metals": "Metalet, nga më i përshtatshmi",
       "gems": "Gurë të çmuar për ty · montura: {metal}",
       "gem": "Gur i çmuar",
-      "clear": "Pastro tabelën",
+      "clear": "Hiqi të gjitha",
       "empty": "Prek një metal ose gur të çmuar më poshtë për ta vendosur këtu.",
       "board": "Ngjyra e lëkurës sate me pjesët që zgjodhe",
-      "onBoard": "Në tabelë: {items}.",
-      "emptyStatus": "Tabela është bosh.",
+      "onBoard": "Të vendosura: {items}.",
+      "emptyStatus": "Nuk ka asnjë pjesë të vendosur.",
       "note": "Përdor vetëm ngjyrën e përgjithshme të lëkurës sate (tre numra), jo foton tënde. Ngjyrat në ekran janë të përafërta."
     }
   },
