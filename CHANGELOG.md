@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.5.0](https://github.com/FabianHaxhiaj22/tonematch/compare/v0.4.0...v0.5.0) (2026-12-12)
+
+
+### Features
+
+* about page pipeline and faq search (M7.5e) ([#58](https://github.com/FabianHaxhiaj22/tonematch/issues/58)) ([e0c4175](https://github.com/FabianHaxhiaj22/tonematch/commit/e0c4175fda8d605dfb6ce8987fc2293b6d716ef8))
+* design tokens and the interactive landing for M7.5 ([#51](https://github.com/FabianHaxhiaj22/tonematch/issues/51)) ([6dee2a3](https://github.com/FabianHaxhiaj22/tonematch/commit/6dee2a3580cee4ad08b932570f7a7ae9db8e239f))
+* live scan panel on the analysis screen (M7.5b) ([#55](https://github.com/FabianHaxhiaj22/tonematch/issues/55)) ([b3ebad4](https://github.com/FabianHaxhiaj22/tonematch/commit/b3ebad433449f01de7f99a0134bb3643e2fa5a5f))
+* refine screen and results page for M7.5 ([#53](https://github.com/FabianHaxhiaj22/tonematch/issues/53)) ([99f030e](https://github.com/FabianHaxhiaj22/tonematch/commit/99f030e232da40816d2c42b0aaf498e4501c0d07))
+* undertone guess and try-on board (M7.5d) ([#57](https://github.com/FabianHaxhiaj22/tonematch/issues/57)) ([07b05ae](https://github.com/FabianHaxhiaj22/tonematch/commit/07b05aeb63c10b8aa3d44b8619217b328c1143b8))
+
+
+### Bug Fixes
+
+* plainer wording for what "Remember this result" keeps ([#56](https://github.com/FabianHaxhiaj22/tonematch/issues/56)) ([8a7971d](https://github.com/FabianHaxhiaj22/tonematch/commit/8a7971d745a54fa5ac9b9c67fe696e2b634854cb))
+
 ## [0.4.0](https://github.com/FabianHaxhiaj22/tonematch/compare/v0.3.0...v0.4.0) (2026-12-01)
 
 
