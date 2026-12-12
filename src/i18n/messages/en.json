@@ -910,11 +910,9 @@
     "noted": "Noted. You'll see it next to your result."
   },
   "pipeline": {
-    "eyebrow": "How it works",
     "title": "Six steps, all in your browser",
     "lede": "Choose a step to see what happens there.",
     "steps": {
-      "label": "The six steps",
       "photo": {
         "title": "Your photo",
         "body": "You choose a daylight selfie or take one here. It's read in your browser and never uploaded.",

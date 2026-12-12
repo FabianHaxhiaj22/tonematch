@@ -910,11 +910,9 @@
     "noted": "U shënua. Do ta shohësh pranë rezultatit."
   },
   "pipeline": {
-    "eyebrow": "Si funksionon",
     "title": "Gjashtë hapa, të gjithë në shfletuesin tënd",
     "lede": "Zgjidh një hap për të parë çfarë ndodh aty.",
     "steps": {
-      "label": "Gjashtë hapat",
       "photo": {
         "title": "Fotoja jote",
         "body": "Zgjedh një selfie të bërë në dritën e ditës ose bën një këtu. Lexohet në shfletuesin tënd dhe nuk ngarkohet kurrë.",
