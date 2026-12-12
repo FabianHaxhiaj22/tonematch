@@ -92,3 +92,55 @@ describe("getMessage / translator", () => {
     expect(() => getMessage("en", "quiz")).toThrow(/Missing message/);
   });
 });
+
+/**
+ * Albanian style guards (SPEC §13; owners 2026-12-01 and 2026-12-12), so these rules stop
+ * slipping back in:
+ * - "the result, never the photo" is "jo fotoja", never "kurrë foto…";
+ * - the app never "measures" ("mat / matje"), except in "jo matje shkencore"; "mat" is allowed only
+ *   as the matte finish, in the finish advice.
+ */
+describe("Albanian style guards", () => {
+  /**
+   * "pa e nxjerrë kurrë foton nga pajisja jote" ("without ever taking the photo off your device",
+   * reviewed in M6d) is the other sense of the words, not "never the photo".
+   */
+  const KURRE_FOTO_ALLOWED = new Set(["meta.about.description"]);
+  /** The strings where "mat" is the matte finish (next to shine or satin). */
+  const MATTE_KEYS = new Set([
+    "styles.finishes.lighter",
+    "styles.finishes.medium",
+    "guide.depth.approx",
+  ]);
+  /** Forms of "mat" (to measure) and "matje" (measurement), as whole words. */
+  const MEASURE =
+    /(?<!\p{L})(mat|mati|matin|matim|matni|matën|matet|matej|matem|matur|matura|mas|masin|matës\p{L}*|matj\p{L}*)(?!\p{L})/giu;
+  const measureWords = (text: string) =>
+    [...text.replaceAll(/jo matje shkencore/giu, "").matchAll(MEASURE)].map((m) => m[0]);
+
+  it("the measure pattern catches the forms and leaves other words alone", () => {
+    expect(measureWords("Nuanca matet; Matja; një matës; e matur; mas")).toEqual([
+      "matet",
+      "Matja",
+      "matës",
+      "matur",
+      "mas",
+    ]);
+    expect(measureWords("matrica, formati, automatike, materiale, jo matje shkencore")).toEqual([]);
+  });
+
+  it('never says "kurrë foto…"', () => {
+    for (const [key, text] of Object.entries(SQ)) {
+      if (!KURRE_FOTO_ALLOWED.has(key)) expect(text, key).not.toMatch(/kurrë foto/iu);
+    }
+  });
+
+  it('never uses "mat / matje" except "jo matje shkencore" and the matte finish', () => {
+    for (const [key, text] of Object.entries(SQ)) {
+      const words = measureWords(text).filter((w) => !(MATTE_KEYS.has(key) && w === "mat"));
+      expect(words, key).toEqual([]);
+    }
+    // The matte-finish strings really are about the finish.
+    for (const key of MATTE_KEYS) expect(SQ[key], key).toMatch(/shkëlqim|satin/u);
+  });
+});

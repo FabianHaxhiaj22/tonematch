@@ -730,7 +730,7 @@
     },
     "ai": {
       "title": "How we build it",
-      "body": "With Claude Code as a coding assistant. The architecture, decisions, reviews and tests are ours, and every change goes through a reviewed pull request with automated checks.",
+      "body": "We plan every feature and review every change, and each one goes through a pull request with automated checks.",
       "stack": {
         "label": "What it's built with",
         "next": "Next.js {next} · React {react}",
@@ -936,7 +936,7 @@
       "reading": {
         "title": "Undertone and depth",
         "body": "The hue angle says whether your skin leans rosy or golden, and lightness places it on the Monk Skin Tone scale. Your four answers are blended in, with a confidence score.",
-        "hood": "Hue measured against a neutral line; depth from mostly L* with a little ITA°. The photo checks lower the confidence, which stays at {cap}% or below without the white paper."
+        "hood": "Hue compared with a neutral line; depth from mostly L* with a little ITA°. The photo checks lower the confidence, which stays at {cap}% or below without the white paper."
       },
       "picks": {
         "title": "Recommendations",

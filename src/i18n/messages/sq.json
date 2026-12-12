@@ -716,7 +716,7 @@
     },
     "why": {
       "title": "Pse e krijuam",
-      "body": "Këshillat se cilat metale të rrinë mirë rrallë të thonë pse, dhe aplikacionet me selfie shpesh e ngarkojnë foton tënde. Ne donim një që e shpjegon veten, të thotë sa i sigurt është dhe e mban foton në telefonin tënd.",
+      "body": "Këshillat se cilat metale të rrinë mirë rrallë të thonë pse, dhe aplikacionet me selfie shpesh e ngarkojnë foton tënde. Ne donim një që ta shpjegojë veten, të thotë sa i sigurt është dhe ta lërë foton në telefonin tënd.",
       "personal": "⟦Arsyeja jonë personale për ToneMatch, në një ose dy fjali⟧"
     },
     "how": {
@@ -730,7 +730,7 @@
     },
     "ai": {
       "title": "Si e ndërtojmë",
-      "body": "Me Claude Code si asistent programimi. Arkitektura, vendimet, rishikimet dhe testet janë tonat, dhe çdo ndryshim kalon përmes një pull request-i të rishikuar, me kontrolle automatike.",
+      "body": "Ne planifikojmë çdo veçori dhe rishikojmë çdo ndryshim, dhe secili kalon përmes një pull request-i me kontrolle automatike.",
       "stack": {
         "label": "Me çfarë është ndërtuar",
         "next": "Next.js {next} · React {react}",
@@ -819,7 +819,7 @@
   },
   "faq": {
     "eyebrow": "Pyetje të shpeshta",
-    "title": "Pyetje me përgjigje",
+    "title": "Pyetjet e shpeshta",
     "lede": "Përgjigje të shkurtra për privatësinë, saktësinë dhe përdorimin e ToneMatch.",
     "more": "Nuk e gjete përgjigjen?",
     "contactLink": "Na shkruaj",
@@ -836,7 +836,7 @@
       },
       "saved": {
         "q": "Çfarë ruhet dhe ku?",
-        "a": "Asgjë, përveç nëse zgjedh “Ruaje këtë rezultat”: atëherë rezultati (kurrë fotoja) ruhet në këtë shfletues, deri në {max} rezultatet më të fundit. Edhe zgjedhja E çelët ose E errët mbahet mend, derisa të zgjedhësh Sipas sistemit."
+        "a": "Asgjë, përveç nëse zgjedh “Ruaje këtë rezultat”: atëherë rezultati, jo fotoja, ruhet në këtë shfletues, deri në {max} rezultatet më të fundit. Ruhet edhe zgjedhja E çelët ose E errët, derisa të zgjedhësh Sipas sistemit."
       },
       "delete": {
         "q": "Si i fshij rezultatet e ruajtura?",
@@ -856,7 +856,7 @@
       },
       "mst": {
         "q": "Çfarë është shkalla Monk Skin Tone?",
-        "a": "Një shkallë me dhjetë tone lëkure nga Ellis Monk, e ndarë me licencë të hapur. ToneMatch tregon përafërsisht ku ndodhet në të thellësia e lëkurës sate në foto, dhe asgjë më shumë."
+        "a": "Një shkallë me dhjetë tone lëkure nga Ellis Monk, e ndarë me licencë të hapur. ToneMatch tregon përafërsisht ku bie në këtë shkallë thellësia e lëkurës sate në foto, dhe asgjë më shumë."
       },
       "lighting": {
         "q": "Cila dritë është më e mira?",
@@ -872,11 +872,11 @@
       },
       "makeup": {
         "q": "A duhet të kem grim në faqe?",
-        "a": "Faqet pa grim janë më të mirat: ruzhi dhe bronzeri ua ndryshojnë ngjyrën, dhe ToneMatch nuk e dallon dot grimin nga lëkura."
+        "a": "Faqet pa grim japin rezultatin më të mirë: ruzhi dhe bronzeri ua ndryshojnë ngjyrën, dhe ToneMatch nuk e dallon dot grimin nga lëkura."
       },
       "languages": {
         "q": "Cilat gjuhë dhe tema ka?",
-        "a": "Anglisht dhe shqip (EN / SQ në krye), me temë të çelët ose të errët. Sipas sistemit ndjek pajisjen tënde."
+        "a": "Anglisht dhe shqip (EN / SQ në krye), me temë të çelët ose të errët. “Sipas sistemit” ndjek pajisjen tënde."
       },
       "free": {
         "q": "A është falas? A më duhet llogari?",
@@ -921,22 +921,22 @@
       "points": {
         "title": "{points} pika në fytyrë",
         "body": "Një model fytyre në pajisjen tënde vendos {points} pika mbi tiparet e tua. Ato tregojnë ku janë faqet dhe balli, edhe kur koka është pak e kthyer.",
-        "hood": "MediaPipe Face Landmarker, me modelin dhe WASM që i shërben vetë ToneMatch. Një foto me më shumë se një fytyrë nuk pranohet. Kthimi dhe pjerrësia e kokës vijnë nga matrica e transformimit të modelit (kufijtë {yaw}° dhe {pitch}°)."
+        "hood": "MediaPipe Face Landmarker, me modelin dhe WASM që i shërben vetë ToneMatch. Një foto me më shumë se një fytyrë nuk pranohet. Kthimi dhe animi i kokës vijnë nga matrica e transformimit të modelit (kufijtë {yaw}° dhe {pitch}°)."
       },
       "areas": {
         "title": "Zonat e faqeve dhe të ballit",
-        "body": "Përgjatë këtyre pikave priten tri zona të vogla. Shkëlqimi, hijet dhe qimet e rastit filtrohen, që të lexohet vetëm lëkura.",
-        "hood": "Numra të caktuar pikash, të prera brenda konturit të fytyrës. Hiqen {trim}% më të ndritshmit dhe më të errëtit, pastaj pikselët më larg se ΔE {deltaE} nga mediana; një zonë me më pak se {pixels} piksel të mbetur nuk përdoret."
+        "body": "Përgjatë këtyre pikave priten tri zona të vogla. Shkëlqimi, hijet dhe fijet e flokëve filtrohen, që të lexohet vetëm lëkura.",
+        "hood": "Pika me numra të caktuar, të prera brenda konturit të fytyrës. Hiqen {trim}% e pikselëve më të ndritshëm dhe më të errët, pastaj pikselët më larg se ΔE {deltaE} nga mediana; një zonë me më pak se {pixels} piksel të mbetur nuk përdoret."
       },
       "numbers": {
         "title": "Numrat e ngjyrës",
-        "body": "Pikselët e lëkurës kthehen në CIELAB, një hapësirë ngjyrash e ndërtuar sipas mënyrës si sheh syri. Kështu dalin tre numra: ndriçimi, kuq–gjelbër dhe verdhë–blu.",
+        "body": "Pikselët e lëkurës kthehen në CIELAB, një hapësirë ngjyrash e ndërtuar sipas mënyrës si sheh syri. Kështu dalin tre numra: çelësia, kuq–gjelbër dhe verdhë–blu.",
         "hood": "sRGB → linear → XYZ (D65) → L*a*b*, pastaj një mediane për çdo zonë dhe një mediane e ponderuar për të gjitha. Nëse përdore fletën e bardhë, korrigjimi i saj zbatohet më parë në çdo piksel."
       },
       "reading": {
         "title": "Nëntoni dhe thellësia",
-        "body": "Këndi i nuancës tregon nëse lëkura jote anon nga rozë apo nga e artë, dhe ndriçimi e vendos në shkallën Monk Skin Tone. Katër përgjigjet e tua bashkohen me to, me një vlerësim të besueshmërisë.",
-        "hood": "Nuanca matet kundrejt një vije neutrale; thellësia kryesisht nga L*, me pak ITA°. Kontrollet e fotos e ulin besueshmërinë, e cila pa fletën e bardhë mbetet {cap}% ose më pak."
+        "body": "Këndi i tonit tregon nëse lëkura jote ka më shumë nuancë rozë apo të artë, dhe çelësia e vendos në shkallën Monk Skin Tone. Katër përgjigjet e tua bashkohen me to, me një vlerësim të besueshmërisë.",
+        "hood": "Toni krahasohet me një vijë neutrale; thellësia vjen kryesisht nga L*, me pak ITA°. Kontrollet e fotos e ulin besueshmërinë, e cila pa fletën e bardhë mbetet {cap}% ose më pak."
       },
       "picks": {
         "title": "Rekomandimet",

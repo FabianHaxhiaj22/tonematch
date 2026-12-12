@@ -26,7 +26,7 @@ const PAGES = [
     path: "/faq",
     link: "FAQ",
     h1: "Questions, answered",
-    sqH1: "Pyetje me përgjigje",
+    sqH1: "Pyetjet e shpeshta",
     title: "FAQ · ToneMatch",
   },
   {

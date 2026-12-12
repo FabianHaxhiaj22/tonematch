@@ -197,7 +197,9 @@ describe("/about", () => {
       "https://github.com/tolaerdiona-commits",
     );
     expect(container).toHaveTextContent("⟦Fabian: a short bio");
-    expect(container).toHaveTextContent("Claude Code");
+    expect(container).toHaveTextContent("We plan every feature and review every change");
+    // "How we build it" is neutral: no tool or AI named (owners, 2026-12-12).
+    expect(document.getElementById("build")!.textContent).not.toMatch(/Claude|\bAI\b/);
     expect(container).toHaveTextContent("Tirana");
     expect(screen.getByRole("link", { name: "Read the full guide" })).toHaveAttribute(
       "href",
