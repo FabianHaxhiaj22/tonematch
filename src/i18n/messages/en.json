@@ -283,6 +283,32 @@
       "title": "No results yet",
       "body": "Your results combine a quick photo analysis with four questions. The photo is analysed on this device and never uploaded.",
       "action": "Start with a photo"
+    },
+    "guess": {
+      "title": "Your guess and the reading",
+      "you": "You guessed {guess}",
+      "reading": "ToneMatch: {reading}",
+      "label": "You guessed {guess}. ToneMatch's reading: {reading}.",
+      "agree": "Your guess and the reading agree.",
+      "close": "Close: your guess is one step from the reading.",
+      "apart": "Your guess and the reading point different ways.",
+      "unsure": "You weren't sure. ToneMatch's reading: {reading}.",
+      "uncertain": "This time the reading isn't sure enough to compare with your guess.",
+      "why": "That's common: light, a tan or the colours you usually wear can change how warm or cool your skin looks to you."
+    },
+    "tryon": {
+      "eyebrow": "Try-on board",
+      "title": "Compare them on your colour",
+      "lede": "Tap up to three metals or gemstones to see them side by side on your skin colour.",
+      "metals": "Metals, best first",
+      "gems": "Gemstones for you · setting: {metal}",
+      "gem": "Gemstone",
+      "clear": "Clear the board",
+      "empty": "Tap a metal or gemstone below to place it here.",
+      "board": "Your skin colour with the pieces you picked",
+      "onBoard": "On the board: {items}.",
+      "emptyStatus": "The board is empty.",
+      "note": "Uses only your overall skin colour (three numbers), never your photo. Screen colours are approximate."
     }
   },
   "share": {
@@ -859,5 +885,11 @@
     "noPhotos": "Please don't send photos of yourself: ToneMatch never needs them.",
     "faqHint": "Many questions already have an answer in the FAQ.",
     "faqLink": "Read the FAQ"
+  },
+  "guess": {
+    "title": "Just for fun: what do you think your undertone is?",
+    "hint": "Optional. Your guess doesn't change your result. You'll see it next to the reading at the end.",
+    "unsure": "Not sure",
+    "noted": "Noted. You'll see it next to your result."
   }
 }

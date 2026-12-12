@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ToneMatch · M7.5 PR 4 · landing, demo, results extras, About, FAQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Jost:wght@300..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/base.css">
+<style>
+:root { --night: #17130f; --night-2: #211c17; --night-line: #3a322b; --night-ink: #f3ece2; --night-muted: #b9ac9c; --night-accent: #d4b172; --radius-control: 10px; }
+.btn { border-radius: var(--radius-control) !important; }
+.btn-outline { background: transparent; color: var(--tm-ink); border: 1px solid var(--tm-ink); }
+.section { padding: 88px 0 0; }
+.lede { font-size: 18px; color: var(--tm-muted); max-width: 40em; }
+.card { background: var(--tm-surface); border: 1px solid var(--tm-line); border-radius: var(--radius-card); box-shadow: var(--tm-shadow); }
+.night { background: radial-gradient(120% 90% at 30% 0%, #2a231d, var(--night) 60%); color: var(--night-ink); border-radius: var(--radius-card); }
+.night .muted { color: var(--night-muted); }
+.night .eyebrow { color: var(--night-accent); }
+.night .btn-primary { background: var(--night-ink); color: var(--night); }
+.night .btn-outline { color: var(--night-ink); border-color: var(--night-ink); }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--tm-line); font-size: 12px; letter-spacing: .04em; }
+.night .chip { border-color: var(--night-line); color: var(--night-muted); }
+.proto-flag { display: inline-block; padding: 2px 8px; border-radius: 6px; background: #b9452f; color: #fff; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+
+/* ---------- Landing hero ---------- */
+.hero { display: grid; gap: 40px; padding-top: 56px; align-items: center; }
+@media (min-width: 960px) { .hero { grid-template-columns: 1.05fr 0.95fr; } }
+.hero h1 em { font-style: italic; color: var(--tm-accent); }
+.hero .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.hero .hint { margin-top: 10px; font-size: 13px; color: var(--tm-muted); }
+.arch { position: relative; aspect-ratio: 4 / 5; max-width: 440px; margin: 0 auto; width: 100%; border-radius: 999px 999px 24px 24px; overflow: hidden; background: var(--tm-sunken); box-shadow: var(--tm-shadow); }
+.arch canvas { width: 100%; height: 100%; }
+.arch .count { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 6px 14px; border-radius: 999px; background: rgb(23 19 15 / 72%); color: #f3ece2; font-size: 13px; letter-spacing: .06em; white-space: nowrap; }
+
+/* ---------- Demo section + screen ---------- */
+.demo { display: grid; gap: 28px; padding: 32px; align-items: center; }
+@media (min-width: 900px) { .demo { grid-template-columns: 300px 1fr; padding: 40px; } }
+.sample-frame { position: relative; aspect-ratio: 4 / 5; border-radius: 14px; overflow: hidden; background: #2a231d; }
+.sample-frame canvas { width: 100%; height: 100%; }
+.sample-tag { position: absolute; left: 10px; top: 10px; padding: 4px 10px; border-radius: 999px; background: rgb(23 19 15 / 80%); color: #f3ece2; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+.credit { font-size: 12px; color: var(--night-muted); margin-top: 8px; }
+.demo ol { margin: 14px 0 0; padding-left: 20px; display: grid; gap: 4px; color: var(--night-muted); font-size: 15px; }
+.banner { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; padding: 14px 18px; border-radius: 12px; border: 1px solid var(--tm-accent); background: var(--tm-surface); margin: 28px 0 20px; }
+.banner b { font-weight: 500; }
+.panel { display: grid; gap: 16px; padding: 20px; }
+@media (min-width: 960px) { .panel { grid-template-columns: 1fr 1.2fr 1fr; } }
+.panel .box { border: 1px solid var(--night-line); border-radius: 14px; padding: 18px; background: rgb(255 255 255 / 3%); }
+.steps { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; font-size: 15px; }
+.steps li { display: flex; gap: 10px; align-items: center; color: var(--night-muted); }
+.steps li::before { content: ""; width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--night-accent); flex: none; }
+.steps li.on { color: var(--night-ink); }
+.steps li.on::before, .steps li.done::before { background: var(--night-accent); }
+.steps li.done { color: var(--night-ink); }
+.sw-row { display: flex; justify-content: space-around; margin-top: 14px; }
+.sw { display: grid; justify-items: center; gap: 6px; font-size: 12px; color: var(--night-muted); }
+.sw i { width: 44px; height: 44px; border-radius: 50%; background: var(--c, #3a322b); transition: background .4s; }
+.summary { display: grid; gap: 18px; padding: 28px; margin-top: 20px; text-align: center; }
+.summary h2 { font-size: clamp(2rem, 4vw, 2.75rem); }
+.summary .metals { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; }
+.summary .metals figure { margin: 0; display: grid; justify-items: center; gap: 8px; font-size: 14px; }
+
+/* ---------- Story (pipeline, scroll) ---------- */
+.story-grid { display: grid; gap: 0 64px; }
+@media (min-width: 900px) { .story-grid { grid-template-columns: 0.9fr 1.1fr; } }
+.story-visual { position: sticky; top: 64px; z-index: 1; height: 46vh; margin: 24px 0; }
+@media (min-width: 900px) { .story-visual { top: 12vh; height: 74vh; margin: 0; grid-column: 2; grid-row: 1 / span 6; } }
+.story-frame { position: relative; height: 100%; border-radius: 999px 999px 24px 24px; overflow: hidden; background: var(--tm-sunken); max-width: 480px; margin: 0 auto; box-shadow: var(--tm-shadow); }
+.story-frame canvas { width: 100%; height: 100%; }
+.ov { position: absolute; left: 14px; right: 14px; bottom: 14px; padding: 14px 16px; border-radius: 14px; background: rgb(23 19 15 / 82%); color: #f3ece2; opacity: 0; transform: translateY(8px); transition: opacity .4s, transform .4s var(--ease-out); font-size: 14px; }
+.ov.on { opacity: 1; transform: none; }
+.story-step { min-height: 64vh; display: flex; flex-direction: column; justify-content: center; padding: 24px 0; opacity: .35; transition: opacity .4s; }
+.story-step.on { opacity: 1; }
+@media (min-width: 900px) { .story-step { grid-column: 1; } }
+.story-step .num { font-family: var(--font-display); font-style: italic; font-size: 40px; color: var(--tm-accent); line-height: 1; }
+.story-step h3 { font-size: clamp(1.75rem, 3vw, 2.4rem); margin: 10px 0 12px; }
+.story-step p { color: var(--tm-muted); max-width: 30em; }
+
+/* ---------- Privacy + CTA ---------- */
+.promise { display: grid; gap: 16px; margin-top: 28px; }
+@media (min-width: 800px) { .promise { grid-template-columns: repeat(3, 1fr); } }
+.promise .card { padding: 22px; }
+.promise h3 { font-size: 26px; margin-bottom: 6px; }
+.cta { margin-top: 88px; padding: 48px 32px; text-align: center; }
+.cta h2 { font-size: clamp(2.25rem, 5vw, 3.5rem); }
+.cta .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 24px; }
+
+/* ---------- Guess ---------- */
+.guess { max-width: 760px; margin: 0 auto; padding-top: 48px; }
+.guess-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 28px; }
+@media (min-width: 700px) { .guess-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.guess-cards label { position: relative; display: grid; justify-items: center; gap: 10px; padding: 20px 12px; border: 1px solid var(--tm-line); border-radius: 14px; background: var(--tm-surface); cursor: pointer; text-align: center; transition: border-color .2s, box-shadow .2s, transform .2s var(--ease-out); }
+.guess-cards label:hover { transform: translateY(-2px); }
+.guess-cards input { position: absolute; opacity: 0; }
+.guess-cards input:checked + .face { box-shadow: 0 0 0 2px var(--tm-accent); }
+.guess-cards label:has(input:checked) { border-color: var(--tm-accent); box-shadow: 0 0 0 1px var(--tm-accent); }
+.guess-cards label:has(input:focus-visible) { outline: 2px solid var(--tm-focus); outline-offset: 3px; }
+.guess-cards .face { width: 64px; height: 64px; border-radius: 50%; }
+
+/* ---------- Results: guess vs reading ---------- */
+.res-head { text-align: center; padding-top: 40px; }
+.res-head h1 { font-size: clamp(2.5rem, 6vw, 4.25rem); }
+.res-head h1 em { font-style: italic; color: var(--tm-accent); }
+.vs { margin: 36px auto 0; max-width: 760px; padding: 24px; }
+.scale { position: relative; height: 10px; border-radius: 999px; margin: 46px 6px 30px; background: linear-gradient(90deg, #c98a9a, #e9d9c3 50%, #d9b45e); }
+.marker { position: absolute; top: 50%; transform: translate(-50%, -50%); transition: left .9s var(--ease-spring); }
+.marker .dot { width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--tm-surface); box-shadow: 0 0 0 1px var(--tm-ink); }
+.marker .tag { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 13px; }
+.marker.you .dot { background: var(--tm-surface); border-color: var(--tm-ink); box-shadow: none; }
+.marker.you .tag { bottom: 26px; }
+.marker.app .dot { background: var(--tm-accent); }
+.marker.app .tag { top: 26px; color: var(--tm-accent); font-weight: 500; }
+.scale-ends { display: flex; justify-content: space-between; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--tm-muted); }
+
+/* ---------- Try-on board ---------- */
+.board-wrap { margin-top: 64px; }
+.board { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; min-height: 340px; border-radius: var(--radius-card); overflow: hidden; margin-top: 22px; box-shadow: var(--tm-shadow); }
+.board::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(90% 70% at 30% 10%, rgb(255 255 255 / 22%), transparent 60%), linear-gradient(180deg, transparent 60%, rgb(0 0 0 / 14%)); }
+.board .slot { position: relative; display: grid; place-items: center; padding: 22px 12px 64px; border-left: 1px solid rgb(255 255 255 / 18%); animation: slot-in .5s var(--ease-out); }
+.board .slot:first-child { border-left: 0; }
+@keyframes slot-in { from { opacity: 0; transform: translateY(10px); } }
+.board .slot svg { width: min(220px, 100%); height: auto; filter: drop-shadow(0 6px 8px rgb(0 0 0 / 22%)); }
+.board .label { position: absolute; z-index: 1; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 6px 12px; border-radius: 999px; background: var(--tm-surface); color: var(--tm-ink); font-size: 13px; white-space: nowrap; box-shadow: 0 2px 6px rgb(0 0 0 / 12%); }
+.board .label small { color: var(--tm-accent); margin-left: 6px; }
+.board .empty { display: grid; place-items: center; text-align: center; padding: 24px; color: rgb(30 26 23 / 75%); font-size: 15px; }
+.tray { display: grid; gap: 14px; margin-top: 18px; }
+.tray-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tray-row .eyebrow { width: 100%; }
+.pick { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border: 1px solid var(--tm-line); border-radius: 999px; background: var(--tm-surface); cursor: pointer; font-size: 14px; transition: border-color .2s, transform .2s var(--ease-out); }
+.pick:hover { transform: translateY(-1px); }
+.pick[aria-pressed="true"] { border-color: var(--tm-accent); box-shadow: 0 0 0 1px var(--tm-accent); }
+.pick .metal { box-shadow: inset 0 -3px 6px rgb(0 0 0 / 18%), inset 0 2px 5px rgb(255 255 255 / 35%); }
+.pick .tier { font-size: 11px; color: var(--tm-muted); }
+
+/* ---------- About: pipeline ---------- */
+.about-head { padding-top: 56px; max-width: 760px; }
+.team { display: grid; gap: 16px; margin-top: 36px; }
+@media (min-width: 760px) { .team { grid-template-columns: 1fr 1fr; } }
+.team .card { padding: 20px; display: grid; grid-template-columns: 72px 1fr; gap: 16px; align-items: start; }
+.ph { color: #9a3b26; font-style: italic; }
+:root[data-theme="dark"] .ph { color: #f0a58f; }
+.avatar { width: 72px; height: 72px; border-radius: 50%; background: var(--tm-sunken); display: grid; place-items: center; font-size: 11px; text-align: center; color: var(--tm-muted); }
+.rail { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 32px; }
+.rail::before { content: ""; position: absolute; left: 8%; right: 8%; top: 27px; height: 1px; background: linear-gradient(90deg, var(--tm-gold-a), var(--tm-gold-b), var(--tm-gold-a)); }
+.node { position: relative; display: grid; justify-items: center; gap: 10px; padding: 0 4px; border: 0; background: none; cursor: pointer; text-align: center; color: var(--tm-muted); font-size: 14px; }
+.node .dot { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: var(--tm-surface); border: 1px solid var(--tm-line); font-family: var(--font-display); font-style: italic; font-size: 22px; color: var(--tm-accent); transition: transform .3s var(--ease-spring), background .3s, color .3s; }
+.node[aria-expanded="true"] { color: var(--tm-ink); }
+.node[aria-expanded="true"] .dot { background: var(--tm-ink); color: var(--tm-on-ink); transform: scale(1.08); }
+.node:focus-visible { outline: 2px solid var(--tm-focus); outline-offset: 4px; border-radius: 12px; }
+@media (max-width: 759px) {
+  .rail { grid-template-columns: 1fr; gap: 0; }
+  .rail::before { left: 26px; right: auto; top: 20px; bottom: 20px; width: 1px; height: auto; }
+  .node { grid-template-columns: 54px 1fr; justify-items: start; align-items: center; text-align: left; padding: 6px 0; }
+}
+.detail { display: grid; gap: 24px; margin-top: 22px; padding: 22px; }
+@media (min-width: 860px) { .detail { grid-template-columns: 300px 1fr; align-items: center; } }
+.detail .vis { position: relative; aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: var(--tm-sunken); }
+.detail .vis canvas { width: 100%; height: 100%; }
+.detail .vis .ov { opacity: 1; transform: none; }
+.detail h3 { font-size: 34px; margin: 4px 0 10px; }
+.hood { margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: var(--tm-sunken); font-size: 13px; }
+.hood summary { cursor: pointer; font-weight: 500; }
+.hood code { font-size: 12px; }
+.stack { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.mini { display: grid; gap: 16px; margin-top: 24px; }
+@media (min-width: 860px) { .mini { grid-template-columns: 1fr 1fr; } }
+.mini .card { padding: 22px; }
+.mini h2 { font-size: 30px; margin-bottom: 8px; }
+
+/* ---------- FAQ ---------- */
+.faq { max-width: 800px; padding-top: 56px; }
+.search { position: relative; margin-top: 28px; }
+.search input { width: 100%; padding: 14px 16px 14px 44px; border: 1px solid var(--tm-line); border-radius: var(--radius-control); background: var(--tm-surface); font-size: 16px; }
+.search input:focus { outline: 2px solid var(--tm-focus); outline-offset: 2px; }
+.search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); }
+.count { margin-top: 10px; font-size: 13px; color: var(--tm-muted); }
+.group { margin-top: 36px; }
+.group h2 { font-size: 30px; margin-bottom: 10px; }
+.qa { border: 1px solid var(--tm-line); border-radius: 14px; background: var(--tm-surface); margin-top: 8px; overflow: hidden; }
+.qa summary { list-style: none; display: flex; justify-content: space-between; gap: 16px; align-items: center; padding: 16px 18px; cursor: pointer; font-weight: 500; }
+.qa summary::-webkit-details-marker { display: none; }
+.qa summary::after { content: "+"; font-family: var(--font-display); font-size: 26px; line-height: 1; color: var(--tm-accent); transition: transform .3s var(--ease-out); }
+.qa[open] summary::after { transform: rotate(45deg); }
+.qa summary:focus-visible { outline: 2px solid var(--tm-focus); outline-offset: -2px; border-radius: 14px; }
+.qa p { padding: 0 18px 18px; color: var(--tm-muted); }
+mark { background: var(--tm-gold-b); color: inherit; border-radius: 3px; padding: 0 1px; }
+.nothing { margin-top: 28px; padding: 20px; border-left: 2px solid var(--tm-accent); }
+.memo { margin-top: 56px; }
+.memo table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.memo th, .memo td { text-align: left; vertical-align: top; padding: 10px; border-top: 1px solid var(--tm-line); }
+
+.force-rm *, .force-rm *::before, .force-rm *::after { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<!-- ======================= LANDING (F + A entry) ======================= -->
+<main class="screen" id="screen-landing">
+  <div class="container">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <p class="eyebrow">A jewellery colour guide</p>
+        <h1 id="hero-title" class="display-xl" style="margin-top:14px">Find the metals <em>that love your skin</em></h1>
+        <p class="lede" style="margin-top:20px">Upload a selfie taken in daylight. ToneMatch reads your skin's tone and undertone right on your device, then suggests metals, styles and gemstones that suit you.</p>
+        <div class="actions">
+          <button class="btn btn-primary" type="button">Choose a photo <span class="arrow">→</span></button>
+          <a class="btn btn-outline" href="#demo-section" data-jump>See it on a sample photo</a>
+        </div>
+        <p class="hint">🔒 Your photo never leaves your device · no selfie needed for the sample</p>
+      </div>
+      <div class="arch"><canvas id="heroCanvas" aria-hidden="true"></canvas><span class="count"><b id="heroCount">0</b> points map your face</span></div>
+    </section>
+
+    <!-- A: the demo -->
+    <section class="section" id="demo-section" aria-labelledby="demo-title">
+      <div class="night demo" data-reveal>
+        <div>
+          <div class="sample-frame"><canvas id="demoThumb" aria-hidden="true"></canvas><span class="sample-tag">Sample photo</span></div>
+          <p class="credit">Stand-in drawing. The real sample photo is still to be decided: see the plan, item A.</p>
+        </div>
+        <div>
+          <p class="eyebrow">No selfie needed</p>
+          <h2 id="demo-title" class="display-l" style="margin-top:8px">Watch it read a sample photo</h2>
+          <p class="muted" style="margin-top:12px;max-width:34em">The real analysis, start to finish, in about 10 seconds. It runs on a sample photo, not on you, and it all happens in this tab.</p>
+          <ol><li>478 face points</li><li>Cheek and forehead areas</li><li>Colour numbers, undertone and depth</li><li>Metals and gemstones</li></ol>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:22px;align-items:center">
+            <button class="btn btn-primary" type="button" onclick="TM.go('demo')">Run the sample <span class="arrow">→</span></button>
+            <span class="small muted">The face model (about 8 MB) loads only when you press this.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- F: story, reusing the About pipeline -->
+    <section class="section" aria-labelledby="story-title">
+      <p class="eyebrow">How it works</p>
+      <h2 id="story-title" class="display-l" style="margin-top:8px">From a selfie to a palette, in six steps</h2>
+      <div class="story-grid" id="storyGrid">
+        <div class="story-visual" aria-hidden="true">
+          <div class="story-frame"><canvas id="storyCanvas"></canvas>
+            <div class="ov" data-ov="1"><b id="ovCount">0</b> <span style="opacity:.75">points placed</span></div>
+            <div class="ov" data-ov="2">3 areas · shine, shadow and hair filtered out</div>
+            <div class="ov" data-ov="3"><span style="display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-4px;margin-right:8px" id="ovSw"></span>L* <b id="ovL">0</b> · a* <b id="ovA">0</b> · b* <b id="ovB">0</b></div>
+            <div class="ov" data-ov="4" id="ovRead">Neutral, leaning warm · Medium skin</div>
+            <div class="ov" data-ov="5"><div style="display:flex;gap:10px;align-items:center" id="ovMetals"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="promise-title">
+      <p class="eyebrow">Privacy promise</p>
+      <h2 id="promise-title" class="display-l" style="margin-top:8px">Your photo stays with you</h2>
+      <div class="promise">
+        <div class="card" data-reveal><h3>No upload</h3><p class="muted">Processing happens on your device.</p></div>
+        <div class="card" data-reveal data-reveal-delay="80"><h3>No account</h3><p class="muted">Nothing to sign up for.</p></div>
+        <div class="card" data-reveal data-reveal-delay="160"><h3>Saved only if you choose</h3><p class="muted">And never your photo.</p></div>
+      </div>
+    </section>
+
+    <section class="night cta" data-reveal aria-labelledby="cta-title">
+      <p class="eyebrow">Your turn</p>
+      <h2 id="cta-title" style="margin-top:10px">Find the metals that suit you</h2>
+      <p class="muted" style="margin-top:12px">One daylight selfie and four quick questions.</p>
+      <div class="actions"><button class="btn btn-primary" type="button">Choose a photo <span class="arrow">→</span></button><button class="btn btn-outline" type="button">Take a selfie</button></div>
+    </section>
+    <p class="proto-note" style="margin-top:28px">Landing (F): hero → demo (A) → scroll story (the same six steps as About's pipeline) → privacy → call to action. Where the light table goes is a question in the plan.</p>
+  </div>
+</main>
+
+<!-- ======================= DEMO RUN (A) ======================= -->
+<main class="screen" id="screen-demo">
+  <div class="container">
+    <div class="banner" role="note"><span><b>Sample photo.</b> <span class="muted">You're watching ToneMatch read a sample photo, not yours. Photo credit appears here.</span></span><button class="btn btn-primary" type="button" onclick="TM.go('landing')">Try it with your own photo</button></div>
+    <p class="eyebrow">Sample · Step 1 · Photo</p>
+    <h1 class="display-l" style="margin:8px 0 18px">Reading the sample's colours</h1>
+    <div class="night panel" id="demoPanel">
+      <div class="box"><p class="eyebrow">Progress</p><ol class="steps" id="demoSteps"></ol><p class="small muted" style="margin-top:16px">🔒 All of this happens in this tab.</p></div>
+      <div class="sample-frame" style="aspect-ratio:4/5"><canvas id="demoCanvas" aria-hidden="true"></canvas><span class="sample-tag">Sample photo</span></div>
+      <div class="box"><p class="eyebrow">Sampled colours</p>
+        <div class="sw-row"><span class="sw"><i id="swF"></i>Forehead</span><span class="sw"><i id="swR"></i>Right cheek</span><span class="sw"><i id="swL"></i>Left cheek</span></div>
+        <div class="sw-row" style="margin-top:20px"><span class="sw"><i id="swO" style="width:64px;height:64px"></i>Overall</span></div>
+        <p class="small muted" style="margin-top:14px;text-align:center" id="demoRead">…</p>
+      </div>
+    </div>
+    <div class="card summary" id="demoSummary" hidden>
+      <p class="eyebrow">Sample result</p>
+      <h2 id="demoHeading"></h2>
+      <div class="metals" id="demoMetals"></div>
+      <p class="muted">The sample skips the white-paper step and the four questions. Your own result uses both.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn btn-primary" type="button" onclick="TM.go('landing')">Try it with your own photo</button><button class="btn btn-outline" type="button" onclick="TM.go('results')">See the full sample result</button></div>
+    </div>
+    <p class="proto-note" style="margin-top:28px">Sample run (A). The app uses the real worker, scan panel and results page with a sample flag. The banner stays on every screen, and Remember and Share are hidden for the sample, so it never lands in My results.</p>
+  </div>
+</main>
+
+<!-- ======================= GUESS (B) ======================= -->
+<main class="screen" id="screen-guess">
+  <div class="container guess">
+    <p class="eyebrow">Step 2 · Refine · optional</p>
+    <h1 class="display-l" style="margin-top:10px">Before you see it: what do you think your undertone is?</h1>
+    <p class="lede" style="margin-top:14px">Just for fun. Your guess doesn't change your result. We'll show it next to ToneMatch's reading.</p>
+    <fieldset style="border:0;margin:0;padding:0"><legend class="sr-only">Your guess</legend>
+      <div class="guess-cards" id="guessCards"></div>
+    </fieldset>
+    <div style="display:flex;gap:16px;align-items:center;margin-top:28px;flex-wrap:wrap">
+      <button class="btn btn-primary" type="button" onclick="TM.go('results')">Show my result <span class="arrow">→</span></button>
+      <button class="btn-text" type="button" onclick="TM.state.guess=null;TM.go('results')">Skip</button>
+    </div>
+    <p class="proto-note" style="margin-top:28px">Guess (B): shown after the four questions, before the result. Kept in memory only. Whether it goes into "Remember this result" is a question in the plan.</p>
+  </div>
+</main>
+
+<!-- ======================= RESULTS (B + C) ======================= -->
+<main class="screen" id="screen-results">
+  <div class="container">
+    <div class="res-head"><p class="eyebrow">Step 3 · Result</p><h1 id="resTitle" style="margin-top:12px"></h1><p class="lede" style="margin:14px auto 0" id="resLine"></p></div>
+
+    <section class="card vs" id="vs" aria-labelledby="vs-title">
+      <p class="eyebrow" id="vs-title">Your guess and the reading</p>
+      <div class="scale" id="scale" role="img"><span class="marker you" id="mYou"><span class="tag">You guessed <b id="youLbl"></b></span><span class="dot"></span></span><span class="marker app" id="mApp"><span class="dot"></span><span class="tag">ToneMatch: <span id="appLbl"></span></span></span></div>
+      <div class="scale-ends"><span>Cool</span><span>Neutral</span><span>Warm</span></div>
+      <p style="margin-top:18px" id="vsText"></p>
+      <p class="small muted" style="margin-top:6px" id="vsWhy"></p>
+    </section>
+
+    <p class="proto-note" style="text-align:center;margin-top:24px">(The three summary boxes, the metal spheres and the styles from PR 3 stay here unchanged.)</p>
+
+    <section class="board-wrap" aria-labelledby="board-title">
+      <p class="eyebrow">Try-on board</p>
+      <h2 id="board-title" class="display-l" style="margin-top:8px">Compare them on your colour</h2>
+      <p class="lede" style="margin-top:10px">Tap up to three metals or gemstones to see them side by side on your skin colour.</p>
+      <div class="board" id="board" aria-live="polite"></div>
+      <div class="tray" id="tray"></div>
+      <p class="small muted" style="margin-top:14px">🔒 Uses only your overall skin colour (three numbers), never your photo. Screen colours are approximate.</p>
+    </section>
+    <p class="proto-note" style="margin-top:28px">Try-on board (C): placed after the metals and before the gemstones. The best metals start on the board. With reduced motion nothing slides in.</p>
+  </div>
+</main>
+
+<!-- ======================= ABOUT (D) ======================= -->
+<main class="screen" id="screen-about">
+  <div class="container">
+    <header class="about-head">
+      <p class="eyebrow">About</p>
+      <h1 class="display-xl" style="margin-top:12px">Our story</h1>
+      <p class="lede" style="margin-top:16px">ToneMatch is a jewellery colour guide made by two computer science students in Tirana. It reads your skin's tone and undertone from a selfie, right on your device.</p>
+    </header>
+    <div class="team">
+      <div class="card"><span class="avatar ph">⟦Photo of Fabian⟧</span><div><h2 style="font-size:28px">Fabian Haxhiaj</h2><p class="ph small">⟦Fabian: a short bio (studies, interests, part in ToneMatch)⟧</p><p class="small" style="margin-top:6px"><a href="#about">GitHub</a> · <span class="ph">⟦Fabian: other links⟧</span></p></div></div>
+      <div class="card"><span class="avatar ph">⟦Photo of Erdiona⟧</span><div><h2 style="font-size:28px">Erdiona Tola</h2><p class="ph small">⟦Erdiona: a short bio (studies, interests, part in ToneMatch)⟧</p><p class="small" style="margin-top:6px"><a href="#about">GitHub</a> · <span class="ph">⟦Erdiona: other links⟧</span></p></div></div>
+    </div>
+
+    <section class="section" aria-labelledby="pipe-title">
+      <p class="eyebrow">How it works</p>
+      <h2 id="pipe-title" class="display-l" style="margin-top:8px">Six steps, all in your browser</h2>
+      <p class="lede" style="margin-top:10px">Tap a step to see what happens there.</p>
+      <div class="rail" id="rail"></div>
+      <div class="card detail" id="detail" role="region" aria-live="polite">
+        <div class="vis"><canvas id="pipeCanvas" aria-hidden="true"></canvas><div class="ov" id="pipeOv" hidden></div></div>
+        <div><p class="eyebrow" id="dStep"></p><h3 id="dTitle"></h3><p class="muted" id="dBody"></p>
+          <details class="hood"><summary>Under the hood</summary><p style="margin-top:8px" id="dHood"></p></details></div>
+      </div>
+    </section>
+
+    <div class="mini">
+      <section class="card" aria-labelledby="why-title"><h2 id="why-title">Why we built it</h2><p class="muted">Advice on which metals suit you rarely says why, and selfie apps often upload your photo. We wanted one that explains itself, says how sure it is, and keeps your photo on your phone.</p><p class="ph" style="margin-top:8px">⟦Our own reason for building ToneMatch, in a sentence or two⟧</p></section>
+      <section class="card" aria-labelledby="build-title"><h2 id="build-title">How we build it</h2><p class="muted">With Claude Code as a coding assistant. The architecture, decisions, reviews and tests are ours, and every change goes through a reviewed pull request with automated checks.</p>
+        <div class="stack"><span class="chip">Next.js 16 · React 19</span><span class="chip">MediaPipe in a Web Worker</span><span class="chip">TypeScript + Zod</span><span class="chip">1,000+ unit tests</span><span class="chip">Playwright + axe</span><span class="chip">WCAG 2.2 AA</span></div></section>
+    </div>
+    <section class="card" style="margin-top:16px;padding:22px" aria-labelledby="priv-title"><h2 id="priv-title" style="font-size:30px">Privacy</h2><p class="muted" style="margin-top:6px">Your photo is read in your browser and never uploaded. Nothing is saved unless you choose to. <a href="#faq">Privacy questions in the FAQ</a></p></section>
+    <p class="proto-note" style="margin-top:28px">About (D): the long "How it works" paragraph becomes the pipeline. The privacy section is cut to two sentences, and the details stay in the FAQ. Placeholders ⟦…⟧ are kept for you to fill.</p>
+  </div>
+</main>
+
+<!-- ======================= FAQ (E) ======================= -->
+<main class="screen" id="screen-faq">
+  <div class="container faq">
+    <p class="eyebrow">FAQ</p>
+    <h1 class="display-xl" style="margin-top:12px">Questions, answered</h1>
+    <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <label class="sr-only" for="q">Search the questions</label><input id="q" type="search" placeholder="Search, e.g. “saved” or “iPhone”" autocomplete="off"></div>
+    <p class="count" id="count" role="status"></p>
+    <div id="groups"></div>
+    <div class="nothing" id="nothing" hidden><p><b>No answers match.</b> <span class="muted">Try another word, or <a href="#faq">ask us</a>.</span></p></div>
+    <section class="memo"><p class="eyebrow">Notes for the owners (not part of the page)</p>
+      <table><tr><th>Change</th><th>Why</th></tr>
+        <tr><td>All 13 answers cut to one or two sentences, plus one new question ("Can I try it without a selfie?")</td><td>Fewer words per answer</td></tr>
+        <tr><td>Nothing cut as a repeat of About</td><td>The new About keeps only two privacy sentences and links here, so the privacy details live only in the FAQ</td></tr>
+        <tr><td>Native <code>&lt;details&gt;</code> accordions; search filters questions and answers and highlights matches; a live count</td><td>Keyboard and screen readers work without extra code; every answer is still in the server-rendered HTML</td></tr>
+      </table></section>
+  </div>
+</main>
+
+<p class="proto-note container" style="margin:40px auto">Prototype for M7.5 PR 4 (not app code). Plain HTML on top of <code>shared/</code>. The face is the abstract mannequin, standing in for every photo.</p>
+
+<script src="shared/core.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  TM.SCREENS = [["landing", "Landing"], ["demo", "Sample run"], ["guess", "Guess"], ["results", "Results"], ["about", "About"], ["faq", "FAQ"]];
+  TM.initChrome({ name: "PR 4", letter: "M7.5" });
+  const face = TM.faceGeometry();
+  const skin = TM.skinLab(0.42, 0.35);
+  TM.state.skinLab = skin;
+  const metalStyle = { mesh: "rgba(126,95,38,0.85)", node: "rgba(126,95,38,0.9)", region: "rgba(236,217,168,0.45)", regionStroke: "#7e5f26", garment: "#d7cbb9", meshWidth: 0.6, nodeSize: 0.9 };
+  const nightStyle = { mesh: "rgba(246,231,184,0.95)", node: "rgba(255,250,235,1)", region: "rgba(246,231,184,0.32)", regionStroke: "rgba(255,244,210,1)", dim: "rgba(20,16,12,1)", backdrop: "#3a3029", garment: "#5a4d42" };
+  const result = () => TM.computeResult({ skinLab: TM.state.skinLab, answers: TM.state.answers });
+  const UT = { cool: "Cool undertone", "neutral-cool": "Neutral undertone, leaning cool", neutral: "Neutral undertone", "neutral-warm": "Neutral undertone, leaning warm", warm: "Warm undertone" };
+  const plain = (r) => `${UT[r.bucket]} · ${r.depth.label} skin`;
+
+  /* ---------------- landing ---------------- */
+  let hero, story, thumb, storyOff;
+  const playHero = async () => {
+    hero = hero || new TM.ScanStage($("#heroCanvas"), { ...metalStyle, backdrop: null });
+    hero.setSynthetic(face, TM.labToHex(skin));
+    if (TM.reduced()) { hero.set({ mesh: 1, scan: null }); $("#heroCount").textContent = 478; return; }
+    await TM.wait(300);
+    await TM.tween(2200, (t) => { hero.set({ mesh: t, scan: t }); $("#heroCount").textContent = Math.round(478 * t); }, TM.ease.inOut);
+    hero.set({ scan: null });
+  };
+  const STEPS = [
+    ["Your photo", "You choose a daylight selfie or take one here. It's read in your browser and never uploaded.",
+      "Decoded in a Web Worker with the EXIF rotation applied; the page itself never reads pixels (<code>src/workers/landmarker.worker.ts</code>)."],
+    ["478 face points", "An on-device face model places 478 points on your features. They show where your cheeks and forehead are, even with your head slightly turned.",
+      "MediaPipe Face Landmarker, self-hosted model and WASM, one face only. Head turn and tilt come from its transformation matrix (limits 15° and 20°)."],
+    ["Cheek and forehead areas", "Three small areas are cut out along those points. Shine, shadow and stray hairs are filtered out, so only skin is read.",
+      "Fixed landmark indices, clipped to the face outline. The brightest and darkest 10% are dropped, then outliers more than ΔE 15 from the median; each area needs 300 pixels."],
+    ["Colour numbers", "The skin pixels become CIELAB, a colour space built around how the eye sees. That gives three numbers: lightness, red–green and yellow–blue.",
+      "sRGB → linear → XYZ (D65) → L*a*b*, a median per area, weighted. White-paper gains are applied first if you used them (<code>src/lib/color</code>)."],
+    ["Undertone and depth", "The hue angle says whether your skin leans rosy or golden, and lightness places it on the Monk Skin Tone scale. Four questions are blended in, with a confidence score.",
+      "Hue against a neutral line; depth from L* with ITA° as a check. Quality checks lower the confidence, which stays at 85% or below without calibration (<code>src/lib/analysis</code>)."],
+    ["Recommendations", "A rules engine ranks seven metals, then styles and gemstones, for that undertone and depth. Each pick says why it suits you.",
+      "Pure TypeScript over Zod-checked JSON data: no server and no AI at this step (<code>src/lib/recommend</code>)."],
+  ];
+  const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
+  const buildStory = () => {
+    const grid = $("#storyGrid");
+    grid.querySelectorAll(".story-step").forEach((n) => n.remove());
+    STEPS.forEach(([t, b], i) => grid.insertAdjacentHTML("beforeend", `<article class="story-step" data-step="${i}"><span class="num">${ROMAN[i]}</span><h3>${t}</h3><p>${b}</p></article>`));
+    story = story || new TM.ScanStage($("#storyCanvas"), { ...metalStyle, backdrop: null });
+    story.setSynthetic(face, TM.labToHex(skin));
+    const r = result();
+    $("#ovSw").style.background = r.skinHex;
+    $("#ovRead").textContent = `${plain(r)} · confidence ${Math.round(r.confidence * 100)}%`;
+    $("#ovMetals").innerHTML = "";
+    r.metals.filter((m) => m.tier === "best").forEach((m) => { const f = document.createElement("span"); f.style.cssText = "display:flex;gap:8px;align-items:center"; f.append(TM.metalEl(m, 34), Object.assign(document.createElement("span"), { textContent: m.name })); $("#ovMetals").append(f); });
+    const steps = [...grid.querySelectorAll(".story-step")], ovs = [...document.querySelectorAll("#storyGrid .ov")];
+    let last = -1;
+    storyOff && storyOff();
+    storyOff = TM.onScroll(grid, () => {
+      const mid = innerHeight * 0.5; let best = 0, bestD = 1e9, prog = 0;
+      steps.forEach((s, i) => { const b = s.getBoundingClientRect(); const d = Math.abs(b.top + b.height / 2 - mid); if (d < bestD) { bestD = d; best = i; prog = TM.clamp((mid - b.top) / b.height); } });
+      steps.forEach((s, i) => s.classList.toggle("on", i === best));
+      ovs.forEach((o) => o.classList.toggle("on", +o.dataset.ov === best));
+      const rm = TM.reduced();
+      const meshP = best < 1 ? 0 : best === 1 ? (rm ? 1 : TM.clamp(prog * 1.5)) : 1;
+      story.set({ mesh: meshP, scan: best === 1 && !rm && meshP < 1 ? meshP : null, regions: best >= 2 ? 1 : 0, meshAlpha: best >= 2 ? 0.35 : 1 });
+      $("#ovCount").textContent = Math.round(478 * meshP);
+      if (best !== last) { last = best;
+        if (best === 3) [["#ovL", r.skinLab.L], ["#ovA", r.skinLab.a], ["#ovB", r.skinLab.b]].forEach(([s, v]) => rm ? ($(s).textContent = v.toFixed(1)) : TM.countUp($(s), v, { decimals: 1 }));
+      }
+    });
+  };
+  const drawThumb = () => { thumb = thumb || new TM.ScanStage($("#demoThumb"), nightStyle); thumb.setSynthetic(face, TM.labToHex(TM.skinLab(0.62, 0.1))); };
+  document.addEventListener("click", (e) => { const a = e.target.closest("[data-jump]"); if (!a) return; e.preventDefault(); $(a.getAttribute("href")).scrollIntoView({ behavior: TM.reduced() ? "auto" : "smooth" }); });
+
+  /* ---------------- demo run ---------------- */
+  let demo, demoToken;
+  const runDemo = async () => {
+    if (demoToken) demoToken.cancelled = true;
+    const token = (demoToken = { cancelled: false });
+    const lab = TM.skinLab(0.62, 0.1);
+    TM.state.samples = TM.syntheticSamples(lab);
+    demo = demo || new TM.ScanStage($("#demoCanvas"), nightStyle);
+    demo.setSynthetic(face, TM.labToHex(lab));
+    $("#demoSummary").hidden = true; $("#demoRead").textContent = "…";
+    ["#swF", "#swR", "#swL", "#swO"].forEach((s) => $(s).style.removeProperty("--c"));
+    const names = ["Preparing the sample photo", "Loading the analysis tool", "Finding the face", "Checking the photo", "Sampling cheeks and forehead", "Reading undertone and depth"];
+    $("#demoSteps").innerHTML = names.map((n) => `<li>${n}</li>`).join("");
+    const lis = [...$("#demoSteps").children];
+    const mark = (i) => lis.forEach((li, k) => { li.className = k < i ? "done" : k === i ? "on" : ""; });
+    mark(0); await TM.wait(TM.reduced() ? 0 : 300);
+    mark(1); await TM.wait(TM.reduced() ? 0 : 1200); // first visit: the model download
+    if (token.cancelled) return;
+    const r = await TM.runAnalysis({ token, stage: demo, container: $("#demoPanel"), dimTo: 0.25,
+      swatches: { forehead: $("#swF"), rightCheek: $("#swR"), leftCheek: $("#swL"), overall: $("#swO") },
+      setStep: (i) => mark(Math.min(5, i + (i >= 1 ? 1 : 0))),
+      onReadings: async (res) => { $("#demoRead").textContent = `L* ${res.skinLab.L.toFixed(1)} · a* ${res.skinLab.a.toFixed(1)} · b* ${res.skinLab.b.toFixed(1)}`; await TM.wait(TM.reduced() ? 0 : 400); } });
+    if (token.cancelled) return;
+    mark(6);
+    $("#demoHeading").textContent = plain(r);
+    $("#demoMetals").innerHTML = "";
+    r.metals.filter((m) => m.tier === "best").slice(0, 3).forEach((m) => { const f = document.createElement("figure"); f.append(TM.metalEl(m, 56)); f.insertAdjacentHTML("beforeend", `<figcaption>${m.name}</figcaption>`); $("#demoMetals").append(f); });
+    $("#demoSummary").hidden = false;
+  };
+
+  /* ---------------- guess ---------------- */
+  const GUESSES = [["cool", "Cool", -0.8], ["neutral", "Neutral", 0], ["warm", "Warm", 0.8], ["unsure", "Not sure", null]];
+  const buildGuess = () => {
+    $("#guessCards").innerHTML = GUESSES.map(([id, name, u]) => {
+      const fill = u === null ? "background:var(--tm-sunken);display:grid;place-items:center;font-family:var(--font-display);font-size:30px;color:var(--tm-muted)" : `background:${TM.labToHex(TM.skinLab(0.45, u))}`;
+      return `<label><input type="radio" name="guess" value="${id}" ${TM.state.guess === id ? "checked" : ""}><span class="face" style="${fill}">${u === null ? "?" : ""}</span><span>${name}</span></label>`;
+    }).join("");
+    $("#guessCards").onchange = (e) => (TM.state.guess = e.target.value);
+  };
+
+  /* ---------------- results ---------------- */
+  const POS = { cool: 0.08, "neutral-cool": 0.3, neutral: 0.5, "neutral-warm": 0.7, warm: 0.92 };
+  const buildResults = () => {
+    const r = result();
+    $("#resTitle").innerHTML = `${UT[r.bucket]} <em>· ${r.depth.label} skin</em>`;
+    $("#resLine").textContent = `${r.metals.filter((m) => m.tier === "best").map((m) => m.name.toLowerCase()).slice(0, 3).join(" & ")} suit you best`.replace(/^./, (c) => c.toUpperCase());
+    // B: guess vs reading
+    const g = TM.state.guess ?? "warm";
+    const vs = $("#vs");
+    vs.hidden = TM.state.guess === null;
+    if (!vs.hidden) {
+      const gl = GUESSES.find(([id]) => id === g);
+      const unsure = g === "unsure";
+      $("#mYou").hidden = unsure;
+      $("#youLbl").textContent = gl[1]; $("#appLbl").textContent = r.label;
+      const appPos = POS[r.bucket], youPos = POS[g] ?? 0.5;
+      $("#mApp").style.left = (TM.reduced() ? appPos : 0.5) * 100 + "%"; $("#mYou").style.left = youPos * 100 + "%";
+      requestAnimationFrame(() => requestAnimationFrame(() => ($("#mApp").style.left = appPos * 100 + "%")));
+      const gap = Math.abs(appPos - youPos);
+      $("#scale").setAttribute("aria-label", unsure ? `ToneMatch reads ${r.label}.` : `You guessed ${gl[1]}. ToneMatch reads ${r.label}.`);
+      $("#vsText").textContent = unsure ? `You weren't sure. ToneMatch reads ${r.label.toLowerCase()}.` : gap < 0.15 ? "Your guess and the reading agree." : gap < 0.35 ? "Close: your guess is one step from the reading." : "Your guess and the reading point different ways.";
+      $("#vsWhy").textContent = unsure || gap < 0.15 ? "" : "That's common: light, a tan or the colours you usually wear can change how warm or cool your skin looks to you. The reading combines your photo and your answers.";
+    }
+    // C: try-on board
+    buildBoard(r);
+  };
+  const mix = (hex, to, k) => { const a = TM.hexToRgb(hex), b = TM.hexToRgb(to); return "#" + a.map((v, i) => Math.round(v + (b[i] - v) * k).toString(16).padStart(2, "0")).join(""); };
+  const necklace = (metal, gem, id) => {
+    const s = metal.swatch, dark = mix(s, "#000000", 0.45), light = mix(s, "#ffffff", 0.7);
+    return `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="g${id}" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="${dark}"/><stop offset=".45" stop-color="${s}"/><stop offset=".55" stop-color="${light}"/><stop offset="1" stop-color="${dark}"/></linearGradient></defs>
+      <path d="M10 10 C30 120 170 120 190 10" fill="none" stroke="url(#g${id})" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 7.5"/>
+      <path d="M10 10 C30 120 170 120 190 10" fill="none" stroke="url(#g${id})" stroke-width="2.2"/>
+      ${gem ? `<circle cx="100" cy="122" r="27" fill="url(#g${id})"/><g transform="translate(78 100) scale(.786)">${TM.gemSVG(gem.c, 56).replace(/<\/?svg[^>]*>/g, "")}</g>`
+            : `<circle cx="100" cy="124" r="22" fill="none" stroke="url(#g${id})" stroke-width="7"/><circle cx="100" cy="98" r="4" fill="url(#g${id})"/>`}
+      <circle cx="100" cy="96" r="3" fill="none" stroke="url(#g${id})" stroke-width="2"/></svg>`;
+  };
+  let picked = null;
+  const buildBoard = (r) => {
+    const metals = r.metals, gems = r.gems.slice(0, 4), bestMetal = metals[0];
+    picked = picked || metals.filter((m) => m.tier === "best").slice(0, 2).map((m) => "m:" + m.id);
+    const items = [...metals.map((m) => ({ key: "m:" + m.id, name: m.name, tier: TM.tierName[m.tier], metal: m })), ...gems.map((g) => ({ key: "g:" + g.name, name: g.name, tier: "Gemstone", metal: bestMetal, gem: g }))];
+    const board = $("#board");
+    board.style.background = r.skinHex;
+    board.innerHTML = picked.length ? picked.map((k, i) => { const it = items.find((x) => x.key === k); return `<div class="slot">${necklace(it.metal, it.gem, i)}<span class="label">${it.name}<small>${it.tier}</small></span></div>`; }).join("")
+      : `<p class="empty">Tap a metal or gemstone below to place it here.</p>`;
+    const pill = (it) => `<button type="button" class="pick" aria-pressed="${picked.includes(it.key)}" data-key="${it.key}">${it.gem ? TM.gemSVG(it.gem.c, 26) : `<span class="metal" style="width:26px;height:26px;background:${it.metal.grad}"></span>`}<span>${it.name}${it.gem ? "" : `<br><span class="tier">${it.tier}</span>`}</span></button>`;
+    $("#tray").innerHTML = `<div class="tray-row"><p class="eyebrow">Metals, best first</p>${items.filter((i) => !i.gem).map(pill).join("")}</div>
+      <div class="tray-row"><p class="eyebrow">Gemstones for you (set in ${bestMetal.name.toLowerCase()})</p>${items.filter((i) => i.gem).map(pill).join("")}</div>
+      <div class="tray-row"><button type="button" class="btn-text" id="clearBoard">Clear the board</button></div>`;
+    $("#tray").onclick = (e) => {
+      const b = e.target.closest("[data-key]");
+      if (b) { const k = b.dataset.key; picked = picked.includes(k) ? picked.filter((x) => x !== k) : [...picked, k].slice(-3); buildBoard(r); $(`[data-key="${CSS.escape(k)}"]`).focus(); }
+      if (e.target.id === "clearBoard") { picked = []; buildBoard(r); }
+    };
+  };
+
+  /* ---------------- about: pipeline ---------------- */
+  let pipe, sel = 1;
+  const buildPipe = () => {
+    $("#rail").innerHTML = STEPS.map(([t], i) => `<button type="button" class="node" aria-expanded="${i === sel}" aria-controls="detail" data-i="${i}"><span class="dot">${ROMAN[i]}</span><span>${t}</span></button>`).join("");
+    $("#rail").onclick = (e) => { const b = e.target.closest(".node"); if (b) { sel = +b.dataset.i; buildPipe(); $(`.node[data-i="${sel}"]`).focus(); } };
+    const [t, body, hood] = STEPS[sel];
+    $("#dStep").textContent = `Step ${sel + 1} of 6`; $("#dTitle").textContent = t; $("#dBody").textContent = body; $("#dHood").innerHTML = hood;
+    pipe = pipe || new TM.ScanStage($("#pipeCanvas"), { ...metalStyle, backdrop: null, zoom: 1.5 });
+    pipe.setSynthetic(face, TM.labToHex(skin));
+    const r = result(), ov = $("#pipeOv");
+    ov.hidden = sel < 3;
+    if (sel === 3) ov.innerHTML = `<span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:${r.skinHex};vertical-align:-3px;margin-right:8px"></span>L* ${r.skinLab.L.toFixed(1)} · a* ${r.skinLab.a.toFixed(1)} · b* ${r.skinLab.b.toFixed(1)}`;
+    if (sel === 4) ov.textContent = `${plain(r)} · about ${r.depth.mst} on the Monk scale`;
+    if (sel === 5) { ov.innerHTML = ""; const row = document.createElement("div"); row.style.cssText = "display:flex;gap:10px;justify-content:center"; r.metals.slice(0, 4).forEach((m) => row.append(TM.metalEl(m, 30))); ov.append(row); }
+    const target = { mesh: sel >= 1 ? 1 : 0, regions: sel >= 2 ? 1 : 0, meshAlpha: sel >= 2 ? 0.35 : 1, scan: null, dim: sel >= 3 ? 0.15 : 0 };
+    if (TM.reduced() || sel !== 1) pipe.set(target);
+    else TM.tween(1100, (k) => pipe.set({ ...target, mesh: k, scan: k < 1 ? k : null }), TM.ease.inOut);
+  };
+
+  /* ---------------- FAQ ---------------- */
+  const FAQ = [
+    ["Privacy", [
+      ["Does my photo leave my device?", "No. It's analysed in your browser and removed when you finish or skip the white-paper step, or leave the page."],
+      ["What is saved, and where?", "Nothing, unless you choose “Remember this result”. Then the result (never the photo) is saved in this browser, up to your 20 most recent."],
+      ["How do I delete my saved results?", "Open My results, linked at the bottom of every page, and delete one or all of them. Clearing this site's data in your browser does it too."]]],
+    ["Your result", [
+      ["How accurate is ToneMatch?", "It's style guidance, not a measurement. The confidence score shows how sure it is for your photo and answers."],
+      ["Why did two photos give different results?", "Light and phone cameras change how skin looks. Daylight from a window, with no flash or filters, gives the steadiest results."],
+      ["Why does it say both metal families can work?", "Either your undertone is neutral, or the photo and your answers disagree. Then gold and silver can both suit you."],
+      ["What is the Monk Skin Tone scale?", "A scale of ten skin tones by Ellis Monk, shared under an open licence. ToneMatch shows roughly where your skin's depth sits on it."]]],
+    ["Photos", [
+      ["What light works best?", "Daylight from a window, facing it. Avoid direct sun, lamps, flash and filters."],
+      ["What is white-paper calibration?", "Tap a plain white sheet in your photo and ToneMatch corrects the colour of the light. It can make your result more certain."],
+      ["Why isn't my iPhone photo accepted?", "Some iPhone photos are HEIC, which most browsers can't open. Choose a JPG or PNG, or set the camera to “Most Compatible”."],
+      ["Should I wear makeup on my cheeks?", "Bare cheeks work best: blush and bronzer change the colour ToneMatch reads as your skin."]]],
+    ["Using ToneMatch", [
+      ["Can I try it without a selfie?", "Yes. “See it on a sample photo” on the home page runs the real analysis on a sample photo."],
+      ["Which languages and themes are there?", "English and Albanian, in light or dark. System follows your device."],
+      ["Is it free? Do I need an account?", "It's free, and there's no account."]]],
+  ];
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const hl = (s, q) => q ? esc(s).replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), (m) => `<mark>${m}</mark>`) : esc(s);
+  const buildFaq = () => {
+    const q = $("#q").value.trim();
+    let n = 0;
+    $("#groups").innerHTML = FAQ.map(([g, items]) => {
+      const hits = items.filter(([a, b]) => !q || (a + " " + b).toLowerCase().includes(q.toLowerCase()));
+      n += hits.length;
+      return hits.length ? `<section class="group"><h2>${g}</h2>${hits.map(([a, b]) => `<details class="qa" ${q ? "open" : ""}><summary><span>${hl(a, q)}</span></summary><p>${hl(b, q)}</p></details>`).join("")}</section>` : "";
+    }).join("");
+    $("#count").textContent = q ? `${n} ${n === 1 ? "answer" : "answers"} for “${q}”` : `${n} questions in 4 groups`;
+    $("#nothing").hidden = n > 0;
+  };
+  $("#q").addEventListener("input", buildFaq);
+
+  /* ---------------- screens ---------------- */
+  window.addEventListener("tm:screen", (e) => {
+    const id = e.detail.id;
+    if (id === "landing") { playHero(); drawThumb(); buildStory(); }
+    if (id === "demo") runDemo();
+    if (id === "guess") buildGuess();
+    if (id === "results") buildResults();
+    if (id === "about") buildPipe();
+    if (id === "faq") buildFaq();
+  });
+})();
+</script>
+</body>
+</html>

@@ -10,6 +10,7 @@ coverage, so they can't break CI. Edit them freely; the app is the source of tru
 | `a-lumiere.html` | Direction A, "Lumière": landing light table and analysis |
 | `b-instrument.html` | Direction B, "Instrument": face-mesh hero and live readouts |
 | `c-vitrine.html` | Direction C, "Vitrine": jewellery case hero and analysis |
+| `pr4.html` | PR 4 proposal (2026-12-12): landing with the sample demo and scroll story, the sample run, the undertone guess, results with the guess and the try-on board, the About pipeline, the FAQ with search |
 | `shared/` | Shared styles (`base.css`), drawing and colour code (`core.js`), optional photo landmarks |
 | `M75-PLAN.md` | The approved M7.5 build plan (rev. 2), the mix of A/B/C chosen per screen |
 | `PLAN-optional-features.md` | Two possible Phase 2 features, outside M7.5 |

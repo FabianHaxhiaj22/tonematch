@@ -283,6 +283,32 @@
       "title": "Ende nuk ka rezultate",
       "body": "Rezultatet bashkojnë një analizë të shpejtë të fotos me katër pyetje. Fotoja analizohet në këtë pajisje dhe nuk ngarkohet askund.",
       "action": "Fillo me një foto"
+    },
+    "guess": {
+      "title": "Hamendësimi yt dhe leximi",
+      "you": "Hamendësove: {guess}",
+      "reading": "ToneMatch: {reading}",
+      "label": "Hamendësove: {guess}. Leximi i ToneMatch: {reading}.",
+      "agree": "Hamendësimi yt dhe leximi përputhen.",
+      "close": "Afër: hamendësimi yt është një hap larg leximit.",
+      "apart": "Hamendësimi yt dhe leximi tregojnë drejtime të ndryshme.",
+      "unsure": "Nuk e dije me siguri. Leximi i ToneMatch: {reading}.",
+      "uncertain": "Këtë herë leximi nuk është aq i sigurt sa të krahasohet me hamendësimin tënd.",
+      "why": "Kjo ndodh shpesh: drita, nxirja nga dielli ose ngjyrat që vesh zakonisht mund të ndryshojnë sa e ngrohtë apo e ftohtë të duket lëkura jote."
+    },
+    "tryon": {
+      "eyebrow": "Provo dhe krahaso",
+      "title": "Krahasoji mbi ngjyrën tënde",
+      "lede": "Prek deri në tre metale ose gurë të çmuar për t’i parë krah për krah mbi ngjyrën e lëkurës sate.",
+      "metals": "Metalet, nga më i përshtatshmi",
+      "gems": "Gurë të çmuar për ty · montura: {metal}",
+      "gem": "Gur i çmuar",
+      "clear": "Pastro tabelën",
+      "empty": "Prek një metal ose gur të çmuar më poshtë për ta vendosur këtu.",
+      "board": "Ngjyra e lëkurës sate me pjesët që zgjodhe",
+      "onBoard": "Në tabelë: {items}.",
+      "emptyStatus": "Tabela është bosh.",
+      "note": "Përdor vetëm ngjyrën e përgjithshme të lëkurës sate (tre numra), kurrë foton tënde. Ngjyrat në ekran janë të përafërta."
     }
   },
   "share": {
@@ -859,5 +885,11 @@
     "noPhotos": "Të lutem, mos na dërgo foto të tuat: ToneMatch nuk ka nevojë kurrë për to.",
     "faqHint": "Shumë pyetje e kanë tashmë përgjigjen te Pyetjet e shpeshta.",
     "faqLink": "Lexo pyetjet e shpeshta"
+  },
+  "guess": {
+    "title": "Sa për kuriozitet: cili mendon se është nëntoni yt?",
+    "hint": "Opsionale. Hamendësimi yt nuk e ndryshon rezultatin. Do ta shohësh pranë leximit në fund.",
+    "unsure": "Nuk e di",
+    "noted": "U shënua. Do ta shohësh pranë rezultatit."
   }
 }

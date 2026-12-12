@@ -14,6 +14,7 @@ import { selectSummary, useAnalysisStore } from "@/store/analysis";
 import { useFlowStore } from "@/store/flow";
 import { useQuizStore } from "@/store/quiz";
 import { RECOMMEND_DATA } from "./config";
+import { GuessCompare } from "./GuessCompare";
 import { ResultsView } from "./ResultsView";
 import { StartWithPhoto } from "./StartWithPhoto";
 
@@ -29,6 +30,7 @@ export function ResultsPage() {
   const router = useRouter();
   const summary = useAnalysisStore(selectSummary);
   const answers = useQuizStore((s) => s.answers);
+  const guess = useQuizStore((s) => s.guess);
   const startOver = useFlowStore((s) => s.startOver);
   const result = useMemo(() => {
     if (!summary) return null;
@@ -53,6 +55,7 @@ export function ResultsPage() {
             view={result.view}
             calibrated={summary?.evidence.calibrated ?? false}
             remember={<RememberResult content={result.saved} />}
+            guess={guess && <GuessCompare guess={guess} view={result.view} />}
             endAction={
               <button type="button" onClick={startAgain} className={BUTTON_TEXT}>
                 {t("results.startAgain")}
