@@ -294,7 +294,7 @@
       "apart": "Hamendësimi yt dhe leximi tregojnë drejtime të ndryshme.",
       "unsure": "Nuk e dije me siguri. Leximi i ToneMatch: {reading}.",
       "uncertain": "Këtë herë leximi nuk është aq i sigurt sa të krahasohet me hamendësimin tënd.",
-      "why": "Kjo ndodh shpesh: drita, nxirja nga dielli ose ngjyrat që vesh zakonisht mund të ndryshojnë sa e ngrohtë apo e ftohtë të duket lëkura jote."
+      "why": "Kjo ndodh shpesh: drita, nxirja nga dielli ose ngjyrat që vesh zakonisht mund të ndryshojnë sa e ngrohtë apo e ftohtë të duket lëkura jote në sytë e tu."
     },
     "tryon": {
       "eyebrow": "Provo dhe krahaso",
@@ -308,7 +308,7 @@
       "board": "Ngjyra e lëkurës sate me pjesët që zgjodhe",
       "onBoard": "Në tabelë: {items}.",
       "emptyStatus": "Tabela është bosh.",
-      "note": "Përdor vetëm ngjyrën e përgjithshme të lëkurës sate (tre numra), kurrë foton tënde. Ngjyrat në ekran janë të përafërta."
+      "note": "Përdor vetëm ngjyrën e përgjithshme të lëkurës sate (tre numra), jo foton tënde. Ngjyrat në ekran janë të përafërta."
     }
   },
   "share": {
