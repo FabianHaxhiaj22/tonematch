@@ -310,13 +310,11 @@
   }
 }
 
-/* Indeterminate progress sweep (analysis status, AnalysisStatus.tsx). Only runs with
-   prefers-reduced-motion: no-preference (`motion-safe:`); otherwise a static, faint full bar. */
-@keyframes tm-progress {
+/* Try-on board (results, M7.5d): a piece rises into place when it's added. Used only through
+   `motion-safe:animate-[tm-slot-in_…]`, so it never runs with reduced motion. */
+@keyframes tm-slot-in {
   from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(300%);
+    opacity: 0;
+    transform: translateY(10px);
   }
 }

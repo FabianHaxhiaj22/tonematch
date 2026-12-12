@@ -14,6 +14,7 @@ import { useT } from "@/i18n/useT";
 import type { ResultsView as View } from "@/lib/results";
 import { useLocaleStore } from "@/store/locale";
 import { ConfidenceRing } from "./ConfidenceRing";
+import { TryOnBoard } from "./TryOnBoard";
 import { MstCredit } from "./MstCredit";
 import { GemShape, SkinSwatch } from "./Swatches";
 import { UndertoneDial } from "./UndertoneDial";
@@ -56,6 +57,7 @@ export function ResultsView({
   eyebrow,
   remember,
   calibrated = false,
+  guess,
 }: {
   view: View;
   /** The last action: "Start again" for the live result, "Back to my results" for a saved one. */
@@ -69,6 +71,8 @@ export function ResultsView({
    * then exceed the uncalibrated cap. Saved results keep numbers only, so they don't show it.
    */
   calibrated?: boolean;
+  /** "Your guess and the reading" (live result only, when the user made a guess; D-044). */
+  guess?: ReactNode;
 }) {
   const t = useT();
   const locale = useLocaleStore((s) => s.locale);
@@ -195,6 +199,8 @@ export function ResultsView({
           </Reveal>
         )}
 
+        {guess && <Reveal {...step(4)}>{guess}</Reveal>}
+
         {/* ── Metals: glossy spheres on the user's skin colour, by tier ────────────────── */}
         <Reveal {...step(5)}>
           <section aria-labelledby="results-metals" className="mt-14 text-center">
@@ -244,6 +250,9 @@ export function ResultsView({
             })}
           </section>
         </Reveal>
+
+        {/* ── Try-on board: the metals and gemstones on the skin colour (D-044) ──────── */}
+        <TryOnBoard view={view} />
 
         {/* ── Styles ───────────────────────────────────────────────────────────────── */}
         <Reveal {...step(6)}>

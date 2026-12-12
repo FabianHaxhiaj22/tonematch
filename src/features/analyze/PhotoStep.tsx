@@ -9,6 +9,7 @@ import { MotionRoot } from "@/components/motion/MotionRoot";
 import { Reveal } from "@/components/motion/Reveal";
 import { BUTTON_PRIMARY, BUTTON_TEXT } from "@/components/ui/buttons";
 import { CameraCapture } from "@/features/camera/CameraCapture";
+import { GuessCard } from "@/features/guess/GuessCard";
 import { PhotoPicker } from "@/features/photo/PhotoPicker";
 import { PhotoTips } from "@/features/photo/PhotoTips";
 import type { MessageKey } from "@/i18n/messages";
@@ -147,6 +148,7 @@ export function PhotoStep() {
               <div className="mt-3">
                 <CameraCapture />
               </div>
+              <GuessCard className="mt-6" />
               <PhotoTips className="mt-3" />
             </>
           )}

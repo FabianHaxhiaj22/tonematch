@@ -160,7 +160,20 @@ It is built from existing message keys (undertone label, depth label, metal name
 
 *Size: about 3–4 days.*
 
-## PR 4 · `feat/m75d-content`: content pages + My results + polish
+## PR 4, widened and split (2026-12-12, D-044)
+
+After testing the site the owners widened PR 4 and approved this split. Prototype: `pr4.html`.
+
+| PR | Branch | Scope |
+|---|---|---|
+| 4a | `feat/m75d-results-extras` | Guess, then reveal (the card on `/analyze` before the photo, the comparison on `/results`); the try-on board on `/results` |
+| 4b | `feat/m75e-about-faq` | About as an interactive six-step pipeline; FAQ as grouped accordions with search and short answers |
+| 4c | `feat/m75f-landing-demo` | Landing: hero (with the guess card), the sample demo, the scroll story, privacy, call to action; the light table moves to `/guide` |
+| 4d | `feat/m75g-polish-release` | The original PR 4 below (without `/about` and `/faq`), then release 0.5.0 |
+
+Decisions (owners, 2026-12-12): the sample photo is a photo of Fabian, with written consent in `tests/fixtures/SOURCES.md` and its reading public; EXIF stripped, resized; until it arrives 4c uses the mannequin. In sample mode the quiz uses the photo owner's real four answers, labelled "Sample answers". The guess stays out of "Remember this result". The light table moves to the Guide. Review screenshots never show a real person's face or reading. The guess is asked before the photo (owners' pick), because the scan panel and the refine step show a reading earlier than the results page.
+
+## Original PR 4 · `feat/m75d-content`: content pages + My results + polish (now 4d)
 
 - `/about`, `/guide`, `/faq`, `/contact`, `/my-results`: the new radius and shadows, rounded gold cards, `<InViewReveal>` on sections, and the guide's metal swatches with pointer sheen. Copy unchanged apart from any plain-wording updates.
 - Header, footer and mobile menu with the new radius. The theme panel and dialog get rounded corners.

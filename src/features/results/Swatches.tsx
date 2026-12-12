@@ -5,7 +5,6 @@
  * palette (DESIGN.md "Imagery"). The white/black overlays only add a sheen or facets on top of
  * the data colour, the same way in both themes.
  */
-import type { CSSProperties } from "react";
 
 /** Soft highlight that makes a flat colour read as polished metal. */
 const SHEEN =
