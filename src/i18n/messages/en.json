@@ -308,7 +308,7 @@
   "saved": {
     "remember": {
       "action": "Remember this result",
-      "note": "Saves the numbers only (never your photo) in this browser.",
+      "note": "Never saves your photo.",
       "limit": "Keeps your {max} most recent.",
       "done": "Saved in this browser",
       "open": "See my saved results",
@@ -802,7 +802,7 @@
       },
       "saved": {
         "q": "What is saved, and where?",
-        "a": "Nothing, unless you choose to save it. If you choose “Remember this result”, its numbers (never the photo) are saved in this browser on this device, up to your {max} most recent. If you pick Light or Dark, that choice is remembered too. Nothing is saved on a server, and there's no account."
+        "a": "Nothing, unless you choose to save it. If you choose “Remember this result”, its result (never the photo) is saved in this browser on this device, up to your {max} most recent. If you pick Light or Dark, that choice is remembered too. Nothing is saved on a server, and there's no account."
       },
       "delete": {
         "q": "How do I delete my saved results?",
