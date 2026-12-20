@@ -1,6 +1,6 @@
-# M7.5 design pass: plan (proposal, 2026-12-20)
+# M7.5 design pass: plan (approved 2026-12-20)
 
-**Status: waiting for the owners' OK. No app code is written until then.**
+**Status: approved by the owners on 2026-12-20**, with the decisions below. Built one PR at a time in the order of the table.
 
 The owners tested the whole flow at 2560 px and listed ten problems (scan too short, hard cuts between phases, phone layouts on desktop, an easy-to-miss white-paper step, pearls you can't click, a hard cut under the result hero, small metals in a wide empty screen, an unbalanced scan panel, pages that don't feel like one product, and a "Colours corrected with white paper." line the tester didn't expect). This plan fixes them before 4c (M7.5f, the landing demo), so 4c is built on the new system instead of being reworked after it.
 
@@ -32,8 +32,8 @@ Each PR: its own branch, tests, lint / typecheck / test / build green, screensho
 | 1 | `fix/white-paper-buttons` | Bug 10, small and first: "Skip: no paper in my photo" never changes place, style or label; "Use these colours" is a separate primary button, disabled until a tap is accepted; "Undo, I didn't mean to tap" clears it; the result says "Colours corrected with the white paper you tapped.". No layout change yet. | e2e: after an accepted tap, Skip keeps its name and place and leads to an uncalibrated result; only Use gives the calibrated line; Undo disables Use again. |
 | 2 | `feat/m75-layout-system` | The system: breakpoints (`3xl`), one container (drop `CONTAINER_NARROW`), 12-column grid, spacing and section tokens, type scale, band and night-band fades, disabled-button style, `PageHead` / `Section` / `SectionHead` components. Applied to header, footer, landing (today's sections), Guide, About, FAQ, Contact and My results. | Token test extended (CSS ↔ TS, the new values on the 4 px scale); e2e: no horizontal scroll at 360 px on every page, container widths at 1440 and 2560; axe on every page. |
 | 3 | `feat/m75-flow-transitions` | Phase transitions: React `<ViewTransition>` with `transitionTypes` for `/analyze` → `/quiz` → `/results` (and back), and for the phases inside `/analyze`; focus to the new h1; the step indicator's underline slides. | e2e: focus lands on the h1 after each change; with reduced motion no animation runs longer than 1 ms (the existing check). |
-| 4 | `feat/m75-scan-desktop` | Photo step in two columns. Scan panel: stepper across the top, photo beside the readings, cards stretched to the photo, the 7.4 s choreography (areas one by one, drops to the plot, dial last), Skip. The white-paper step as a highlighted step on the same panel. | Unit (`src/lib/scan`): the new timeline (total 7.4 s, never ends a step before the worker, Skip and reduced motion give the final state). e2e: the scan, Skip, the white-paper flow. `pnpm perf:scan` (report only). |
-| 5 | `feat/m75-refine-desktop` | Refine in two columns; pearls as buttons (answered + next unanswered can be chosen, roving tab stop, `aria-current="step"`). | Unit: which questions can be chosen. e2e: click and keyboard jumps, disabled later pearls, answers kept. |
+| 4 | `feat/m75-scan-desktop` | Photo step in two columns. Scan panel: stepper across the top, photo beside the readings, cards stretched to the photo, the 7.4 s choreography (areas one by one, drops to the plot, dial last; about 3 s on later scans in the same tab, remembered in memory only), Skip. The white-paper step as a highlighted step on the same panel. | Unit (`src/lib/scan`): the new timeline (total 7.4 s, never ends a step before the worker, Skip and reduced motion give the final state). e2e: the scan, Skip, the white-paper flow. `pnpm perf:scan` (report only). |
+| 5 | `feat/m75-refine-desktop` | Refine in two columns; pearls as buttons (answered + next unanswered can be chosen, roving tab stop, `aria-current="step"`); the "Your answers" screen goes (question 4 → result). | Unit: which questions can be chosen. e2e: click and keyboard jumps, disabled later pearls, answers kept. |
 | 6 | `feat/m75-result-desktop` | Night hero with the fade; summary beside the guess; metal cards by tier; board beside its tray; the remaining sections on the grid. | Unit: metal cards grouped by tier from the view model (every bucket). e2e: tier chips carry text; the calibrated line only after Use (from PR 1). |
 | 4c | `feat/m75f-landing-demo` | As planned (D-044), now on the new system: hero, "See it on a sample photo" (the real scan, now 7.4 s, on the AI-generated sample face with sample answers, labelled), the story, privacy, call to action; the light table moves to `/guide`. | As planned. |
 | 4d | `feat/m75g-polish-release` | As planned; then 0.5.0. | As planned. |
@@ -55,12 +55,13 @@ PRs 1 and 2 can start at once and in parallel; 3–6 build on 2. If the owners p
 | `results.confidence.calibrated` (changed) | Colours corrected with the white paper you tapped. | Ngjyrat u korrigjuan me fletën e bardhë që preke. |
 | `results.tiers.*.line` | Wear these closest to your face. · Easy to mix in, on your hands or as accents. · Can look flat next to your skin; better away from the face. | (to draft with the owners) |
 | `quiz.pearls.label` | Question {n}: {name}, answered: {answer} | Pyetja {n}: {name}, përgjigjja: {answer} |
-| `landing.sample.label` (4c) | AI-generated sample face | Fytyrë shembull e krijuar me AI |
+| `landing.sample.label` (4c) | AI-generated sample face | Shembull: fytyrë e krijuar me AI (reviewed) |
 | `landing.sample.answers` (4c) | Sample answers | Përgjigje shembull |
 
-## Open questions for the owners
+## Owners' decisions (2026-12-20)
 
-1. **The "Your answers" screen:** the desktop pearl list now shows every answer. Keep the separate summary screen, or go straight from question 4 to the result? (The prototype goes straight.)
-2. **Wide screens:** from 1920 px the root font grows to 17 px and the container to 1600 px. Bigger, or keep 16 px?
-3. **Result hero in the light theme:** full-bleed dark band fading into the ivory page (as asked, prototype) or a contained dark panel with rounded corners like the scan (no fade needed)?
-4. **Scan length:** 7.4 s as specified. Shorter on a second visit in the same tab (for example after "Choose another photo")?
+1. **"Your answers" screen: dropped.** Question 4's Next becomes "See my result"; answers stay editable through the clickable pearls (PR 5).
+2. **Wide screens: larger type from 1920 px, moderately:** root font 17 px (106.25%) and the 1600 px container (PR 2).
+3. **Result hero: fades into the page** (full-bleed night band, eased fade; PR 6).
+4. **Scan length: the full 7.4 s the first time in a tab, about 3 s on later scans in the same tab, Skip always available** (PR 4). "First time" lives in memory only (the flow store), never in `sessionStorage`, which the storage e2e requires to stay empty; a reload starts over.
+5. **Sample label in Albanian: "Shembull: fytyrë e krijuar me AI"** (reviewed; 4c).

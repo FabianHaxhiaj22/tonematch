@@ -95,7 +95,14 @@ Staggers: 70 ms between items, 120 ms between sections (`STAGGER_S`). In the dar
 
 ## Layout system (M7.5 design pass, proposal 2026-12-20)
 
-> **Status: proposal, waiting for the owners' approval.** Prototype: `docs/design/m75/layout.html` (every page at 1440 and 390 px, plus 2560; light and dark; reduced motion; the scan and the phase transitions play). Build plan: `docs/design/m75/LAYOUT-PLAN.md`. When a PR ships a part of it, the matching component text further down this file is rewritten and this note is shortened.
+> **Status: approved by the owners on 2026-12-20** (decisions below), built in the PRs listed in `docs/design/m75/LAYOUT-PLAN.md`. Prototype: `docs/design/m75/layout.html` (every page at 1440 and 390 px, plus 2560; light and dark; reduced motion; the scan and the phase transitions play). Until a PR ships its part, the app still follows "Layout" above and the component text further down; each PR rewrites the component text it changes.
+
+**Owners' decisions (2026-12-20):**
+1. **No "Your answers" screen.** Refine goes from question 4 straight to the result ("See my result"); answers stay editable through the clickable pearls.
+2. **Larger type from 1920 px, moderately:** the root font size becomes 17 px (106.25%) there, so all rem-based type and controls grow by about 6%; nothing else scales.
+3. **Result hero fades into the page** (full-bleed night band with the eased fade, both themes).
+4. **Scan length:** the full 7.4 s the first time in a tab, about 3 s on later scans in the same tab (another photo, Start again); "Skip animation" is always there. "First time" is remembered **in memory only** (the flow store), never in `sessionStorage` or any other storage: the storage e2e requires them to stay empty (D-043). A reload counts as a new first time.
+5. **The sample's Albanian label:** "Shembull: fytyrë e krijuar me AI" (en "AI-generated sample face"), reviewed.
 
 Why: tested at 2560 px, every page sat in a narrow column (the flow pages in 768 px), sections started and ended differently on each page, and the results hero cut hard from its glow to the page. One system, used by every page, fixes all three.
 
@@ -111,7 +118,7 @@ Tailwind's defaults plus one wide step. Design and test at 390, 768, 1024, 1440 
 | `lg` | 1024 px | small laptop | 12 |
 | `xl` | 1280 px | laptop, desktop | 12 |
 | `2xl` | 1536 px | desktop | 12 |
-| `3xl` (new) | 1920 px | large and wide screens | 12 |
+| `3xl` (new) | 1920 px | large and wide screens; root font 17 px | 12 |
 
 ### Containers and grid
 
@@ -201,6 +208,7 @@ New tokens: `--tm-dur-phase-out: 160ms`, `--tm-dur-phase-in: 400ms`, `--tm-ease-
 
 - Each step's bar in the stepper fills over its own duration. A step never ends before the worker has finished it (a slow model download holds step I), and the choreography always plays to the end; the result is never shown before it, and never held longer than it.
 - **"Skip animation"** stays (top right) and jumps to the final state. **Reduced motion:** the final state at once; the steps are still listed as done.
+- **Repeat scans** (decision 4): every step's length is scaled by the same factor so the whole run is about 3 s (0.6 → 0.25, 2.2 → 0.9, 0.9 → 0.35, 1.8 → 0.75, 1.9 → 0.8 s); the order and what moves stay the same.
 - Replaces today's minimum durations (about 2.5 s in all) in `src/lib/scan/config.ts`.
 
 ### Pages: desktop and phone
@@ -213,7 +221,7 @@ Spans are out of 12 columns (`lg` and up); "phone" means below 768 px unless sta
 | **Analyse · photo** | Upload (7, drop zone 340 px tall) with the camera button under it; tips and the guess card on the right (5). | Upload, camera, guess card, tips. |
 | **Analyse · scan** | Compact head with "Skip animation" on the right. Night panel: the stepper across the top; the photo (5) beside the readings (7). From 1280 px the two reading cards sit side by side; from 1024 to 1279 px they stack. The cards stretch to the photo's height, so neither column ends early. The photo is at most `min(74vh, 100vh − header − 250 px)` tall. | A one-line stepper ("3 of 5 · Checking the photo" + bars), the photo, then the two cards. |
 | **Analyse · white paper** | Same panel, stepper hidden: the photo (5) is the tap target (accent border, a slow glow, a "Tap the white paper" label on it, crosshair cursor) beside the highlighted step card (7): "Optional step", "Is there white paper in your photo?", one sentence, three short how-to lines; under it the status line, the before/after (with "Undo, I didn't mean to tap"), then the action bar and "Your reading so far". Fits above the fold at 1440 × 900. | Step card (without the how-to list), photo, status, the action bar sticking to the bottom, reading so far. |
-| **Refine** | Left (4, sticky): eyebrow, h1, the Reading now pendant (as a card), the pearls as a vertical list, each with its question name and answer. Right (8): the question, the 2 × 2 cards (art 2.2 : 1, so all four fit at 900 px), Back / Next. | Pendant, pearls as a horizontal chain with short names, the question, 2 × 2 cards, Back / Next sticking to the bottom. |
+| **Refine** | Left (4, sticky): eyebrow, h1, the Reading now pendant (as a card), the pearls as a vertical list, each with its question name and answer. Right (8): the question, the 2 × 2 cards (art 2.2 : 1, so all four fit at 900 px), Back / Next; on question 4 Next is "See my result" (no summary screen). | Pendant, pearls as a horizontal chain with short names, the question, 2 × 2 cards, Back / Next sticking to the bottom. |
 | **Result** | Full-bleed night hero (heading, best metals, three boxes in a row) fading into the page; summary (7) beside the guess card (5); metal cards by tier; try-on board (8) beside its tray as a vertical list (4); styles 4 across; gemstones band (6 across, fading edges); share (7) beside remember (5); good to know. | Everything stacked; boxes one per row (two plus one at `md`); metal cards one per row (two from 640 px); board above its tray chips. |
 | **Guide** | Page head; "On this page" (3, sticky) beside the content (9); metals as cards, 2 across (3 from 1280 px); (4c) the light table in its own section. | Page head, the list of sections, the content. |
 | **About** | Page head; the pipeline rail across the container, its card split 5 / 7; Why and How side by side; the authors side by side. | The rail becomes a vertical list; everything stacked. |
