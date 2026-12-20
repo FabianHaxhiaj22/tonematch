@@ -1,7 +1,7 @@
 "use client";
 
 import { useReducedMotion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { LockIcon } from "@/components/icons";
 import { BUTTON_OUTLINE } from "@/components/ui/buttons";
 import type { MessageKey } from "@/i18n/messages";
@@ -19,6 +19,7 @@ import {
 } from "@/lib/scan";
 import type { FlowPhoto } from "@/store/flow";
 import { useScanStore } from "@/store/scan";
+import { flipTransform, HANDOFF_MS, takeStage } from "../handoff";
 import { ScanOverlay } from "./ScanOverlay";
 import { AbPlot, PhotoReadingView, RegionSwatches, ScanCard } from "./ScanReadings";
 
@@ -104,6 +105,33 @@ export function ScanPanel({
   });
   const active = timeline.active ?? "read";
 
+  // The photo's frame: it keeps a 3:4 place until the photo has loaded (so nothing jumps), takes
+  // the photo's own shape then, and the photo fades in. It also grows out of the stage the photo
+  // was chosen on (a FLIP), unless motion is reduced.
+  const frame = useRef<HTMLDivElement>(null);
+  const [ratio, setRatio] = useState<number | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const loading = active === "load" && !timeline.complete;
+  useLayoutEffect(() => {
+    const el = frame.current;
+    const from = takeStage();
+    if (!el || !from || reduced || typeof el.animate !== "function") return;
+    const r = el.getBoundingClientRect();
+    const to = { left: r.left, top: r.top, width: r.width, height: r.height };
+    el.animate(
+      [
+        { transform: flipTransform(from, to), transformOrigin: "top left" },
+        { transform: "none", transformOrigin: "top left" },
+      ],
+      {
+        duration: HANDOFF_MS,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+      },
+    );
+    // Once, as the panel appears.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <section
       aria-label={t("analyze.scan.label")}
@@ -171,22 +199,45 @@ export function ScanPanel({
 
         {/* ── The photo with the mesh ───────────────────────────────────── */}
         <div className="order-first flex flex-col items-center gap-4 lg:order-none">
-          <div className="rounded-card border border-line bg-surface p-2">
-            <div className="relative">
-              {/* A blob: URL of the user's own file; next/image can't optimise it and needn't. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={photo.url}
-                alt={t("analyze.previewAlt")}
-                data-testid="scan-photo"
-                className="block max-h-[60vh] w-auto max-w-full rounded-control"
-              />
-              <ScanOverlay
-                geometry={geometry}
-                meshProgress={progressOf("face")}
-                regionsProgress={progressOf("sample")}
-              />
-            </div>
+          <div
+            ref={frame}
+            data-testid="scan-frame"
+            className="relative w-full overflow-hidden border border-line bg-sunken transition-[aspect-ratio,width] duration-300 ease-out motion-reduce:transition-none"
+            style={{
+              aspectRatio: String(ratio ?? 3 / 4),
+              maxWidth: `${60 * (ratio ?? 3 / 4)}vh`,
+            }}
+          >
+            {/* A blob: URL of the user's own file; next/image can't optimise it and needn't. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={photo.url}
+              alt={t("analyze.previewAlt")}
+              data-testid="scan-photo"
+              onLoad={(e) => {
+                const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+                if (w > 0 && h > 0) setRatio(w / h);
+                setLoaded(true);
+              }}
+              className={`absolute inset-0 block size-full object-fill transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none ${loaded ? "scale-100 opacity-100" : "scale-[1.03] opacity-0"}`}
+            />
+            <ScanOverlay
+              geometry={geometry}
+              meshProgress={progressOf("face")}
+              regionsProgress={progressOf("sample")}
+            />
+            {loading && (
+              <div
+                aria-hidden="true"
+                data-testid="scan-loading"
+                className="tm-rise absolute inset-x-0 bottom-0 bg-bg/90 px-3 pt-2 text-xs text-muted"
+              >
+                {t("analyze.status.loading-model")}
+                <span className="mt-2 block h-0.5 overflow-hidden bg-line">
+                  <span className="tm-bar block h-full w-2/5 bg-ink" />
+                </span>
+              </div>
+            )}
           </div>
           {!timeline.complete && (
             <button type="button" onClick={skip} className={BUTTON_OUTLINE} disabled={skipped}>

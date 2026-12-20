@@ -12,6 +12,8 @@ import { CameraCapture } from "@/features/camera/CameraCapture";
 import { GuessCard } from "@/features/guess/GuessCard";
 import { PhotoPicker } from "@/features/photo/PhotoPicker";
 import { PhotoTips } from "@/features/photo/PhotoTips";
+import { useFileDrag } from "@/features/photo/useFileDrag";
+import { usePhotoIntake } from "@/features/photo/usePhotoIntake";
 import type { MessageKey } from "@/i18n/messages";
 import { useT } from "@/i18n/useT";
 import type { PhotoSummary } from "@/lib/analysis/score";
@@ -59,6 +61,13 @@ function viewFor(photo: FlowPhoto | null, phase: AnalysisPhase, played: boolean)
   }
 }
 
+/**
+ * The views that keep the stage on the left: the picker, and everything that can go wrong before
+ * the scan. The stage stays put and the message changes beside it, so an error never jumps to a
+ * different layout.
+ */
+const STAGE_VIEWS: readonly View["name"][] = ["pick", "loadFailed", "decodeFailed", "blocked"];
+
 const TITLES: Record<View["name"], MessageKey> = {
   pick: "analyze.emptyTitle",
   analysing: "analyze.scan.title",
@@ -87,6 +96,9 @@ export function PhotoStep() {
   const played = useScanStore((s) => s.played);
   const readings = useScanStore((s) => s.readings);
   const view = viewFor(photo, phase, played);
+  const intake = usePhotoIntake();
+  const dragging = useFileDrag(view.name === "pick", intake.take);
+  const withStage = STAGE_VIEWS.includes(view.name);
   // The calibrated summary while the white-paper step shows its before/after (M7.5b).
   // Tied to the photo it belongs to, so another photo never shows an earlier preview.
   const [preview, setPreview] = useState<{ url: string; summary: PhotoSummary } | null>(null);
@@ -126,15 +138,19 @@ export function PhotoStep() {
     <MotionRoot>
       <FlowSteps current="photo" />
       <div
-        className={`${view.name === "analysing" || view.name === "pick" ? CONTAINER : CONTAINER_NARROW} py-12 md:py-20`}
+        className={`${view.name === "analysing" || withStage ? CONTAINER : CONTAINER_NARROW} py-12 md:py-20`}
         // The size the worker analysed (after EXIF orientation and downscaling), for e2e tests:
         // a sideways photo is still detected, so only the size shows orientation was applied.
         data-analysed-size={
           "size" in phase ? `${phase.size.width}x${phase.size.height}` : undefined
         }
       >
-        <div className={view.name === "pick" ? "grid gap-x-20 lg:grid-cols-2" : undefined}>
-          {view.name === "pick" && <OvalGuide />}
+        <div className={withStage ? "grid gap-x-20 lg:grid-cols-2" : undefined}>
+          {withStage && (
+            <OvalGuide
+              state={dragging ? "drag" : view.name !== "pick" || intake.error ? "error" : "idle"}
+            />
+          )}
           <div className="min-w-0">
             <p className="eyebrow text-accent">{t("analyze.eyebrow")}</p>
             <h1
@@ -148,7 +164,7 @@ export function PhotoStep() {
             <Reveal key={view.name} appear={appear}>
               {view.name === "pick" && (
                 <>
-                  <PhotoPicker />
+                  <PhotoPicker intake={intake} dragging={dragging} />
                   <div className="mt-3">
                     <CameraCapture />
                   </div>

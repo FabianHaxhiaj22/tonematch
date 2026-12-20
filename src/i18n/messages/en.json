@@ -490,7 +490,8 @@
         "straight": "Just you in the photo, looking straight at the camera.",
         "paper": "For truer colours, hold a plain sheet of white paper next to your face."
       }
-    }
+    },
+    "dropHere": "Drop it here"
   },
   "camera": {
     "title": "Use your camera",

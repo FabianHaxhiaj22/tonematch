@@ -316,3 +316,41 @@ test.describe("motion", () => {
     await expect(card).toHaveCSS("transform", "none");
   });
 });
+
+test.describe("the upload frame reacts", () => {
+  test("a file dragged over the page lights the stage and the box, and resets on leaving", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/analyze");
+    await page.waitForLoadState("networkidle"); // hydrated: the page listens for drags
+    const stage = page.getByTestId("oval-guide");
+    await expect(stage).toHaveAttribute("data-state", "idle");
+    const dt = await page.evaluateHandle(() => {
+      const d = new DataTransfer();
+      d.items.add(new File(["x"], "a.jpg", { type: "image/jpeg" }));
+      return d;
+    });
+    await page.dispatchEvent("body", "dragenter", { dataTransfer: dt });
+    await expect(stage).toHaveAttribute("data-state", "drag");
+    await expect(stage).toContainText("Drop it here");
+    await page.dispatchEvent("body", "dragleave", { dataTransfer: dt });
+    await expect(stage).toHaveAttribute("data-state", "idle");
+  });
+
+  test("a wrong file type is explained inside the same frame, with the layout unchanged", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/analyze");
+    const stage = page.getByTestId("oval-guide");
+    const before = await stage.boundingBox();
+    await page
+      .getByLabel("Choose a photo")
+      .filter({ visible: true })
+      .setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("hello") });
+    await expect(page.getByRole("alert").filter({ hasText: "can't read this file" })).toBeVisible();
+    await expect(stage).toHaveAttribute("data-state", "error");
+    expect(await stage.boundingBox()).toEqual(before);
+  });
+});

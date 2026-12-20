@@ -490,7 +490,8 @@
         "straight": "Vetëm ti në foto, duke parë drejt kamerës.",
         "paper": "Për ngjyra më të sakta, mbaj një fletë të thjeshtë të bardhë pranë fytyrës."
       }
-    }
+    },
+    "dropHere": "Lëshoje këtu"
   },
   "camera": {
     "title": "Përdor kamerën",
