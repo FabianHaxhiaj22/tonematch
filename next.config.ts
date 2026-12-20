@@ -13,6 +13,16 @@ const nextConfig: NextConfig = {
   pageExtensions: isDev ? ["dev.tsx", ...PAGE_EXTENSIONS] : PAGE_EXTENSIONS,
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    /**
+     * Off (D-045). The default ("security") makes `next dev` write an "upgrade reminders" block
+     * into AGENTS.md that tells coding agents to follow the CLI's upgrade prompts, and query
+     * upgrade advisories. Upgrades here go through Dependabot PRs and SPEC §4 (check with
+     * `npm view`, pin, record in VERSIONS.md, ask before a new major). With `false`, `next dev`
+     * removes that block instead of re-adding it, on every machine.
+     */
+    agentUpgrade: false,
+  },
   /**
    * The MediaPipe files live under a versioned folder (/models/<version>/, src/lib/models), so a
    * URL's content never changes: cache them for a year without revalidation. Headers apply to
