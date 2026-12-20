@@ -254,7 +254,8 @@
       "cap": "Up to {max}% without white-paper calibration."
     },
     "metals": {
-      "title": "Metals for you"
+      "title": "Metals for you",
+      "onSkin": "On your skin"
     },
     "styles": {
       "title": "Styles to try",
@@ -309,6 +310,12 @@
       "onBoard": "On the board: {items}.",
       "emptyStatus": "The board is empty.",
       "note": "Uses only your overall skin colour (three numbers), never your photo. Screen colours are approximate."
+    },
+    "hero": {
+      "sampled": "Sampled from your photo"
+    },
+    "quote": {
+      "label": "Why this works"
     }
   },
   "share": {
@@ -668,6 +675,9 @@
       "confidence": "Photo confidence",
       "summaryTitle": "Your photo reading",
       "readingText": "Photo reading: {undertone}. Photo confidence {percent}%."
+    },
+    "stage": {
+      "caption": "Face the window and look straight at the camera."
     }
   },
   "meta": {

@@ -427,6 +427,11 @@ The owners' request (2026-12-01): the app felt static, so M7.5 gives it a strong
 - **Later candidates, not in M7.5** (SPEC §14): the AI stylist note (`claude-haiku-5-5`, numbers only, opt-in, rate-limited Vercel route, about $2–3 per 10,000 notes at 2026-12-01 prices) and AR earring try-on (on device, labelled as a preview). Plans and costs: `PLAN-optional-features.md` beside the prototypes.
 - **Alternatives considered:** one prototype unchanged (each had a weak screen); Motion `layout` animations for the ranking (needs the larger `domMax` feature set; a 20-line FLIP with WAAPI does it); running `recommend()` in the browser on the landing (would ship Zod and all data files to the first page); naming the six-metal neutral result in the sentence (too long, and it reads like a list, not advice).
 
+### D-050 · 2026-12-20 · Redesign: the result page shows the sampled colour's hex code
+- **Decision:** The result's skin field (left half of the split hero) shows the sampled colour as a hex code, as the design does. The "Colours on screen are approximate." note stays in the depth box next to it. Gemstones are one list of the stones the engine suggests (best first), drawn as faceted stones; the design's "three tiers" is not shown because the data has no gem tiers.
+- **Why:** The approved design asks for the hex code, which an earlier decision (D-039 area, "no hex code shown") had left out. Adding gem tiers would change the recommendation data, which this redesign must not do.
+- **Alternatives:** leave the hex out (departs from the design); invent three tiers by position in the list (not honest).
+
 ### D-049 · 2026-12-20 · Redesign: the landing page follows the design's seven sections
 - **Decision:** `/` is now the design's seven sections (skin hero with face mesh, colour shift, pinned scan, ink ring gallery, before/after, marquee, closing call to action), plus the privacy promise kept before the last section. The upload moved to `/analyze` (the hero button goes there). The light table and "How it works" moved to the bottom of `/guide` until the guide is rebuilt in milestone 6. The old hero card (478-point counter and canvas) was removed.
 - **Why:** The design is the approved target. Nothing was dropped silently: features and their tests moved, and the privacy statement stays on the page.

@@ -254,7 +254,8 @@
       "cap": "Deri në {max}% pa kalibrim me fletë të bardhë."
     },
     "metals": {
-      "title": "Metalet për ty"
+      "title": "Metalet për ty",
+      "onSkin": "Në lëkurën tënde"
     },
     "styles": {
       "title": "Stile për t'i provuar",
@@ -309,6 +310,12 @@
       "onBoard": "Të vendosura: {items}.",
       "emptyStatus": "Nuk ka asnjë pjesë të vendosur.",
       "note": "Përdor vetëm ngjyrën e përgjithshme të lëkurës sate (tre numra), jo foton tënde. Ngjyrat në ekran janë të përafërta."
+    },
+    "hero": {
+      "sampled": "Marrë nga fotoja jote"
+    },
+    "quote": {
+      "label": "Pse funksionon"
     }
   },
   "share": {
@@ -668,6 +675,9 @@
       "confidence": "Besueshmëria e fotos",
       "summaryTitle": "Leximi nga fotoja jote",
       "readingText": "Leximi nga fotoja: {undertone}. Besueshmëria e fotos {percent}%."
+    },
+    "stage": {
+      "caption": "Përballu me dritaren dhe shiko drejt kamerës."
     }
   },
   "meta": {

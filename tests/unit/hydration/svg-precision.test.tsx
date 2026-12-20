@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import Home from "@/app/page";
 import { FaceMesh } from "@/features/landing/FaceMesh";
 import { PinnedScan } from "@/features/landing/PinnedScan";
+import { UndertoneDial } from "@/features/results/UndertoneDial";
 import { round } from "@/lib/svg";
 
 vi.mock("next/navigation", () => ({
@@ -22,6 +23,7 @@ vi.mock("next/navigation", () => ({
 const cases: [string, () => ReactElement][] = [
   ["FaceMesh", () => <FaceMesh />],
   ["PinnedScan", () => <PinnedScan />],
+  ["UndertoneDial", () => <UndertoneDial score={0.37} />],
   ["landing page", () => <Home />],
 ];
 

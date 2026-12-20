@@ -652,6 +652,10 @@
     "home.cta.eyebrow": "needs-native-review",
     "home.cta.line1": "needs-native-review",
     "home.cta.line2": "needs-native-review",
-    "home.cta.privacy": "needs-native-review"
+    "home.cta.privacy": "needs-native-review",
+    "results.hero.sampled": "needs-native-review",
+    "results.metals.onSkin": "needs-native-review",
+    "results.quote.label": "needs-native-review",
+    "analyze.stage.caption": "needs-native-review"
   }
 }

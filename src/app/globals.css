@@ -476,3 +476,29 @@
     animation: none;
   }
 }
+
+/* Gemstones on the results page: the stone turns and its spark shows on hover or focus. */
+.tm-gem svg {
+  transition: transform 900ms var(--tm-ease-out);
+}
+.tm-gem .tm-spark {
+  opacity: 0;
+  transition: opacity 400ms var(--tm-ease-out);
+}
+.tm-gem:hover svg,
+.tm-gem:focus-within svg {
+  transform: rotate(22.5deg);
+}
+.tm-gem:hover .tm-spark,
+.tm-gem:focus-within .tm-spark {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tm-gem svg {
+    transition: none;
+  }
+  .tm-gem:hover svg,
+  .tm-gem:focus-within svg {
+    transform: none;
+  }
+}

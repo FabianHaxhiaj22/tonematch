@@ -19,6 +19,7 @@ import { useAnalysisStore, type AnalysisPhase } from "@/store/analysis";
 import { useFlowStore, type FlowPhoto } from "@/store/flow";
 import { useScanStore } from "@/store/scan";
 import { CalibrationStep } from "./CalibrationStep";
+import { OvalGuide } from "./OvalGuide";
 import { BlockedReport, CheckOutcome, DoneReport, WarningsReport } from "./QualityReport";
 import { finishPhotoStep, retryAnalysis, runAnalysis } from "./runAnalysis";
 import { ScanPanel } from "./scan/ScanPanel";
@@ -125,129 +126,140 @@ export function PhotoStep() {
     <MotionRoot>
       <FlowSteps current="photo" />
       <div
-        className={`${view.name === "analysing" ? CONTAINER : CONTAINER_NARROW} py-12 md:py-20`}
+        className={`${view.name === "analysing" || view.name === "pick" ? CONTAINER : CONTAINER_NARROW} py-12 md:py-20`}
         // The size the worker analysed (after EXIF orientation and downscaling), for e2e tests:
         // a sideways photo is still detected, so only the size shows orientation was applied.
         data-analysed-size={
           "size" in phase ? `${phase.size.width}x${phase.size.height}` : undefined
         }
       >
-        <p className="eyebrow text-accent">{t("analyze.eyebrow")}</p>
-        <h1
-          ref={headingRef}
-          tabIndex={-1}
-          className="mt-3 mb-8 font-display text-[clamp(2.5rem,6vw,4rem)] leading-none font-normal focus:outline-none"
-        >
-          {t(TITLES[view.name])}
-        </h1>
+        <div className={view.name === "pick" ? "grid gap-x-20 lg:grid-cols-2" : undefined}>
+          {view.name === "pick" && <OvalGuide />}
+          <div className="min-w-0">
+            <p className="eyebrow text-accent">{t("analyze.eyebrow")}</p>
+            <h1
+              ref={headingRef}
+              tabIndex={-1}
+              className="mt-3 mb-8 font-display text-[clamp(2.5rem,6vw,4rem)] leading-none font-normal focus:outline-none"
+            >
+              {t(TITLES[view.name])}
+            </h1>
 
-        <Reveal key={view.name} appear={appear}>
-          {view.name === "pick" && (
-            <>
-              <PhotoPicker />
-              <div className="mt-3">
-                <CameraCapture />
-              </div>
-              <GuessCard className="mt-6" />
-              <PhotoTips className="mt-3" />
-            </>
-          )}
+            <Reveal key={view.name} appear={appear}>
+              {view.name === "pick" && (
+                <>
+                  <PhotoPicker />
+                  <div className="mt-3">
+                    <CameraCapture />
+                  </div>
+                  <GuessCard className="mt-6" />
+                  <PhotoTips className="mt-3" />
+                </>
+              )}
 
-          {view.name === "analysing" && (
-            <ScanPanel
-              photo={view.photo}
-              slow={view.phase.status === "running" && view.phase.slow}
-              summary={"summary" in view.phase ? view.phase.summary : null}
-            />
-          )}
-
-          {view.name === "loadFailed" && (
-            <>
-              <p className="border-l-2 border-accent pl-4 text-lg">{t("analyze.failed.load")}</p>
-              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-                <button type="button" onClick={retryAnalysis} className={BUTTON_PRIMARY}>
-                  {t("analyze.failed.retry")}
-                </button>
-                <button type="button" onClick={chooseAnother} className={BUTTON_TEXT}>
-                  {t("analyze.another")}
-                </button>
-              </div>
-            </>
-          )}
-
-          {view.name === "decodeFailed" && (
-            <>
-              <p className="border-l-2 border-accent pl-4 text-lg">{t("analyze.failed.decode")}</p>
-              <div className="mt-8">
-                <button type="button" onClick={chooseAnother} className={BUTTON_PRIMARY}>
-                  {t("analyze.another")}
-                </button>
-              </div>
-            </>
-          )}
-
-          {view.name === "blocked" && (
-            <>
-              <BlockedReport reason={view.phase.reason} onChooseAnother={chooseAnother} />
-              <PhotoTips className="mt-10" />
-            </>
-          )}
-
-          {view.name === "review" && photo && (
-            <div className="mb-8">
-              <ScanSummary summary={view.phase.summary} readings={readings} />
-            </div>
-          )}
-          {view.name === "review" && (
-            <WarningsReport
-              warnings={view.phase.warnings}
-              onAnalyseAnyway={analyseAnyway}
-              onChooseAnother={chooseAnother}
-              photoHeld={photo !== null}
-            />
-          )}
-
-          {view.name === "calibrate" && (
-            <>
-              <CheckOutcome accepted={view.phase.warnings.length > 0} />
-              <div className="mt-8">
-                <ScanSummary
-                  summary={preview?.url === view.photo.url ? preview.summary : view.phase.summary}
-                  readings={readings}
-                />
-              </div>
-              <div className="mt-8">
-                <CalibrationStep
+              {view.name === "analysing" && (
+                <ScanPanel
                   photo={view.photo}
-                  summary={view.phase.summary}
-                  onUse={finish}
-                  onSkip={() => finish()}
-                  onChooseAnother={chooseAnother}
-                  onPreview={(summary) =>
-                    setPreview(summary ? { url: view.photo.url, summary } : null)
-                  }
+                  slow={view.phase.status === "running" && view.phase.slow}
+                  summary={"summary" in view.phase ? view.phase.summary : null}
                 />
-              </div>
-            </>
-          )}
+              )}
 
-          {view.name === "done" && (
-            <>
-              <DoneReport
-                accepted={view.phase.warnings.length > 0}
-                calibrated={view.phase.summary.evidence.calibrated}
-              />
-              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-                <Link href="/quiz" className={BUTTON_PRIMARY}>
-                  {t("analyze.next")}
-                </Link>
-                <button type="button" onClick={chooseAnother} className={BUTTON_TEXT}>
-                  {t("analyze.another")}
-                </button>
-              </div>
-            </>
-          )}
-        </Reveal>
+              {view.name === "loadFailed" && (
+                <>
+                  <p className="border-l-2 border-accent pl-4 text-lg">
+                    {t("analyze.failed.load")}
+                  </p>
+                  <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+                    <button type="button" onClick={retryAnalysis} className={BUTTON_PRIMARY}>
+                      {t("analyze.failed.retry")}
+                    </button>
+                    <button type="button" onClick={chooseAnother} className={BUTTON_TEXT}>
+                      {t("analyze.another")}
+                    </button>
+                  </div>
+                </>
+              )}
+
+              {view.name === "decodeFailed" && (
+                <>
+                  <p className="border-l-2 border-accent pl-4 text-lg">
+                    {t("analyze.failed.decode")}
+                  </p>
+                  <div className="mt-8">
+                    <button type="button" onClick={chooseAnother} className={BUTTON_PRIMARY}>
+                      {t("analyze.another")}
+                    </button>
+                  </div>
+                </>
+              )}
+
+              {view.name === "blocked" && (
+                <>
+                  <BlockedReport reason={view.phase.reason} onChooseAnother={chooseAnother} />
+                  <PhotoTips className="mt-10" />
+                </>
+              )}
+
+              {view.name === "review" && photo && (
+                <div className="mb-8">
+                  <ScanSummary summary={view.phase.summary} readings={readings} />
+                </div>
+              )}
+              {view.name === "review" && (
+                <WarningsReport
+                  warnings={view.phase.warnings}
+                  onAnalyseAnyway={analyseAnyway}
+                  onChooseAnother={chooseAnother}
+                  photoHeld={photo !== null}
+                />
+              )}
+
+              {view.name === "calibrate" && (
+                <>
+                  <CheckOutcome accepted={view.phase.warnings.length > 0} />
+                  <div className="mt-8">
+                    <ScanSummary
+                      summary={
+                        preview?.url === view.photo.url ? preview.summary : view.phase.summary
+                      }
+                      readings={readings}
+                    />
+                  </div>
+                  <div className="mt-8">
+                    <CalibrationStep
+                      photo={view.photo}
+                      summary={view.phase.summary}
+                      onUse={finish}
+                      onSkip={() => finish()}
+                      onChooseAnother={chooseAnother}
+                      onPreview={(summary) =>
+                        setPreview(summary ? { url: view.photo.url, summary } : null)
+                      }
+                    />
+                  </div>
+                </>
+              )}
+
+              {view.name === "done" && (
+                <>
+                  <DoneReport
+                    accepted={view.phase.warnings.length > 0}
+                    calibrated={view.phase.summary.evidence.calibrated}
+                  />
+                  <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+                    <Link href="/quiz" className={BUTTON_PRIMARY}>
+                      {t("analyze.next")}
+                    </Link>
+                    <button type="button" onClick={chooseAnother} className={BUTTON_TEXT}>
+                      {t("analyze.another")}
+                    </button>
+                  </div>
+                </>
+              )}
+            </Reveal>
+          </div>
+        </div>
       </div>
     </MotionRoot>
   );
