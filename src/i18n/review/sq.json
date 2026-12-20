@@ -657,6 +657,22 @@
     "results.metals.onSkin": "needs-native-review",
     "results.quote.label": "needs-native-review",
     "analyze.stage.caption": "needs-native-review",
-    "photo.dropHere": "needs-native-review"
+    "photo.dropHere": "needs-native-review",
+    "guide.grid.title": "needs-native-review",
+    "guide.grid.hint": "needs-native-review",
+    "guide.ring.title": "needs-native-review",
+    "guide.bars.title": "needs-native-review",
+    "guide.bars.label": "needs-native-review",
+    "guide.mix.title": "needs-native-review",
+    "faq.filter.label": "needs-native-review",
+    "faq.filter.all": "needs-native-review",
+    "about.people.fabian.role": "needs-native-review",
+    "about.people.erdiona.role": "needs-native-review",
+    "about.figures.metals": "needs-native-review",
+    "about.figures.gemstones": "needs-native-review",
+    "about.figures.questions": "needs-native-review",
+    "about.figures.uploads": "needs-native-review",
+    "about.figures.label": "needs-native-review",
+    "about.how.cardsLabel": "needs-native-review"
   }
 }

@@ -1,13 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { BUTTON_PRIMARY } from "@/components/ui/buttons";
 import gemstonesFile from "@/data/gemstones.json";
 import metalsFile from "@/data/metals.json";
+import { Gem } from "@/components/brand/Gem";
+import { GEM_STOPS, type GemStone } from "@/components/brand/gems";
+import { Ring, type RingMetal } from "@/components/brand/Ring";
+import { GuideIndex } from "@/features/guide/GuideIndex";
+import { MetalBars } from "@/features/guide/MetalBars";
+import { MixingRings } from "@/features/guide/MixingRings";
+import { UndertoneGrid } from "@/features/guide/UndertoneGrid";
+import { UndertoneRing } from "@/features/guide/UndertoneRing";
 import { PhotoTipsList } from "@/features/photo/PhotoTips";
 import { MstCredit } from "@/features/results/MstCredit";
-import { GemShape, metalBackground } from "@/features/results/Swatches";
 import type { MessageKey } from "@/i18n/messages";
 import { useT } from "@/i18n/useT";
 import { DEPTH_SCALE, OVERALL_MAX_UNCALIBRATED } from "@/lib/analysis/config";
@@ -50,23 +57,7 @@ const SUBHEADING = "font-display text-[1.625rem] font-medium";
  */
 export function GuidePage({ extra }: { extra?: ReactNode }) {
   const t = useT();
-  const toc = (
-    <nav aria-label={t("guide.toc")} className="mb-10 lg:mb-0 lg:pt-12">
-      <p className="eyebrow text-accent">{t("guide.toc")}</p>
-      <ol className="mt-3 grid border-l border-line text-sm">
-        {GUIDE_SECTIONS.map((id) => (
-          <li key={id}>
-            <a
-              href={`#${id}`}
-              className="flex min-h-11 items-center py-1 pl-4 text-muted underline-offset-4 hover:text-ink hover:underline"
-            >
-              {t(SECTION_TITLE[id])}
-            </a>
-          </li>
-        ))}
-      </ol>
-    </nav>
-  );
+  const toc = <GuideIndex sections={GUIDE_SECTIONS} titles={SECTION_TITLE} />;
 
   return (
     <ContentPage
@@ -75,6 +66,7 @@ export function GuidePage({ extra }: { extra?: ReactNode }) {
       title={t("guide.title")}
       lede={<p>{t("guide.lede")}</p>}
       aside={toc}
+      display
     >
       {/* ── Undertone ─────────────────────────────────────────────────────────── */}
       <ContentSection id="undertone" title={t(SECTION_TITLE.undertone)}>
@@ -90,6 +82,8 @@ export function GuidePage({ extra }: { extra?: ReactNode }) {
             </li>
           ))}
         </ul>
+        <UndertoneGrid />
+        <UndertoneRing />
       </ContentSection>
 
       {/* ── Depth and MST ─────────────────────────────────────────────────────── */}
@@ -128,9 +122,10 @@ export function GuidePage({ extra }: { extra?: ReactNode }) {
               <span
                 aria-hidden="true"
                 data-swatch={metal.swatch.join(" ")}
-                className="block size-12 shrink-0 rounded-full border border-line"
-                style={{ background: metalBackground(metal.swatch) } satisfies CSSProperties}
-              />
+                className="block w-16 shrink-0"
+              >
+                <Ring metal={metal.id as RingMetal} />
+              </span>
               <div className="min-w-0">
                 <p className="eyebrow text-[0.6875rem] text-accent">
                   {t(`guide.metals.family.${metal.family}`)}
@@ -143,6 +138,8 @@ export function GuidePage({ extra }: { extra?: ReactNode }) {
             </li>
           ))}
         </ul>
+        <MetalBars />
+        <MixingRings body={t(key("guide.metals.items.mixed-metals"))} />
       </ContentSection>
 
       {/* ── Gemstones ─────────────────────────────────────────────────────────── */}
@@ -161,7 +158,17 @@ export function GuidePage({ extra }: { extra?: ReactNode }) {
                   data-gem={gem.id}
                   className="flex flex-col items-center gap-2 text-center"
                 >
-                  <GemShape color={gem.swatch} />
+                  <span
+                    data-swatch={gem.swatch}
+                    aria-hidden="true"
+                    className="tm-gem block size-20"
+                  >
+                    {gem.id in GEM_STOPS ? (
+                      <Gem stone={gem.id as GemStone} className="size-full" />
+                    ) : (
+                      <span className="block size-full" style={{ background: gem.swatch }} />
+                    )}
+                  </span>
                   <span className="font-display text-2xl">{t(key(gem.nameKey))}</span>
                 </li>
               ))}

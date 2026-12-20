@@ -714,13 +714,15 @@
         "name": "Fabian Haxhiaj",
         "photo": "⟦Foto e Fabianit⟧",
         "bio": "⟦Fabiani: një biografi e shkurtër (studimet, interesat, roli në ToneMatch)⟧",
-        "links": "⟦Fabiani: lidhje të tjera, p.sh. LinkedIn ose portofoli⟧"
+        "links": "⟦Fabiani: lidhje të tjera, p.sh. LinkedIn ose portofoli⟧",
+        "role": "⟦Fabian: roli në ToneMatch⟧"
       },
       "erdiona": {
         "name": "Erdiona Tola",
         "photo": "⟦Foto e Erdionës⟧",
         "bio": "⟦Erdiona: një biografi e shkurtër (studimet, interesat, roli në ToneMatch)⟧",
-        "links": "⟦Erdiona: lidhje të tjera, p.sh. LinkedIn ose portofoli⟧"
+        "links": "⟦Erdiona: lidhje të tjera, p.sh. LinkedIn ose portofoli⟧",
+        "role": "⟦Erdiona: roli në ToneMatch⟧"
       }
     },
     "why": {
@@ -730,7 +732,8 @@
     },
     "how": {
       "title": "Si funksionon",
-      "link": "Lexo udhëzuesin e plotë"
+      "link": "Lexo udhëzuesin e plotë",
+      "cardsLabel": "Tre hapat"
     },
     "privacy": {
       "title": "Privatësia në radhë të parë",
@@ -752,6 +755,13 @@
     },
     "cta": {
       "title": "Provoje me foton tënde"
+    },
+    "figures": {
+      "metals": "metale të krahasuara",
+      "gemstones": "gurë të çmuar të sugjeruar",
+      "questions": "pyetje të shpejta, secila e anashkalueshme",
+      "uploads": "foto të ngarkuara",
+      "label": "ToneMatch në numra"
     }
   },
   "guide": {
@@ -824,6 +834,20 @@
     },
     "cta": {
       "title": "Shiko çfarë të rri mirë"
+    },
+    "grid": {
+      "title": "Nënntoni dhe thellësia, krah për krah",
+      "hint": "Drejto kursorin te një qelizë, ose lëviz mes tyre me shigjetat."
+    },
+    "ring": {
+      "title": "Si ndryshojnë metalet më të mira me nënntonin"
+    },
+    "bars": {
+      "title": "Sa i përshtatet çdo metal secilit nënnton",
+      "label": "{metal}: {value} nga 100"
+    },
+    "mix": {
+      "title": "Përzierja e arit me argjendin"
     }
   },
   "faq": {
@@ -900,6 +924,10 @@
       "many": "{n} përgjigje për “{q}”",
       "none": "Asnjë përgjigje nuk përputhet. Provo një fjalë tjetër.",
       "ask": "Na pyet"
+    },
+    "filter": {
+      "label": "Filtro sipas temës",
+      "all": "Të gjitha"
     }
   },
   "contact": {

@@ -29,6 +29,7 @@ const About = () => (
   <AboutPage
     sample={pipelineSample(data)}
     metalCount={data.metals.length}
+    gemCount={data.gemstones.length}
     versions={{ next: "16", react: "19" }}
   />
 );
