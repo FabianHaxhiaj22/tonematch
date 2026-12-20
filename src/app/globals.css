@@ -353,6 +353,11 @@
     font-size: max(16px, 0.78125vw);
   }
 
+  /* Full-width bands (the About statement) are 100vw, which counts a scrollbar: clip, never scroll. */
+  body {
+    overflow-x: clip;
+  }
+
   body {
     background: var(--tm-bg);
     color: var(--tm-ink);

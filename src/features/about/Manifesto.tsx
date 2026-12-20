@@ -36,7 +36,7 @@ export function Manifesto({
       ref={track}
       id={id}
       aria-labelledby={`${id}-title`}
-      className={`tm-night scroll-mt-0 ${reduced ? "" : "h-[170svh] md:h-[220svh]"}`}
+      className={`tm-night scroll-mt-0 w-screen [margin-inline:calc(50%-50vw)] ${reduced ? "" : "h-[170svh] md:h-[220svh]"}`}
     >
       <div
         className={`${CONTAINER} grid content-center gap-8 py-24 ${reduced ? "" : "sticky top-0 h-svh"}`}
