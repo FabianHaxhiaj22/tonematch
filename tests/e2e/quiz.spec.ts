@@ -41,8 +41,7 @@ test("quiz: works at phone width without horizontal scrolling", async ({ page })
   expect(box!.height).toBeGreaterThanOrEqual(44); // WCAG 2.2 target size (we use ≥ 56 px)
 });
 
-test("quiz: no axe violations in dark mode", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "dark" });
+test("quiz: no axe violations with an answer picked", async ({ page }) => {
   await page.goto("/quiz");
   await page.getByRole("radio").first().check();
   expect((await new AxeBuilder({ page }).withTags(A11Y_TAGS).analyze()).violations).toEqual([]);

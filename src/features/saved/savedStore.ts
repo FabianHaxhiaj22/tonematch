@@ -1,6 +1,6 @@
 /**
- * Saved results (M6c) as a tiny external store for `useSyncExternalStore`, the same pattern as
- * the theme (D-037). The list is always read from localStorage (parsed again only when the stored
+ * Saved results (M6c) as a tiny external store for `useSyncExternalStore`.
+ * The list is always read from localStorage (parsed again only when the stored
  * text changes), so it follows changes made in other tabs (`storage` event). Nothing is written
  * until the user clicks "Remember this result". When storage is blocked, the list is empty and
  * saving reports a failure.

@@ -16,14 +16,6 @@ async function axe(page: Page) {
 const noHorizontalScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
-/** Pick a theme in the header's panel (D-037), as theme.spec.ts does; `group` is its label. */
-async function chooseTheme(page: Page, name: string, group = "Theme") {
-  await page.getByRole("button", { name: new RegExp(`^${group}:`) }).click();
-  await page.getByRole("group", { name: group }).getByText(name, { exact: true }).click();
-  await expect(page.getByRole("radio", { name })).toBeChecked();
-  await page.keyboard.press("Escape");
-}
-
 test.beforeEach(async ({ page }) => {
   // Settled screens for axe; the motion test below turns this off.
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -240,24 +232,14 @@ test.describe("layout", () => {
 });
 
 test.describe("accessibility", () => {
-  test("no axe violations in light, dark and Albanian", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
+  test("no axe violations in English and Albanian", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await reachResults(page);
-    await chooseTheme(page, "Light"); // forced light while the system prefers dark
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    await axe(page);
-
-    await chooseTheme(page, "Dark");
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await axe(page);
 
     await page.getByRole("button", { name: /Shqip/ }).click();
     await expect(page.locator("html")).toHaveAttribute("lang", "sq");
     await expect(page.getByRole("heading", { name: "Metalet për ty" })).toBeVisible();
-    await axe(page);
-
-    await chooseTheme(page, "E çelët", "Tema");
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     await axe(page);
   });
 
@@ -270,14 +252,11 @@ test.describe("accessibility", () => {
     await axe(page);
   });
 
-  test("a refine question with its reading has no axe violations in light, dark and Albanian", async ({
+  test("a refine question with its reading has no axe violations in English and Albanian", async ({
     page,
   }) => {
     await analysePhoto(page);
     await page.getByRole("radio", { name: WARM[0], exact: true }).check();
-    await axe(page);
-    await chooseTheme(page, "Dark");
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await axe(page);
     await page.getByRole("button", { name: /Shqip/ }).click();
     await expect(h1(page)).toHaveText("Saktëso rezultatin");

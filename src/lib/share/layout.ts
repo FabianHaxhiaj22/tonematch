@@ -307,7 +307,7 @@ function header(
     lineWidth: LOGO.goldWidth,
   });
   const textX = x + 2 * LOGO.r + LOGO.gap + LOGO.goldWidth + LOGO.textGap;
-  const name = label(b, c.brand, display(cfg.brandSize, 500), x + w - textX);
+  const name = label(b, c.brand, display(cfg.brandSize), x + w - textX);
   b.text("brand", name, textX, cy - name.height / 2, "left", "ink");
   return Math.max(top + 2 * LOGO.r + LOGO.goldWidth / 2, cy + name.height / 2);
 }
@@ -406,13 +406,7 @@ function metals(
   const textX = x + 4 * r - cfg.metalOverlap + cfg.labelGap;
   c.metals.forEach((m, i) => {
     if (i > 0) y += cfg.metalRowGap;
-    const name = label(
-      b,
-      m.name,
-      display(cfg.metalNameSize, 500),
-      x + w - textX,
-      METAL_NAME_MAX_LINES,
-    );
+    const name = label(b, m.name, display(cfg.metalNameSize), x + w - textX, METAL_NAME_MAX_LINES);
     const rowH = Math.max(2 * r + cfg.pairRing, name.height);
     const cy = y + rowH / 2;
     const group = `metal-${i}`;
@@ -457,13 +451,7 @@ function gems(
     if (start > 0) y += cfg.gemRowGap;
     const row = c.gems.slice(start, start + cols);
     const names = row.map((g) =>
-      label(
-        b,
-        g.name,
-        display(cfg.gemNameSize, 500),
-        cellW - 2 * cfg.gemCellPad,
-        GEM_NAME_MAX_LINES,
-      ),
+      label(b, g.name, display(cfg.gemNameSize), cellW - 2 * cfg.gemCellPad, GEM_NAME_MAX_LINES),
     );
     row.forEach((g, j) => {
       const cx = x + (j + 0.5) * cellW;

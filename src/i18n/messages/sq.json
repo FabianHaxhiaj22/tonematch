@@ -397,12 +397,6 @@
       "guide": "Udhëzuesi",
       "faq": "Pyetje të shpeshta",
       "contact": "Kontakt"
-    },
-    "theme": {
-      "label": "Tema",
-      "light": "E çelët",
-      "dark": "E errët",
-      "system": "Sipas sistemit"
     }
   },
   "landing": {

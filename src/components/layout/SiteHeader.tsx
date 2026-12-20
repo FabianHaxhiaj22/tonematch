@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/brand/Logo";
-import { ThemeToggle } from "@/features/theme/ThemeToggle";
 import { useT } from "@/i18n/useT";
 import { CONTAINER } from "./container";
 import { LanguageSwitch } from "./LanguageSwitch";
@@ -12,7 +11,7 @@ import { currentFor, HEADER_LINKS } from "./nav";
 
 /**
  * Site header: skip link, logo + wordmark (home), the content-page links (Guide, About, FAQ;
- * M6d), language and theme switches. Below 768 px the links move into the menu button
+ * M6d), language switch. Below 768 px the links move into the menu button
  * (MobileMenu), so the header fits a 360 px screen.
  */
 export function SiteHeader() {
@@ -51,7 +50,6 @@ export function SiteHeader() {
           </nav>
           <div className="flex items-center gap-1.5 sm:gap-2">
             <LanguageSwitch />
-            <ThemeToggle />
             <MobileMenu />
           </div>
         </div>

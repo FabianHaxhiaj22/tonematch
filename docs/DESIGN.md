@@ -1,93 +1,51 @@
-# Design: "Atelier"
+# Design
 
-The visual design chosen in M6 (D-034, SPEC §13): a Paris-atelier catalogue look. Ivory paper, ink, champagne gold, fine hairline rules, generous white space. Elegant and calm; the photo and the result are the stars.
+The design approved on 2026-12-20 (D-048): white ground, ink as the only accent, square corners, no UI shadows; the jewellery and the skin are the only colour. It is shipped in four PRs (see [PLAN.md](PLAN.md)), so pages keep their earlier layouts until their PR.
 
-The single source for colours is `src/app/globals.css`. This page explains them; if the two disagree, the CSS wins and this page needs updating.
+The single source for values is `src/app/globals.css`; if this page disagrees, the CSS wins.
 
 ## Colour tokens
 
-Defined as `--tm-*` custom properties (light by default, dark under `prefers-color-scheme: dark`) and exposed to Tailwind with `@theme inline` as `bg-bg`, `text-ink`, `border-line`, `text-accent` and so on.
+`--tm-*` custom properties, exposed to Tailwind with `@theme inline` (`bg-bg`, `text-ink`, `border-line`, …). One light theme.
 
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `bg` | `#f8f4ee` | `#151210` | Page background |
-| `surface` | `#fffdf9` | `#1e1a17` | Cards, upload panel |
-| `sunken` | `#efe8dd` | `#110e0c` | Bands (privacy promise, gemstones) |
-| `ink` | `#1e1a17` | `#f3ece2` | Text; primary button fill |
-| `muted` | `#5f554c` | `#b9ac9c` | Secondary text, control borders |
-| `line` | `#dccfbd` | `#3a322b` | Hairlines (decorative) |
-| `accent` | `#7e5f26` | `#d4b172` | Eyebrows, emphasis, links, active states |
-| `on-ink` | `#f8f4ee` | `#151210` | Text on the ink button |
-| `focus` | `#7e5f26` | `#d4b172` | Focus ring (2 px, 3 px offset) |
-| `gold-a`, `gold-b` | `#b8924a`, `#ecd9a8` | `#8c6e37`, `#d9bc80` | Metallic hairline gradients (decorative) |
-
-### Contrast (WCAG 2.2 AA)
-
-`tests/unit/design/tokens.test.ts` parses `globals.css` and fails the build if any pair below drops under its minimum. Values computed with `contrastRatio()` from `src/lib/color`:
-
-| Pair | Use | Light | Dark | Needs |
-|---|---|---|---|---|
-| `ink` on `bg` | Body text | 15.77:1 | 15.91:1 | ≥ 4.5:1 |
-| `ink` on `surface` | Text on cards | 17.01:1 | 14.73:1 | ≥ 4.5:1 |
-| `ink` on `sunken` | Text on bands | 14.20:1 | 16.40:1 | ≥ 4.5:1 |
-| `muted` on `bg` | Secondary text | 6.63:1 | 8.39:1 | ≥ 4.5:1 |
-| `muted` on `surface` | Secondary text on cards | 7.15:1 | 7.77:1 | ≥ 4.5:1 |
-| `muted` on `sunken` | Secondary text on bands | 5.97:1 | 8.65:1 | ≥ 4.5:1 |
-| `accent` on `bg` | Accent text, links | 5.40:1 | 9.18:1 | ≥ 4.5:1 |
-| `accent` on `surface` | Accent on cards | 5.82:1 | 8.50:1 | ≥ 4.5:1 |
-| `accent` on `sunken` | Accent on bands | 4.86:1 | 9.46:1 | ≥ 4.5:1 |
-| `on-ink` on `ink` | Primary button label | 15.77:1 | 15.91:1 | ≥ 4.5:1 |
-| `focus` on `bg` | Focus ring | 5.40:1 | 9.18:1 | ≥ 3:1 |
-| `focus` on `sunken` | Focus ring on bands | 4.86:1 | 9.46:1 | ≥ 3:1 |
-
-`line`, `gold-a` and `gold-b` are decorative: nothing depends on seeing them (cards are also separated by their surface colour), so they have no contrast requirement. Never use them for text or for the only boundary of a control.
-
-### Night surface (M7.5)
-
-`.tm-night` turns any element into a dark showpiece: the landing scan now, and the analysis scan panel and results summary in later M7.5 PRs. It sets the **dark token values exactly** (the token test compares them), so the dark contrast table above applies to text on it in both themes. Its background is a radial gradient between two extra stops:
-
-| Token | Value | Checked against |
+| Token | Value | Use |
 |---|---|---|
-| `night-a` | `#2c231d` | `ink`, `muted`, `accent` ≥ 4.5:1, `focus` ≥ 3:1 |
-| `night-b` | `#120e0b` | the same |
+| `bg`, `surface` | `#ffffff` | Page and cards |
+| `sunken` | `#f2f0ec` | Tiles, panels, editorial bands |
+| `ink`, `accent`, `focus` | `#151413` | Text, solid buttons, links, focus ring (2 px, 3 px offset) |
+| `muted` | `#6b6862` | Secondary text, control borders |
+| `line` | `#e3e0da` | 1px rules (decorative) |
+| `on-ink` | `#ffffff` | Text on ink |
+| `gold-a`, `gold-b` | `#c9c4ba`, `#e3e0da` | Neutral hairline gradients (decorative; the names are from the old design) |
+| `skin` | `#c08a67` | The user's sampled tone |
 
-## Shape, depth and motion tokens (M7.5, D-043)
+Also: `--tm-depth-*` (six depths, named like the app's labels), `--tm-metal-<id>-light/mid/dark` (ring gradients), `--tm-space-a`…`g` (4, 8, 16, 24, 40, 64, 104 px) and `--tm-gutter`.
 
-One system for every page, defined in `globals.css` (`--tm-*`) and exposed to Tailwind. The motion values also live in `src/components/motion/config.ts` for Motion; a unit test keeps the two equal.
+`tests/unit/design/tokens.test.ts` parses `globals.css` and fails if a text or control pair drops under WCAG 2.2 AA, on the page or on the night surface. Decorative tokens are not checked; never use them for text or as the only boundary of a control.
 
-| Token | Value | Tailwind | Use |
-|---|---|---|---|
-| `radius` | 16 px | `rounded-card` | Cards, panels, frames, the night surfaces, dialogs, the phone menu |
-| `radius-sm` | 10 px | `rounded-control` | Buttons, inputs, quiz answers, share options, small rows inside a card |
-| (full) | 9999 px | `rounded-full` | Chips, swatches, the language pill, icon buttons |
-| `shadow-card` | soft ink-tinted drop (light) · `none` (dark) | `shadow-card` | Resting cards (`tm-card`, gold cards, the upload and camera panels) |
-| `shadow-raised` | deeper drop (light) · a dark drop (dark) | `shadow-raised` | The landing scan panel, menus, the theme panel, dialogs, a hovered primary button |
-| `dur-fast` | 200 ms | `duration-200` | Colour changes, hover lifts |
-| `dur-base` | 450 ms | | Reveals, re-plating pieces, list reordering |
-| `dur-slow` | 900 ms | | Fills, dials, region fade-ins |
-| `ease-out` | `cubic-bezier(0.22, 1, 0.36, 1)` | `ease-out` | Everything that settles |
-| `ease-spring` | `cubic-bezier(0.34, 1.4, 0.64, 1)` | `ease-spring` | Small lifts (a ring rising, a chip on hover) |
+### Night surface
 
-Staggers: 70 ms between items, 120 ms between sections (`STAGGER_S`). In the dark theme cards have no shadow (it would read as a glow); their `line` border and surface colour carry the edge.
+`.tm-night` makes an ink section (the scan panel and results summary) with its own tokens: white text, `#b8b4ac` secondary text.
 
-- **`tm-card`** (utility): `surface` fill, 1 px `line` border, card radius, resting shadow. The standard card everywhere (how it works, privacy points, the light table).
-- **`tm-range`** (utility): a native range input with a 10 px colour track (`--track`) and a 26 px `surface` thumb with a 2 px `ink` ring.
+## Shape, depth and motion tokens
+
+| Token | Value |
+|---|---|
+| `radius`, `radius-sm` | 0 |
+| `shadow-card`, `shadow-raised` | none (`0 0 #0000`); rings and gems carry their own inside the SVG |
+| `dur-fast` / `base` / `ui` / `slow` / `hero` | 200 / 450 / 600 / 900 / 1200 ms |
+| `ease-out` | `cubic-bezier(0.16, 1, 0.3, 1)` |
+| `ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` |
+| `ease-spring` | `cubic-bezier(0.34, 1.4, 0.64, 1)` |
+
+Motion values are mirrored in `src/components/motion/config.ts` (tested).
 
 ## Typography
 
-- **Display: Cormorant Garamond** (variable, normal + italic) for headings, the result label and large numbers. **24 px and up only**: its hairline strokes get too thin below that. Italic + `accent` marks emphasis ("*that love your skin*").
-- **Body: Jost** (variable) for everything else: text, buttons, labels.
-- Eyebrows and labels: the `eyebrow` utility (12 px, weight 500, 0.22 em tracking, uppercase), usually in `accent`.
-- Both fonts load through `next/font/google` (`src/app/fonts.ts`): downloaded at build time and served from our own domain, so no request reaches Google. The `latin` subset includes Albanian ç and ë.
-
-| Role | Size | Font |
-|---|---|---|
-| Landing h1 | `clamp(44px, 7vw, 88px)`, line height 1 | Display |
-| Section h2 | `clamp(32px, 4vw, 48px)` | Display |
-| Card / step h3 | 26 px, weight 500 | Display |
-| Lede | 18 px | Body, `muted` |
-| Body | 15–16 px | Body |
-| Small print, hints | 13 px | Body, `muted` |
+- **Libre Caslon Text** (400 and italic) for headlines, names and numbers: the `display-hero`, `display-page`, `display-headline` and `display-section` utilities.
+- **Hanken Grotesk** (400, 500, 600) for body text, UI and labels.
+- Caps labels: the `eyebrow` utility (12 px, weight 500, 0.13 em, uppercase).
+- Both load through `next/font/google` (`src/app/fonts.ts`), self-hosted at build time. The `latin` subset includes Albanian ç and ë.
 
 ## Layout
 
@@ -312,11 +270,11 @@ Calm by default (D-038), more tactile since M7.5 (D-043): content fades in while
 - No photos of faces or people anywhere in the UI except the user's own photo preview. **One exception (owners, 2026-12-02, D-043):** the landing face card's abstract mannequin from prototype A, kept exactly as the owners chose it (eyes closed, no identity, no realistic features; painted in one illustrative skin tone from the light table's colour model, never a person's colour). The light table's surface uses the same illustrative model (`src/lib/landing`). (`HeroArt.tsx`, rings on an arch, was removed in M7.5, and the landing has no ring artwork.)
 - Metal gradients for illustrations live in `src/components/brand/metals.ts`. Recommendation swatches come from `src/data/metals.json` (and gemstones from `gemstones.json`), never from the illustration colours. On the results page a translucent white/black sheen or facet overlay is drawn on top of the data colour (`Swatches.tsx`), identical in both themes; the data colour itself is never changed.
 - The skin swatch is the user's sampled colour converted back with `labToSrgb` (SPEC §6.4) and is always labelled approximate.
-- Logo: two interlocking rings, skin (ink) meets metal (gold). `Logo.tsx` in the header, `src/app/icon.svg` as the favicon (adapts to dark browser UI), `src/app/apple-icon.png` (180 px, from `scripts/render-apple-icon.ts`).
+- Logo: two interlocking rings, skin (ink) meets metal (gold). `Logo.tsx` in the header, `src/app/icon.svg` as the favicon `src/app/apple-icon.png` (180 px, from `scripts/render-apple-icon.ts`).
 
 ## Theme
 
-Light by default, dark when the system prefers it. The header's theme button (sun / moon / monitor icon for the current choice) opens a gold-card panel with Light, Dark and System; an explicit choice wins over the system and is remembered (D-037). Never hard-code colours in components: use the tokens, so both themes and the forced variants work.
+Light only (D-048). Never hard-code colours in components: use the tokens.
 
 ## History
 

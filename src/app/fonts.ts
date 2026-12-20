@@ -1,20 +1,23 @@
 /**
- * Fonts (D-034): Cormorant Garamond for display (24px and up only; its fine strokes get too thin
- * below that) and Jost for body text and UI. Both are variable fonts under the SIL Open Font
- * Licence. next/font downloads them at build time and serves them from our own domain, so the
- * browser never contacts Google (SPEC §2 privacy). The `latin` subset covers Albanian ç and ë.
+ * Fonts (docs/DESIGN.md): Libre Caslon Text for headlines, names and numbers
+ * (400 and italic only; it has no medium weight) and Hanken Grotesk for body text, UI and caps
+ * labels. Both are under the SIL Open Font Licence. next/font downloads them at build time and
+ * serves them from our own domain, so the browser never contacts Google (SPEC §2 privacy). The
+ * `latin` subset covers Albanian ç and ë.
  */
-import { Cormorant_Garamond, Jost } from "next/font/google";
+import { Hanken_Grotesk, Libre_Caslon_Text } from "next/font/google";
 
-export const displayFont = Cormorant_Garamond({
+export const displayFont = Libre_Caslon_Text({
   subsets: ["latin"],
+  weight: "400",
   style: ["normal", "italic"],
   display: "swap",
-  variable: "--font-cormorant",
+  variable: "--font-caslon",
 });
 
-export const bodyFont = Jost({
+export const bodyFont = Hanken_Grotesk({
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
   display: "swap",
-  variable: "--font-jost",
+  variable: "--font-hanken",
 });

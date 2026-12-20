@@ -8,7 +8,6 @@ import { expect, test, type Page, type Request } from "@playwright/test";
 import { MODEL_PATHS } from "../../src/lib/models/paths";
 import { CALIBRATE_TITLE, calibrationPhoto, tapPhoto } from "./support/flow";
 import * as photos from "./support/photos";
-import { useDarkScheme } from "./support/theme";
 import { ANALYSIS_DONE_TIMEOUT_MS } from "./support/timeouts";
 
 /** For every check that waits for an analysis to finish (model load + detection). */
@@ -203,8 +202,6 @@ test.describe("quality report", () => {
     await expect(
       page.getByText("Move closer, so your face fills more of the frame."),
     ).toBeVisible();
-    await axe(page);
-    await useDarkScheme(page);
     await axe(page);
 
     await button(page, "Analyse anyway").click();

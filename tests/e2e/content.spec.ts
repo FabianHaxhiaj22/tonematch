@@ -55,15 +55,11 @@ const openAllDetails = (page: Page) =>
 
 for (const p of PAGES) {
   test.describe(p.path, () => {
-    test("has no axe violations in light, dark and Albanian", async ({ page }) => {
-      await page.emulateMedia({ colorScheme: "light" });
+    test("has no axe violations in English and Albanian", async ({ page }) => {
       await page.goto(p.path);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(p.h1);
       await expect(page).toHaveTitle(p.title);
       await openAllDetails(page);
-      await axe(page);
-
-      await page.emulateMedia({ colorScheme: "dark" });
       await axe(page);
 
       await toAlbanian(page);
@@ -191,12 +187,9 @@ test.describe("phone menu", () => {
     await expect(button).toHaveAttribute("aria-expanded", "false");
   });
 
-  test("the open menu has no axe violations, in light and dark", async ({ page }) => {
-    await page.emulateMedia({ colorScheme: "light" });
+  test("the open menu has no axe violations", async ({ page }) => {
     await page.goto("/about");
     await page.getByRole("button", { name: "Menu" }).click();
-    await axe(page);
-    await page.emulateMedia({ colorScheme: "dark" });
     await axe(page);
   });
 

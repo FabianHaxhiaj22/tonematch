@@ -11,3 +11,16 @@ test("home page loads and is accessible", async ({ page }) => {
     .analyze();
   expect(results.violations).toEqual([]);
 });
+
+test("light only, with the design's fonts, even when the system prefers dark", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  const styles = await page.evaluate(() => ({
+    bg: getComputedStyle(document.body).backgroundColor,
+    body: getComputedStyle(document.body).fontFamily,
+    h1: getComputedStyle(document.querySelector("h1")!).fontFamily,
+  }));
+  expect(styles.bg).toBe("rgb(255, 255, 255)");
+  expect(styles.body).toContain("Hanken");
+  expect(styles.h1).toContain("Caslon");
+});

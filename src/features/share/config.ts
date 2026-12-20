@@ -6,7 +6,7 @@
  * CSS variables holding the font families that next/font sets on <html> (src/app/fonts.ts).
  * Read at draw time, so the canvas uses the same self-hosted fonts as the page.
  */
-export const FONT_VARIABLES = { display: "--font-cormorant", body: "--font-jost" } as const;
+export const FONT_VARIABLES = { display: "--font-caslon", body: "--font-hanken" } as const;
 
 /** Used if a variable is missing (it never is on the real page; tests run without fonts). */
 export const FONT_FALLBACKS = { display: "serif", body: "sans-serif" } as const;
@@ -16,7 +16,7 @@ export const FONT_FALLBACKS = { display: "serif", body: "sans-serif" } as const;
  * (`document.fonts.load` only fetches the faces it is asked for).
  */
 export const FONT_FACES = {
-  display: ["400 48px", "500 48px", "italic 400 48px"],
+  display: ["400 48px", "italic 400 48px"],
   body: ["400 24px", "500 24px"],
 } as const;
 

@@ -90,8 +90,8 @@ test("the try-on board compares up to three pieces on the skin colour", async ({
   await axe(page);
 });
 
-test("dark theme and Albanian pass axe; no horizontal scroll at 360 px", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+test("English and Albanian pass axe; no horizontal scroll at 360 px", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto("/analyze");
   await expect(page.getByTestId("guess-card")).toBeVisible();

@@ -427,6 +427,12 @@ The owners' request (2026-12-01): the app felt static, so M7.5 gives it a strong
 - **Later candidates, not in M7.5** (SPEC §14): the AI stylist note (`claude-haiku-5-5`, numbers only, opt-in, rate-limited Vercel route, about $2–3 per 10,000 notes at 2026-12-01 prices) and AR earring try-on (on device, labelled as a preview). Plans and costs: `PLAN-optional-features.md` beside the prototypes.
 - **Alternatives considered:** one prototype unchanged (each had a weak screen); Motion `layout` animations for the ranking (needs the larger `domMax` feature set; a 20-line FLIP with WAAPI does it); running `recommend()` in the browser on the landing (would ship Zod and all data files to the first page); naming the six-metal neutral result in the sentence (too long, and it reads like a list, not advice).
 
+### D-048 · 2026-12-20 · Redesign: white, ink, square corners, one light theme
+- **Decision:** The redesign (see `docs/DESIGN.md`) replaces "Atelier" (D-034). Milestone 1 swaps the tokens (colours, depth scale, metal stops, spacing, radius 0, no UI shadows, easings and durations) and the fonts (Libre Caslon Text, Hanken Grotesk), and removes the Light / Dark / System switch (D-037). The `.tm-night` surfaces stay, now flat ink, until their pages are rebuilt. The work starts from `main`; the unmerged layout-system branch is not used.
+- **Why:** Approved by Fabian on 2026-12-20. The design has no dark colours, and the owner chose removing the theme over inventing them. Existing token names are kept, so pages recolour without class changes.
+- **Alternatives:** keep a dark theme with new, unapproved colours; build on `feat/m75-layout-system`.
+- **Notes:** `copper-brass` uses the design's copper stops (the design lists copper and brass separately; the app has one id). `mixed-metals` has no stops of its own. Libre Caslon Text has no weight 500, so headings and the share card draw it at 400. D-047 belongs to the layout-system branch.
+
 ---
 
 ### D-044 · 2026-12-12 · M7.5 PR 4 widened: sample demo, guess, try-on board, About pipeline, FAQ

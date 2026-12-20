@@ -225,7 +225,7 @@ export function ResultsView({
                       >
                         <span
                           aria-hidden="true"
-                          className="pointer-events-none absolute -top-8 left-1/2 h-40 w-44 -translate-x-1/2 bg-[radial-gradient(50%_55%_at_50%_45%,rgb(255_244_214/0.16),transparent_70%)] dark:bg-[radial-gradient(50%_55%_at_50%_45%,rgb(255_244_214/0.12),transparent_70%)]"
+                          className="pointer-events-none absolute -top-8 left-1/2 h-40 w-44 -translate-x-1/2 bg-[radial-gradient(50%_55%_at_50%_45%,rgb(255_244_214/0.16),transparent_70%)]"
                         />
                         <Reveal index={ti * 2 + i} stagger={STAGGER_S.item}>
                           <MetalSphere

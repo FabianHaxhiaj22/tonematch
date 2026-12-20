@@ -1,110 +1,96 @@
 @import "tailwindcss";
 /* Static design prototypes are not app code: keep their class names out of the CSS build. */
 @source not "../../docs/design";
+@source not "../../docs/redesign";
 
 /*
- * Design tokens: direction "Atelier" (D-034, docs/DESIGN.md). Ivory paper, ink, champagne gold.
+ * Design tokens: docs/DESIGN.md. White paper, ink as the only accent, square
+ * corners, no UI shadows; the jewellery and the skin are the only colour. One light theme.
  *
  * Every colour pair used for text or controls is checked against WCAG 2.2 AA by
- * tests/unit/design/tokens.test.ts, which parses the blocks below. Keep each token on its own
- * line as `--tm-<name>: #rrggbb;`.
- *
- * Theme (D-037): light by default; dark when the system prefers it, unless the user forced light;
- * and dark whenever the user forced dark. A forced choice is `<html data-theme="light|dark">`,
- * set before the first paint by THEME_INIT_SCRIPT (src/lib/theme). The two dark blocks must stay
- * identical (the token test checks).
+ * tests/unit/design/tokens.test.ts, which parses this block and `.tm-night`. Keep each token on
+ * its own line as `--tm-<name>: #rrggbb;`.
  */
 :root {
   color-scheme: light;
-  /* Page background (ivory paper). */
-  --tm-bg: #f8f4ee;
-  /* Cards and raised panels. */
-  --tm-surface: #fffdf9;
-  /* Bands and recessed sections. */
-  --tm-sunken: #efe8dd;
-  /* Main text and the primary button fill. */
-  --tm-ink: #1e1a17;
+  /* Page background ("paper"). */
+  --tm-bg: #ffffff;
+  /* Cards and panels on the page. */
+  --tm-surface: #ffffff;
+  /* Tiles, panels and editorial bands ("stone"). */
+  --tm-sunken: #f2f0ec;
+  /* Main text, solid buttons, dark sections. */
+  --tm-ink: #151413;
   /* Secondary text and control borders. */
-  --tm-muted: #5f554c;
-  /* Hairlines and dividers (decorative, no contrast requirement). */
-  --tm-line: #dccfbd;
-  /* Accent text, links and active states (deep champagne gold). */
-  --tm-accent: #7e5f26;
+  --tm-muted: #6b6862;
+  /* 1px rules ("hair"; decorative, no contrast requirement). */
+  --tm-line: #e3e0da;
+  /* Links and active states. Ink: black is the only accent. */
+  --tm-accent: #151413;
   /* Text on an ink-filled button. */
-  --tm-on-ink: #f8f4ee;
+  --tm-on-ink: #ffffff;
   /* Keyboard focus ring. */
-  --tm-focus: #7e5f26;
-  /* Metallic hairline gradient stops (decorative only). */
-  --tm-gold-a: #b8924a;
-  --tm-gold-b: #ecd9a8;
+  --tm-focus: #151413;
+  /* Neutral hairline gradient stops (decorative only). */
+  --tm-gold-a: #c9c4ba;
+  --tm-gold-b: #e3e0da;
+  /* The user's sampled skin tone; the result page overrides it with real data. */
+  --tm-skin: #c08a67;
 
-  /* Shape, depth and motion tokens (M7.5, D-043, docs/DESIGN.md). Not colours, so the contrast
-     test ignores them; the motion values must match src/components/motion/config.ts (tested). */
-  /* Cards, panels, frames and the night surfaces. */
-  --tm-radius: 16px;
-  /* Buttons, inputs, quiz answers and small rows inside a card. */
-  --tm-radius-sm: 10px;
-  /* Resting cards (light theme only: in dark a shadow reads as a glow, borders carry the edge). */
-  --tm-shadow-card: 0 1px 2px rgb(30 26 23 / 5%), 0 18px 40px -28px rgb(30 26 23 / 35%);
-  /* Raised: the hero scan panel, open menus and panels, dialogs, a hovered button. */
-  --tm-shadow-raised: 0 2px 6px rgb(30 26 23 / 6%), 0 40px 80px -40px rgb(30 26 23 / 55%);
-  /* Durations: colour and hover changes · reveals · fills, dials and the re-plate sweep. */
+  /* Depth scale, named like the app's six depth labels. */
+  --tm-depth-very-light: #f3d7c2;
+  --tm-depth-light: #e3b796;
+  --tm-depth-medium: #c08a67;
+  --tm-depth-tan: #a06b4a;
+  --tm-depth-deep: #7a4a30;
+  --tm-depth-very-deep: #4a2c1c;
+
+  /* Ring gradient stops per metal id (src/data/metals.json). "mixed-metals" combines two. */
+  --tm-metal-yellow-gold-light: #fff1c4;
+  --tm-metal-yellow-gold-mid: #d9b160;
+  --tm-metal-yellow-gold-dark: #7e5c22;
+  --tm-metal-rose-gold-light: #ffe3d8;
+  --tm-metal-rose-gold-mid: #d69a84;
+  --tm-metal-rose-gold-dark: #8a4f3e;
+  --tm-metal-copper-brass-light: #ffd2b6;
+  --tm-metal-copper-brass-mid: #bd7449;
+  --tm-metal-copper-brass-dark: #5e2e16;
+  --tm-metal-white-gold-light: #ffffff;
+  --tm-metal-white-gold-mid: #d9d6cc;
+  --tm-metal-white-gold-dark: #8c887d;
+  --tm-metal-silver-light: #ffffff;
+  --tm-metal-silver-mid: #c2c6ca;
+  --tm-metal-silver-dark: #6a6e73;
+  --tm-metal-platinum-light: #ffffff;
+  --tm-metal-platinum-mid: #d2d2ce;
+  --tm-metal-platinum-dark: #7a7a76;
+
+  /* Spacing scale and the page gutter. */
+  --tm-space-a: 4px;
+  --tm-space-b: 8px;
+  --tm-space-c: 16px;
+  --tm-space-d: 24px;
+  --tm-space-e: 40px;
+  --tm-space-f: 64px;
+  --tm-space-g: 104px;
+  --tm-gutter: clamp(16px, 4.5vw, 64px);
+
+  /* Shape and depth: square corners, no UI shadows. The motion values must match
+     src/components/motion/config.ts (tested). */
+  --tm-radius: 0px;
+  --tm-radius-sm: 0px;
+  --tm-shadow-card: 0 0 #0000;
+  --tm-shadow-raised: 0 0 #0000;
+  /* Durations: colour · button and link fills · UI · reveals · hero lines and count-ups. */
   --tm-dur-fast: 200ms;
   --tm-dur-base: 450ms;
+  --tm-dur-ui: 600ms;
   --tm-dur-slow: 900ms;
-  /* Ease-out (fast start, soft landing) and a gentle overshoot for small lifts. */
-  --tm-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --tm-dur-hero: 1200ms;
+  /* "out" for nearly everything, "inout" for the page curtain, a small overshoot for lifts. */
+  --tm-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --tm-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --tm-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
-}
-
-/* Dark: the system prefers it and the user hasn't forced light. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --tm-bg: #151210;
-    --tm-surface: #1e1a17;
-    --tm-sunken: #110e0c;
-    --tm-ink: #f3ece2;
-    --tm-muted: #b9ac9c;
-    --tm-line: #3a322b;
-    --tm-accent: #d4b172;
-    --tm-on-ink: #151210;
-    --tm-focus: #d4b172;
-    --tm-gold-a: #8c6e37;
-    --tm-gold-b: #d9bc80;
-    --tm-shadow-card: none;
-    --tm-shadow-raised: 0 40px 80px -40px rgb(0 0 0 / 70%);
-  }
-}
-
-/* Dark: the user chose it (same values as above). */
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --tm-bg: #151210;
-  --tm-surface: #1e1a17;
-  --tm-sunken: #110e0c;
-  --tm-ink: #f3ece2;
-  --tm-muted: #b9ac9c;
-  --tm-line: #3a322b;
-  --tm-accent: #d4b172;
-  --tm-on-ink: #151210;
-  --tm-focus: #d4b172;
-  --tm-gold-a: #8c6e37;
-  --tm-gold-b: #d9bc80;
-  --tm-shadow-card: none;
-  --tm-shadow-raised: 0 40px 80px -40px rgb(0 0 0 / 70%);
-}
-
-/* Tailwind's `dark:` variant follows the same rule as the tokens. */
-@custom-variant dark {
-  @media (prefers-color-scheme: dark) {
-    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
-      @slot;
-    }
-  }
-  &:where(:root[data-theme="dark"], :root[data-theme="dark"] *) {
-    @slot;
-  }
 }
 
 @theme inline {
@@ -119,10 +105,11 @@
   --color-focus: var(--tm-focus);
   --color-gold-a: var(--tm-gold-a);
   --color-gold-b: var(--tm-gold-b);
+  --color-skin: var(--tm-skin);
 
   /* Fonts come from next/font (src/app/fonts.ts), self-hosted at build time. */
-  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
-  --font-sans: var(--font-jost), "Jost", system-ui, sans-serif;
+  --font-display: var(--font-caslon), "Libre Caslon Text", Georgia, serif;
+  --font-sans: var(--font-hanken), "Hanken Grotesk", system-ui, sans-serif;
 
   /* Radius (M7.5): rounded-card for cards and panels, rounded-control for buttons and inputs;
      chips, swatches and the language pill use rounded-full. */
@@ -133,37 +120,36 @@
   --shadow-card: var(--tm-shadow-card);
   --shadow-raised: var(--tm-shadow-raised);
 
-  /* Motion: duration-fast / base / slow, ease-out / ease-spring. */
+  /* Motion: ease-out / ease-in-out / ease-spring. */
   --ease-out: var(--tm-ease-out);
+  --ease-in-out: var(--tm-ease-in-out);
   --ease-spring: var(--tm-ease-spring);
 }
 
 /*
- * Night surface (M7.5): the landing scan, and later the analysis panel and the results summary.
- * It reuses the dark token values exactly (tested), so the dark contrast table covers text on it
- * in both themes; --tm-night-a / -b are its gradient ends, also contrast-tested.
+ * Night surface: ink sections (the scan panel and the results summary). Its tokens are
+ * contrast-tested like the page's; --tm-night-a / -b are the background's gradient ends.
  */
 .tm-night {
   color-scheme: dark;
-  --tm-bg: #151210;
-  --tm-surface: #1e1a17;
-  --tm-sunken: #110e0c;
-  --tm-ink: #f3ece2;
-  --tm-muted: #b9ac9c;
-  --tm-line: #3a322b;
-  --tm-accent: #d4b172;
-  --tm-on-ink: #151210;
-  --tm-focus: #d4b172;
-  --tm-gold-a: #8c6e37;
-  --tm-gold-b: #d9bc80;
-  --tm-night-a: #2c231d;
-  --tm-night-b: #120e0b;
-  --tm-shadow-card: none;
+  --tm-bg: #151413;
+  --tm-surface: #1f1d1b;
+  --tm-sunken: #0f0e0d;
+  --tm-ink: #ffffff;
+  --tm-muted: #b8b4ac;
+  --tm-line: #3a3733;
+  --tm-accent: #ffffff;
+  --tm-on-ink: #151413;
+  --tm-focus: #ffffff;
+  --tm-gold-a: #5c5851;
+  --tm-gold-b: #8a857c;
+  --tm-night-a: #151413;
+  --tm-night-b: #151413;
   color: var(--tm-ink);
-  background: radial-gradient(120% 90% at 50% 0%, var(--tm-night-a), var(--tm-night-b) 70%);
+  background: linear-gradient(var(--tm-night-a), var(--tm-night-b));
 }
 
-/* Metallic gold hairline that fades out at both ends (section dividers). */
+/* Hairline that fades out at both ends (section dividers). */
 @utility gold-rule {
   height: 1px;
   border: 0;
@@ -185,7 +171,7 @@
   box-shadow: var(--tm-shadow-card);
 }
 
-/* Ivory card with a fine metallic-gold border: surface on the padding box, gold on the border. */
+/* Card with a gradient hairline border: surface on the padding box, gradient on the border. */
 @utility gold-card {
   border: 1px solid transparent;
   border-radius: var(--radius-card);
@@ -248,12 +234,37 @@
   }
 }
 
-/* Small tracked capitals for eyebrows and labels. */
+/* Caps label: eyebrows and small labels. */
 @utility eyebrow {
   font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
+}
+
+/* Serif display sizes: hero, page title, headline, section title (design-direction.md). */
+@utility display-hero {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 7.6vw, 7.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+}
+@utility display-page {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 5.6vw, 5.75rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+@utility display-headline {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 4.6vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+}
+@utility display-section {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.2vw, 2.75rem);
+  line-height: 1.1;
 }
 
 @layer base {
@@ -265,6 +276,7 @@
     background: var(--tm-bg);
     color: var(--tm-ink);
     font-family: var(--font-sans);
+    line-height: 1.55;
   }
 
   /* One visible focus style everywhere (WCAG 2.2 AA: focus visible, ≥ 3:1 against the page). */

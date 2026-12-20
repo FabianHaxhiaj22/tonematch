@@ -1,8 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <!-- ToneMatch mark (D-034): skin ring (ink) meets metal ring (gold). Same drawing as Logo.tsx. -->
   <style>
-    .skin { stroke: #1e1a17; }
-    @media (prefers-color-scheme: dark) { .skin { stroke: #f3ece2; } }
+    .skin { stroke: #151413; }
   </style>
   <defs>
     <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">

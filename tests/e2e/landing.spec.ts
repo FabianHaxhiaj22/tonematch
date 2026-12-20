@@ -23,14 +23,11 @@ const picker = (page: Page, label = "Choose a photo") =>
 const photoError = (page: Page) => page.getByRole("main").getByRole("alert");
 
 test.describe("landing page", () => {
-  test("has no axe violations in light mode, dark mode and Albanian", async ({ page }) => {
+  test("has no axe violations in English and Albanian", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "Find the metals that love your skin",
     );
-    await axe(page);
-
-    await page.emulateMedia({ colorScheme: "dark" });
     await axe(page);
 
     await page.getByRole("button", { name: /Shqip/ }).click();

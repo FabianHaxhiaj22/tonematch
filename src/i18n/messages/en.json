@@ -397,12 +397,6 @@
       "guide": "Guide",
       "faq": "FAQ",
       "contact": "Contact"
-    },
-    "theme": {
-      "label": "Theme",
-      "light": "Light",
-      "dark": "Dark",
-      "system": "System"
     }
   },
   "landing": {
