@@ -609,13 +609,13 @@
       "result": "Tani fleta duket e bardhë neutrale, dhe ngjyra e lëkurës sate korrigjohet në të njëjtën mënyrë.",
       "use": "Përdor këto ngjyra",
       "skip": "Anashkalo: s'ka fletë në foto",
-      "undo": "Anulo, s'desha ta prek",
+      "undo": "Anulo, e preka pa dashje",
       "errors": {
         "dark": "Ajo pikë është shumë e errët për t'u përdorur si e bardhë. Prek një pjesë më të ndritshme të fletës.",
         "clipped": "Ajo pikë është aq e ndritshme sa ngjyra e saj humbet. Prek një pjesë të fletës pa shkëlqim.",
         "notPaper": "Ajo pikë nuk duket si fletë e bardhë. Prek vetë fletën.",
         "onFace": "Aty është fytyra jote. Prek fletën e bardhë.",
-        "background": "Kjo duket si muri ose sfondi pas teje. Prek vetë fletën e letrës.",
+        "background": "Kjo duket si muri ose sfondi pas teje. Prek vetë fletën e bardhë.",
         "failed": "Nuk e kontrolluam dot atë pikë. Provo sërish, ose anashkaloje këtë hap."
       }
     },

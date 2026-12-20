@@ -7,7 +7,7 @@
 **Merged into `main`:**
 - **#62** `chore: turn off the Next.js agent upgrade workflow`: `experimental.agentUpgrade: false` (D-045). `next dev` now removes the "upgrade reminders" block from AGENTS.md instead of re-adding it. If AGENTS.md shows as modified on an old branch, `git restore AGENTS.md` and merge `main`.
 - **#63** `docs: layout system and prototype…`: DESIGN.md "Layout system" (approved, with the owners' five decisions), `layout.html`, this plan, and D-044's AI-generated sample face.
-- **#64** (PR 1) `fix: keep Skip in place on the white-paper step and refuse the wall`: fixed Skip, separate disabled Use, Undo, the new calibrated line, solid disabled buttons, and the `BACKGROUND` refusal (`src/lib/analysis/paperRegion.ts`, D-046). The four new or changed sq strings are `needs-native-review` (table in the PR).
+- **#64** (PR 1) `fix: keep Skip in place on the white-paper step and refuse the wall`: fixed Skip, separate disabled Use, Undo, the new calibrated line, solid disabled buttons, and the `BACKGROUND` refusal (`src/lib/analysis/paperRegion.ts`, D-046). Its five changed sq keys were reviewed by the owners on 2026-12-20 (two rewritten).
 
 **Next: PR 2, `feat/m75-layout-system`**, then 3, 4, 5, 6 in the order of the table below. Start each from `main`, read DESIGN.md "Layout system" and open `layout.html` for the page in question; the prototype is the reference for spacing, spans and motion. The owners' decisions are listed further down: no "Your answers" screen (PR 5), 17 px root font from 1920 px (PR 2), the result hero fading into the page (PR 6), and the scan at 7.4 s the first time in a tab, about 3 s after that, remembered in memory only (PR 4). D-047 records the layout system and the transition approach when PR 2 lands. SPEC §13 and §14 get updated in PR 2.
 
@@ -57,13 +57,14 @@ PRs 1 and 2 can start at once and in parallel; 3–6 build on 2. If the owners p
 
 | Key (proposed) | en | sq draft |
 |---|---|---|
-| `analyze.calibrate.skip` (changed) | Skip: no paper in my photo | Anashkalo: s'ka fletë në foto |
-| `analyze.calibrate.undo` | Undo, I didn't mean to tap | Anulo, s'desha ta prek |
+| `analyze.calibrate.skip` (changed) | Skip: no paper in my photo | Anashkalo: s'ka fletë në foto (reviewed, #64) |
+| `analyze.calibrate.undo` | Undo, I didn't mean to tap | Anulo, e preka pa dashje (reviewed, #64) |
+| `analyze.calibrate.errors.background` | That looks like the wall or background behind you. Tap the sheet of paper itself. | Kjo duket si muri ose sfondi pas teje. Prek vetë fletën e bardhë. (reviewed, #64) |
 | `analyze.calibrate.badge` | Optional step | Hap opsional |
 | `analyze.calibrate.question` | Is there white paper in your photo? | A ka një fletë të bardhë në foton tënde? |
 | `analyze.calibrate.tapHint` | Tap the white paper | Prek fletën e bardhë |
 | `analyze.calibrate.soFar` | Your reading so far | Leximi deri tani |
-| `results.confidence.calibrated` (changed) | Colours corrected with the white paper you tapped. | Ngjyrat u korrigjuan me fletën e bardhë që preke. |
+| `results.confidence.calibrated` (changed) | Colours corrected with the white paper you tapped. | Ngjyrat u korrigjuan me fletën e bardhë që preke. (reviewed, #64; also `analyze.done.calibrated`) |
 | `results.tiers.*.line` | Wear these closest to your face. · Easy to mix in, on your hands or as accents. · Can look flat next to your skin; better away from the face. | (to draft with the owners) |
 | `quiz.pearls.label` | Question {n}: {name}, answered: {answer} | Pyetja {n}: {name}, përgjigjja: {answer} |
 | `landing.sample.label` (4c) | AI-generated sample face | Shembull: fytyrë e krijuar me AI (reviewed) |
