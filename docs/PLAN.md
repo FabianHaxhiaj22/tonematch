@@ -24,8 +24,18 @@ Each PR is based on the one before it. Merge them in order.
 | Security | `/security-review` | The review has run on the whole app and every finding is fixed, or recorded with the reason it isn't. | [SPEC §12](SPEC.md#12-security-privacy--legal) |
 | M9 | v1.0.0 | `pnpm content:check --strict` passes, all sq strings are reviewed, privacy text is reviewed by someone qualified, real-phone and HEIC tests are done, and v1.0.0 is tagged. | [M9 release checklist](SPEC.md#14-build-plan-phases--milestones) |
 
+## Optional / later
+
+Not needed for v1.0.0.
+
+- next-intl locale routing: [SPEC §4](SPEC.md#4-tech-stack--versions). SPEC §14 still puts i18n in M8, so SPEC needs updating to match.
+- AI stylist note: [SPEC §14, later candidates](SPEC.md#14-build-plan-phases--milestones)
+- AR try-on: [SPEC §14, later candidates](SPEC.md#14-build-plan-phases--milestones), [plan and costs](design/m75/PLAN-optional-features.md)
+- AWS showcase: [SPEC §10, option B](SPEC.md#10-deployment)
+
 ## Shipping rules (`/ship-milestone` in this repo)
 
-1. Work on a branch (`feat/`, `fix/`, `chore/`, `docs/`). Never push to `main`.
-2. Run lint, typecheck, unit tests, build and e2e before pushing.
-3. Squash-merge with a Conventional Commit title and the co-author trailer.
+- A PR that changes UI, Albanian strings or privacy text stops **before merging** until the owners approve the screenshots and the Albanian table. SPEC §14 also asks for both before an M7.5 PR is opened.
+- Every commit and squash-merge ends with the other author's `Co-authored-by:` trailer; bot PRs get both ([SPEC §9.3](SPEC.md#93-commits-conventional-commits-enforced-by-commitlint)). No AI attribution anywhere.
+- Squash-merge only. These rules override the skill's "merge commit" and "no Co-Authored-By" steps.
+- Run `/session-handoff` before `/clear`.
