@@ -91,9 +91,149 @@ Staggers: 70 ms between items, 120 ms between sections (`STAGGER_S`). In the dar
 
 ## Layout
 
-- Content width 1200 px (`CONTAINER` in `src/components/layout/container.ts`), side gutters **16 px on phones**, 48 px from 768 px. Single-task pages (photo step, quiz) use `CONTAINER_NARROW` (768 px).
-- No horizontal scrolling at 360 px (e2e-tested).
-- Sections are separated by `line` hairlines or a full-width `sunken` band; the `gold-rule` utility is for the few places that deserve a metallic divider.
+**Today (until the design pass ships):** content width 1200 px (`CONTAINER` in `src/components/layout/container.ts`), side gutters **16 px on phones**, 48 px from 768 px. Single-task pages (photo step, quiz) use `CONTAINER_NARROW` (768 px). No horizontal scrolling at 360 px (e2e-tested). Sections are separated by `line` hairlines or a full-width `sunken` band; the `gold-rule` utility is for the few places that deserve a metallic divider.
+
+## Layout system (M7.5 design pass, proposal 2026-12-20)
+
+> **Status: approved by the owners on 2026-12-20** (decisions below), built in the PRs listed in `docs/design/m75/LAYOUT-PLAN.md`. Prototype: `docs/design/m75/layout.html` (every page at 1440 and 390 px, plus 2560; light and dark; reduced motion; the scan and the phase transitions play). Until a PR ships its part, the app still follows "Layout" above and the component text further down; each PR rewrites the component text it changes.
+
+**Owners' decisions (2026-12-20):**
+1. **No "Your answers" screen.** Refine goes from question 4 straight to the result ("See my result"); answers stay editable through the clickable pearls.
+2. **Larger type from 1920 px, moderately:** the root font size becomes 17 px (106.25%) there, so all rem-based type and controls grow by about 6%; nothing else scales.
+3. **Result hero fades into the page** (full-bleed night band with the eased fade, both themes).
+4. **Scan length:** the full 7.4 s the first time in a tab, about 3 s on later scans in the same tab (another photo, Start again); "Skip animation" is always there. "First time" is remembered **in memory only** (the flow store), never in `sessionStorage` or any other storage: the storage e2e requires them to stay empty (D-043). A reload counts as a new first time.
+5. **The sample's Albanian label:** "Shembull: fytyrë e krijuar me AI" (en "AI-generated sample face"), reviewed.
+
+Why: tested at 2560 px, every page sat in a narrow column (the flow pages in 768 px), sections started and ended differently on each page, and the results hero cut hard from its glow to the page. One system, used by every page, fixes all three.
+
+### Breakpoints
+
+Tailwind's defaults plus one wide step. Design and test at 390, 768, 1024, 1440 and 2560; 360 stays the smallest width checked (no horizontal scroll).
+
+| Name | From | Typical device | Grid columns |
+|---|---|---|---|
+| (base) | 0 | phone | 4 |
+| `sm` | 640 px | large phone, small tablet | 4 |
+| `md` | 768 px | tablet | 8 |
+| `lg` | 1024 px | small laptop | 12 |
+| `xl` | 1280 px | laptop, desktop | 12 |
+| `2xl` | 1536 px | desktop | 12 |
+| `3xl` (new) | 1920 px | large and wide screens; root font 17 px | 12 |
+
+### Containers and grid
+
+One container for every page (no more `CONTAINER_NARROW`); pages differ by how many columns their content spans, not by their own widths. `width: min(100% − 2 × gutter, max)`, centred.
+
+| From | Max content width | Gutter (each side) | Column gap |
+|---|---|---|---|
+| 0 | 1200 px (never reached) | 16 px | 16 px |
+| 640 px | 〃 | 24 px | 16 px |
+| 768 px | 〃 | 40 px | 24 px |
+| 1024 px | 〃 | 48 px | 24 px |
+| 1280 px | 1280 px | 64 px | 32 px |
+| 1536 px | 1440 px | 64 px | 32 px |
+| 1920 px | 1600 px | 64 px | 40 px; root font size 17 px (106.25%), so text and controls grow with the screen |
+
+- **Grid:** 4 / 8 / 12 columns (table above). Children span the full row on phones; the spans below apply from `md` or `lg`.
+- **Reading width:** running text stays at most 42rem (about 70 characters) even inside wide columns. Wide screens get wider *layouts*, not longer lines.
+- **Full-bleed surfaces** (the result's night band, the `sunken` bands) run edge to edge; their content uses the container.
+
+### Spacing scale
+
+A 4 px base. Use only these steps: **4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 96, 128, 144**. Named roles, all as CSS variables (`--tm-*`) with Tailwind utilities:
+
+| Role | Phone | from `md` | from `xl` | from `3xl` |
+|---|---|---|---|---|
+| Section gap (`section-y`): between page sections | 64 | 96 | 128 | 144 |
+| Heading block → its content (`head-gap`) | 32 | 40 | 48 | 48 |
+| Card padding (`card-pad`) | 20 | 24 | 32 | 32 |
+| Inside a panel, between its parts (`stack`) | 16 | 20 | 24 | 24 |
+
+### Section rhythm: how sections start and end
+
+- Every section is `padding-block: section-y`. Two neighbours share one gap: a section directly after another drops its top padding, so the space between them is always one `section-y`, never two.
+- A section starts with a **section head**: `accent` eyebrow, h2, optional `muted` lede, then `head-gap` to the content. Content pages may add a `line` hairline between their h2 sections; landing and result sections are separated by space only.
+- **Page head** (every page that isn't the flow): eyebrow, h1, lede, short `gold-rule`, spanning 8 of 12 columns. The flow pages use a compact head (eyebrow + h1 at the h2 size) so the panel below is the focus.
+- **No hard background cuts, anywhere:**
+  - A `sunken` band fades in and out: its background is transparent → `sunken` over the first and last 0.6 × fade height (fade height 160 / 200 / 240 px on phone / `md` / `xl`).
+  - A full-bleed night band (the result hero) ends in an eased fade to the page colour over the fade height, mixed in OKLab with seven stops, so it never bands or turns grey. Its glow is a radial gradient that ends in the band's base colour, so there is no edge inside it either. This replaces today's band, whose glow stops partway and whose bottom edge cuts straight to the page.
+  - A contained night panel (scan, landing sample) has the card radius and the raised shadow; it never touches the screen edge, even on phones.
+- Pages end with at most one primary action, then the footer after one `section-y`.
+
+### Type scale
+
+One scale for every page, fluid between phone and wide screens (`clamp`). Display sizes are Cormorant; never below 24 px (see Typography).
+
+| Role | Size | Use |
+|---|---|---|
+| Hero | `clamp(44px, 24px + 4vw, 96px)`, line height 1 | landing h1, result heading |
+| Page h1 | `clamp(40px, 28px + 2.4vw, 72px)` | every page's h1 |
+| Section h2 (also the flow pages' compact h1) | `clamp(32px, 24px + 1.6vw, 52px)` | section heads |
+| Card h3 | 26 px; 28 px from `xl` | card titles |
+| Lede | 18 px; 20 px from `xl` | page and section ledes |
+| Body / small | 16 px / 13–14 px | unchanged |
+
+### Cards, panels and buttons
+
+Unchanged tokens (radius, shadows, colours); fixed roles:
+
+- **`tm-card`**: the one card for content (surface, `line` border, 16 px radius, resting shadow, `card-pad`).
+- **`gold-card`**: only for the style categories and the theme panel.
+- **Night panel** (`tm-night` + card radius + raised shadow + `card-pad`), with **night cards** inside (surface at 72%, `line` border).
+- **Highlighted step card**: a night card with an `accent` border and a 4 px soft `accent` ring, for the one step the user must notice (the white-paper step).
+- **Buttons:** primary, outline and text as today. **Disabled buttons use solid muted colours** (`sunken` fill, `line` border, `muted` label), not 40% opacity, so nothing behind a sticky bar shows through. **Action bars:** on desktop the way back or out on the left, the way forward on the right; on phones they stack full width with the forward action on top (`flex-direction: column-reverse`) and, in the flow, stick to the bottom of the screen.
+
+### Transitions and animation timings
+
+| What | Timing | Reduced motion |
+|---|---|---|
+| Phase change (Photo → Scan → White paper → Refine → Result, and back) | old view fades out and moves 16 px back over **160 ms** (ease-in); new view fades in from 24 px in the direction of travel over **400 ms** (`ease-out`); the step indicator's underline slides with it; focus moves to the new h1 | instant swap, focus still moves |
+| Question change in Refine | 32 px slide + fade, 450 ms (unchanged) | instant |
+| Section reveals | 8 px rise + fade, 450 ms, 120 ms stagger (unchanged) | none |
+| Scan → white-paper step | no page change: the panel stays; the readings crossfade to the step card (400 ms) and the photo starts its tap glow | instant |
+
+New tokens: `--tm-dur-phase-out: 160ms`, `--tm-dur-phase-in: 400ms`, `--tm-ease-in: cubic-bezier(0.4, 0, 1, 1)` (mirrored in `motion/config.ts`, tested equal like the others).
+
+**How:** cross-route changes (`/analyze` → `/quiz` → `/results`) use React 19.3's built-in `<ViewTransition>` with `router.push(…, { transitionTypes: ["nav-forward"] })` / `"nav-back"` (Next 16 docs: `node_modules/next/dist/docs/app/guides/view-transitions.md`; no config, no new dependency). Phases inside `/analyze` change through `startTransition` so the same `<ViewTransition>` animates them. Browsers without the View Transitions API swap instantly. Motion stays for everything inside a view.
+
+**The scan, played in full (about 7.4 s):**
+
+| Step | Length | What moves |
+|---|---|---|
+| I Preparing your photo | 0.6 s | the photo appears, a slight dim lifts |
+| II Finding your face | 2.2 s | a scan line sweeps down, the mesh draws in behind it, "478 points" counts up |
+| III Checking the photo | 0.9 s | the mesh settles to 60%; the log names the checks |
+| IV Sampling cheeks and forehead | 1.8 s | forehead, right cheek, left cheek light up **one by one** (0.6 s each): outline draws, veil fills, name tag shows, its swatch fills |
+| V Reading undertone and depth | 1.9 s | 7 colour drops fly from each area to the a\*b\* plot (0.85 s, staggered), the dots and median rings appear, the dial needle swings in, the MST mark slides, the factors rise one by one, the confidence counts up |
+
+- Each step's bar in the stepper fills over its own duration. A step never ends before the worker has finished it (a slow model download holds step I), and the choreography always plays to the end; the result is never shown before it, and never held longer than it.
+- **"Skip animation"** stays (top right) and jumps to the final state. **Reduced motion:** the final state at once; the steps are still listed as done.
+- **Repeat scans** (decision 4): every step's length is scaled by the same factor so the whole run is about 3 s (0.6 → 0.25, 2.2 → 0.9, 0.9 → 0.35, 1.8 → 0.75, 1.9 → 0.8 s); the order and what moves stay the same.
+- Replaces today's minimum durations (about 2.5 s in all) in `src/lib/scan/config.ts`.
+
+### Pages: desktop and phone
+
+Spans are out of 12 columns (`lg` and up); "phone" means below 768 px unless stated.
+
+| Page | Desktop | Phone |
+|---|---|---|
+| **Landing** | Hero: text + upload (6) beside the face card (6). Then (4c) the sample demo as a contained night panel (photo 5 + copy 7), the six-step story (3 × 2 cards), the privacy band (fading edges; text 6 + three points 6), a centred closing call to action. | One column in reading order: headline, upload, face card, sample, story, privacy, action. |
+| **Analyse · photo** | Upload (7, drop zone 340 px tall) with the camera button under it; tips and the guess card on the right (5). | Upload, camera, guess card, tips. |
+| **Analyse · scan** | Compact head with "Skip animation" on the right. Night panel: the stepper across the top; the photo (5) beside the readings (7). From 1280 px the two reading cards sit side by side; from 1024 to 1279 px they stack. The cards stretch to the photo's height, so neither column ends early. The photo is at most `min(74vh, 100vh − header − 250 px)` tall. | A one-line stepper ("3 of 5 · Checking the photo" + bars), the photo, then the two cards. |
+| **Analyse · white paper** | Same panel, stepper hidden: the photo (5) is the tap target (accent border, a slow glow, a "Tap the white paper" label on it, crosshair cursor) beside the highlighted step card (7): "Optional step", "Is there white paper in your photo?", one sentence, three short how-to lines; under it the status line, the before/after (with "Undo, I didn't mean to tap"), then the action bar and "Your reading so far". Fits above the fold at 1440 × 900. | Step card (without the how-to list), photo, status, the action bar sticking to the bottom, reading so far. |
+| **Refine** | Left (4, sticky): eyebrow, h1, the Reading now pendant (as a card), the pearls as a vertical list, each with its question name and answer. Right (8): the question, the 2 × 2 cards (art 2.2 : 1, so all four fit at 900 px), Back / Next; on question 4 Next is "See my result" (no summary screen). | Pendant, pearls as a horizontal chain with short names, the question, 2 × 2 cards, Back / Next sticking to the bottom. |
+| **Result** | Full-bleed night hero (heading, best metals, three boxes in a row) fading into the page; summary (7) beside the guess card (5); metal cards by tier; try-on board (8) beside its tray as a vertical list (4); styles 4 across; gemstones band (6 across, fading edges); share (7) beside remember (5); good to know. | Everything stacked; boxes one per row (two plus one at `md`); metal cards one per row (two from 640 px); board above its tray chips. |
+| **Guide** | Page head; "On this page" (3, sticky) beside the content (9); metals as cards, 2 across (3 from 1280 px); (4c) the light table in its own section. | Page head, the list of sections, the content. |
+| **About** | Page head; the pipeline rail across the container, its card split 5 / 7; Why and How side by side; the authors side by side. | The rail becomes a vertical list; everything stacked. |
+| **FAQ** | Page head; search, count, group links and "Ask us" on the left (4, sticky); questions on the right (8). | Search, then the groups. |
+| **Contact** | Page head; the address card (7) beside two notes (5). | Stacked. |
+| **My results** | Page head; saved results as a card grid, 2 across from 768 px and 3 from 1280 px (swatch, date, tone line, Open / Delete); Delete all under it. | One card per row. |
+
+### Components changed by the design pass
+
+- **White-paper step** (problem 4, bug 10): "Skip: no paper in my photo" is the outline button and **never changes place, style or label**. "Use these colours" is a separate primary button, disabled until a tap was accepted. Today the primary button changes from "Skip this step" to "Use these colours" in the same spot after any accepted tap, and a plain white wall is accepted as paper, so a stray tap followed by a click where "Skip" just was calibrates without the user meaning to (reproduced 2026-12-20). The result's line becomes "Colours corrected with the white paper you tapped.", shown only when "Use these colours" was pressed (as today).
+- **Pearls** (problem 5): `<nav aria-label="Questions">` with one button per question; answered questions and the next unanswered one can be chosen, later ones are `aria-disabled` with the reason in their name; a roving tab stop (arrow keys either way, Home, End), Enter or Space opens; `aria-current="step"` on the current one; each button's name includes its answer.
+- **Metals for you** (problem 7): tier groups, each a head row (the tier chip, a one-line meaning, a hairline, the count) over a grid of **metal cards**: a `sunken` stage with a soft light from the top and the metal sphere resting on a disc of the user's skin colour, then the name (display, 28 / 24 px) and the engine's reason. Best: large cards that share the row (two best metals give two wide cards); Also good: 4 across (5 from 1536 px), smaller stage; Use with care: compact horizontal cards. Tier chips carry text (Best for you, filled; Also good, outline; Use with care, dashed) so the tier never depends on colour.
 
 ## Components
 
