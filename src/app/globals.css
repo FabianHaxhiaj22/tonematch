@@ -407,3 +407,72 @@
     transform: translateY(10px);
   }
 }
+
+/* ── Landing hero (redesign milestone 3) ───────────────────────────────────────────────────
+   The scan line sweeps down the mesh, the samples fade in as it passes, then the readout. All
+   CSS, so the server HTML is complete without scripts; reduced motion shows the end state. */
+@keyframes tm-scan {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes tm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.tm-scan-line {
+  animation: tm-scan 4200ms var(--tm-ease-in-out, ease-in-out) infinite;
+  background: linear-gradient(to bottom, transparent, rgb(255 255 255 / 0.22));
+  border-bottom: 2px solid #fff;
+}
+[data-active="false"] .tm-scan-line {
+  animation-play-state: paused;
+}
+.tm-pop {
+  opacity: 0;
+  animation: tm-rise 700ms var(--tm-ease-out) var(--at, 0ms) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tm-scan-line {
+    display: none;
+  }
+  .tm-pop {
+    opacity: 1;
+    animation: none;
+  }
+}
+/* Scroll cue: a line that draws down and out. */
+@keyframes tm-cue {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  50% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  51% {
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+.tm-cue {
+  animation: tm-cue 2000ms var(--tm-ease-in-out, ease-in-out) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tm-cue {
+    animation: none;
+  }
+}

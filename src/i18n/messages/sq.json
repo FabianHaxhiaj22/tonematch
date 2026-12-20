@@ -949,5 +949,60 @@
       "reading": "{tone} · rreth MST {mst}",
       "picks": "Nga më i përshtatshmi"
     }
+  },
+  "home": {
+    "hero": {
+      "example": "Shembull leximi",
+      "meshLabel": "Një rrjetë fytyre me mostra lëkure te balli dhe te të dy faqet",
+      "cta": "Nis analizën",
+      "scroll": "Zbrit"
+    },
+    "readout": {
+      "undertone": "Nëntoni",
+      "depth": "Thellësia",
+      "metal": "Metali më i mirë"
+    },
+    "shift": {
+      "lede": "Çdo lëkurë ka një ngjyrë, nga shumë e çelët te shumë e zeshkët. ToneMatch e lexon tëndën nga një foto.",
+      "note": "Tone ilustruese, jo matje shkencore."
+    },
+    "scan": {
+      "label": "Duke lexuar lëkurën tënde",
+      "reading": "Leximi {n} nga {total}",
+      "example": "Ngjyrë shembull, jo nga një foto",
+      "forehead": {
+        "title": "Balli",
+        "body": "Një zonë e gjerë dhe e njëtrajtshme që rrallë skuqet."
+      },
+      "leftCheek": {
+        "title": "Faqja e majtë",
+        "body": "Faqet e tregojnë nëntonin më qartë."
+      },
+      "rightCheek": {
+        "title": "Faqja e djathtë",
+        "body": "Leximi i të dy anëve baraspeshon dritën që vjen vetëm nga njëra anë."
+      }
+    },
+    "gallery": {
+      "eyebrow": "Shtatë metale",
+      "title": "Çdo metal, i renditur për ty.",
+      "hint": "Vazhdo të zbresësh",
+      "example": "Renditur për leximin shembull më sipër."
+    },
+    "compare": {
+      "eyebrow": "Krahaso",
+      "title": "E njëjta lëkurë, dy metale.",
+      "body": "Tërhiq vijën. Një rregull i zakonshëm stilimi: lëkura e ngrohtë i rri më mirë arit, e ftohta argjendit.",
+      "slider": "Krahaso argjendin dhe arin në të njëjtën lëkurë"
+    },
+    "marquee": {
+      "line": "Të përshtatura me lëkurën tënde."
+    },
+    "cta": {
+      "eyebrow": "Gati?",
+      "line1": "Metalet e tua janë",
+      "line2": "larg një foto.",
+      "privacy": "Fotoja jote nuk del nga pajisja jote."
+    }
   }
 }

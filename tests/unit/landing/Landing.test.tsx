@@ -3,6 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import Home from "@/app/page";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { HowItWorks } from "@/features/landing/HowItWorks";
+import { LightTable } from "@/features/landing/LightTable";
+import { rankingsByUndertone } from "@/lib/landing/rankings";
+import { loadRecommendData } from "@/lib/recommend";
 import { useLocaleStore } from "@/store/locale";
 
 vi.mock("next/navigation", () => ({
@@ -12,30 +16,78 @@ vi.mock("next/navigation", () => ({
 
 beforeEach(() => {
   act(() => useLocaleStore.getState().setLocale("en"));
-  // jsdom has no canvas: the face card then stays in its server state (counter at the total).
-  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
 });
 
 describe("landing page", () => {
-  it("has one h1, the upload, how it works and the privacy promise", () => {
+  it("has one h1 and the seven sections of the design, with the privacy promise before the end", () => {
     render(<Home />);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       "Find the metals that love your skin",
     );
-    expect(screen.getByLabelText("Choose a photo")).toBeInTheDocument();
-    expect(screen.getByText("Your photo never leaves your device")).toBeInTheDocument();
-    const how = screen.getByRole("region", { name: "How it works" });
-    expect(within(how).getAllByRole("listitem")).toHaveLength(3);
+    const regions = screen
+      .getAllByRole("region")
+      .map((r) => r.getAttribute("aria-labelledby") ?? r.getAttribute("aria-label"));
+    expect(regions).toEqual([
+      "hero-title",
+      "shift-title",
+      "scan-title",
+      "gallery-title",
+      "compare-title",
+      "Matched to your skin.",
+      "privacy-title",
+      "cta-title",
+    ]);
     expect(screen.getByRole("region", { name: "Your photo stays with you" })).toHaveAttribute(
       "id",
       "privacy",
     );
-    expect(screen.getByText("Tips for a good photo")).toBeInTheDocument();
-    expect(within(how).getByRole("link", { name: /guide to metals/ })).toHaveAttribute(
-      "href",
-      "/guide",
-    );
+    expect(screen.getByText("Your photo never leaves your device")).toBeInTheDocument();
+  });
+
+  it("both calls to action open the analysis page", () => {
+    render(<Home />);
+    const links = screen.getAllByRole("link", { name: "Start your scan" });
+    expect(links).toHaveLength(2);
+    for (const l of links) expect(l).toHaveAttribute("href", "/analyze");
+  });
+
+  it("the hero readout is an example, read by the app's own rules", () => {
+    render(<Home />);
+    const hero = screen.getByRole("region", { name: /Find the metals/ });
+    expect(within(hero).getByText("Example reading")).toBeInTheDocument();
+    expect(within(hero).getByText("Undertone").nextSibling).toHaveTextContent("Warm");
+    expect(within(hero).getByText("Best metal").nextSibling).toHaveTextContent("Yellow gold");
+    // The mesh is one labelled image; the samples are the three areas the analysis reads.
+    expect(
+      within(hero).getByRole("img", {
+        name: /face mesh with skin samples on the forehead and both cheeks/,
+      }),
+    ).toBeInTheDocument();
+    for (const area of ["Forehead", "Left cheek", "Right cheek"]) {
+      expect(within(hero).getByText(area)).toBeInTheDocument();
+    }
+    expect(within(hero).queryByText(/jaw/i)).toBeNull();
+  });
+
+  it("the ring gallery lists all seven metals, ranked, and the compare slider is labelled", () => {
+    render(<Home />);
+    const gallery = screen.getByRole("region", { name: "Every metal, ranked for you." });
+    const items = within(gallery).getAllByRole("listitem");
+    expect(items).toHaveLength(7);
+    expect(items[0]).toHaveTextContent("Yellow gold");
+    expect(
+      screen.getByRole("slider", { name: "Compare silver and gold on the same skin" }),
+    ).toHaveAttribute("type", "range");
+  });
+
+  it("pinned sections keep all their text in the page for readers", () => {
+    render(<Home />);
+    const scan = screen.getByRole("region", { name: "Reading your skin" });
+    for (const t of ["Forehead", "Left cheek", "Right cheek"]) {
+      expect(within(scan).getAllByText(t).length).toBeGreaterThan(0);
+    }
+    expect(screen.getByText(/from very light to very deep/)).toBeInTheDocument();
   });
 
   it("switches every text to Albanian", () => {
@@ -44,29 +96,29 @@ describe("landing page", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       "Gjej metalet që i rrinë bukur lëkurës sate",
     );
-    expect(screen.getByRole("region", { name: "Si funksionon" })).toBeInTheDocument();
-    expect(screen.getByLabelText("Zgjidh një foto")).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Nis analizën" })).toHaveLength(2);
+    expect(screen.getByRole("slider", { name: /Krahaso argjendin/ })).toBeInTheDocument();
+    expect(screen.getByText("Shembull leximi")).toBeInTheDocument();
   });
 
-  it("the hero face card: decorative canvas, a counter of 478 and a caption in words", () => {
-    render(<Home />);
-    const card = screen.getByTestId("mesh-scan");
-    expect(card.querySelector("canvas")).toHaveAttribute("aria-hidden", "true");
-    // No canvas in jsdom: the card stays in its server state, counter at the total.
-    expect(screen.getByTestId("mesh-count")).toHaveTextContent("478");
-    expect(screen.getByText("478 points map your face")).toBeInTheDocument();
-    expect(screen.getByText(/so the app can find your cheeks and forehead/)).toBeInTheDocument();
-    expect(document.body.textContent).not.toMatch(/exactly|landmarks found/i);
-  });
-
-  it("has no ring artwork on the landing page", () => {
+  it("has no artwork circles outside the rings and the mesh", () => {
     const { container } = render(<Home />);
-    expect(container.querySelectorAll("ellipse, circle")).toHaveLength(0);
-    expect(container.querySelectorAll("[data-sphere]").length).toBeGreaterThan(0);
+    expect(container.querySelectorAll(".tm-ring").length).toBe(9); // 7 in the gallery + 2 in compare
   });
 
-  it("the light table: two labelled sliders with readings; the ranking follows the colour", () => {
-    render(<Home />);
+  it("never mentions race or ethnicity, and never claims to detect filters or makeup", () => {
+    const { container } = render(<Home />);
+    expect(container.textContent).not.toMatch(/race|ethnic|we detect|detects? (filters|makeup)/i);
+    expect(container.textContent).not.toMatch(/measured|jaw/i);
+  });
+});
+
+describe("the light table (now on the guide page)", () => {
+  const swatches = Object.fromEntries(loadRecommendData().metals.map((m) => [m.id, m.swatch]));
+  const rankings = rankingsByUndertone(loadRecommendData());
+
+  it("two labelled sliders with readings; the ranking follows the colour", () => {
+    render(<LightTable rankings={rankings} swatches={swatches} />);
     const table = screen.getByRole("region", { name: "See the rules at work" });
     const depth = within(table).getByRole("slider", { name: /Depth/ });
     const tone = within(table).getByRole("slider", { name: /Undertone/ });
@@ -86,10 +138,9 @@ describe("landing page", () => {
     expect(depth).toHaveAttribute("aria-valuetext", "Very deep skin");
   });
 
-  it("Albanian: the scan caption, the table sentence and the slider readings switch language", () => {
-    render(<Home />);
+  it("Albanian: the table sentence and the slider readings switch language", () => {
+    render(<LightTable rankings={rankings} swatches={swatches} />);
     act(() => useLocaleStore.getState().setLocale("sq"));
-    expect(screen.getByText("478 pika ndjekin tiparet e fytyrës sate")).toBeInTheDocument();
     expect(screen.getByTestId("table-caption")).toHaveTextContent(
       "Nënton i ngrohtë · Lëkurë ezmere → ar i verdhë dhe ar rozë të rrinë më mirë",
     );
@@ -99,9 +150,14 @@ describe("landing page", () => {
     );
   });
 
-  it("never mentions race or ethnicity, and never claims to detect filters or makeup", () => {
-    const { container } = render(<Home />);
-    expect(container.textContent).not.toMatch(/race|ethnic|we detect|detects? (filters|makeup)/i);
+  it("how it works: three steps and the guide link", () => {
+    render(<HowItWorks />);
+    const how = screen.getByRole("region", { name: "How it works" });
+    expect(within(how).getAllByRole("listitem")).toHaveLength(3);
+    expect(within(how).getByRole("link", { name: /guide to metals/ })).toHaveAttribute(
+      "href",
+      "/guide",
+    );
   });
 });
 

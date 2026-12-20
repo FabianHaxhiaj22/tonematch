@@ -62,3 +62,22 @@ export const SCAN_IN_VIEW_THRESHOLD = 0.35;
 
 /** The faint darkening over the picture while the mesh is shown (prototype step II). */
 export const SCAN_DIM = 0.08;
+
+// ─── The landing page's scroll sections (redesign milestone 3) ──────────────────────────────
+
+/**
+ * The six depth tones the colour-shift section moves through, lightest to deepest. They are the
+ * `--tm-depth-*` tokens in globals.css (a test keeps the two in step).
+ */
+export const DEPTH_TONES = [
+  { depth: "very-light", hex: "#f3d7c2" },
+  { depth: "light", hex: "#e3b796" },
+  { depth: "medium", hex: "#c08a67" },
+  { depth: "tan", hex: "#a06b4a" },
+  { depth: "deep", hex: "#7a4a30" },
+  { depth: "very-deep", hex: "#4a2c1c" },
+] as const;
+
+/** Text colours drawn on the shifting background: whichever reads better is used (pure black and white: the worst mid-tone still reaches 4.5:1). */
+export const SHIFT_TEXT_INK = "#000000";
+export const SHIFT_TEXT_WHITE = "#ffffff";

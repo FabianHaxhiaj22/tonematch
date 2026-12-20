@@ -40,11 +40,11 @@ export async function reachCalibration(page: Page) {
 }
 
 /**
- * Upload the close-up NASA portrait from the landing page, wait for the analysis and skip the
+ * Upload the close-up NASA portrait on the analysis page, wait for the analysis and skip the
  * white-paper step: ends on /quiz with the photo released.
  */
 export async function analysePhoto(page: Page) {
-  await page.goto("/");
+  await page.goto("/analyze");
   await page.getByLabel("Choose a photo").filter({ visible: true }).setInputFiles(photos.closeUp());
   await reachCalibration(page);
   await page.getByRole("button", { name: "Skip: no paper in my photo" }).click();

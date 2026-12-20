@@ -300,7 +300,7 @@ test.describe("accessibility and layout", () => {
   });
 
   test("in Albanian", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/analyze");
     await showHeader(page);
     await page.getByRole("button", { name: /Shqip/ }).click();
     const release = await holdModels(page);

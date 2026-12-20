@@ -103,7 +103,7 @@ test.describe("loading the model", () => {
       const url = r.url();
       if (!url.startsWith(`${baseURL}/`) && !/^(data|blob):/.test(url)) foreign.push(url);
     });
-    await page.goto("/");
+    await page.goto("/analyze");
     await choose(page, photos.withPaper());
     await expect(heading(page)).toHaveText(CALIBRATE_TITLE, ANALYSIS_DONE);
     await tapPhoto(page, photos.TAP.paper); // calibration runs in the worker too
@@ -117,7 +117,7 @@ test.describe("loading the model", () => {
 test.describe("status while analysing", () => {
   test("shows each stage; the photo is released when the photo step ends", async ({ page }) => {
     const release = await holdModels(page);
-    await page.goto("/");
+    await page.goto("/analyze");
     await choose(page, photos.portrait());
     await expect(page).toHaveURL("/analyze");
     await expect(status(page)).toContainText("Loading the analysis tool");
@@ -164,7 +164,7 @@ test.describe("status while analysing", () => {
 
   test("leaving the flow mid-analysis drops the photo and the analysis", async ({ page }) => {
     const release = await holdModels(page);
-    await page.goto("/");
+    await page.goto("/analyze");
     await choose(page, photos.portrait());
     const url = await preview(page).getAttribute("src");
     await page.getByRole("link", { name: "ToneMatch" }).click();
@@ -196,7 +196,7 @@ test.describe("quality report", () => {
   test("warnings: 'Analyse anyway' goes on; coming back says the photo was removed", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/analyze");
     await choose(page, photos.portrait());
     await expect(heading(page)).toHaveText("Check your photo", ANALYSIS_DONE);
     await expect(page.getByText("Your face is small in the photo")).toBeVisible();
@@ -245,7 +245,7 @@ test.describe("quality report", () => {
   });
 
   test("in Albanian", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/analyze");
     await showHeader(page);
     await page.getByRole("button", { name: /Shqip/ }).click();
     await choose(page, photos.portrait(), "Zgjidh një foto");
