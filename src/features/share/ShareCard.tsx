@@ -90,16 +90,19 @@ export function ShareCard({ view }: { view: ResultsView }) {
   }
 
   return (
-    <section aria-labelledby={headingId}>
+    <section
+      aria-labelledby={headingId}
+      className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:gap-x-20"
+    >
       <h2
         id={headingId}
         className="font-display text-[clamp(2rem,4vw,3rem)] leading-tight font-normal"
       >
         {t("share.title")}
       </h2>
-      <p className="mt-3 max-w-xl text-muted">{t("share.intro")}</p>
+      <p className="mt-3 max-w-xl text-muted lg:col-start-1">{t("share.intro")}</p>
 
-      <fieldset className="mt-6">
+      <fieldset className="mt-6 lg:col-start-1">
         <legend className="eyebrow">{t("share.format")}</legend>
         <div className="mt-3 flex flex-wrap gap-3">
           {CARD_SIZE_IDS.map((id) => (
@@ -128,9 +131,9 @@ export function ShareCard({ view }: { view: ResultsView }) {
         </div>
       </fieldset>
 
-      <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-end">
+      <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-end lg:contents">
         <div
-          className="flex w-full max-w-[16rem] items-center justify-center overflow-hidden rounded-card border border-line bg-surface"
+          className="flex w-full max-w-[16rem] items-center justify-center overflow-hidden rounded-card border border-line bg-surface lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:max-w-[20rem]"
           style={{ aspectRatio: `${width} / ${height}` }}
         >
           {ready ? (
@@ -150,7 +153,7 @@ export function ShareCard({ view }: { view: ResultsView }) {
             </p>
           )}
         </div>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-3 lg:col-start-1 lg:mt-2">
           {ready ? (
             <a href={ready.url} download={CARD_FILE_NAMES[size]} className={BUTTON_PRIMARY}>
               {t("share.download")}
