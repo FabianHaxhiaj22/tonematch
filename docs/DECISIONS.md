@@ -452,6 +452,18 @@ After testing the site the owners found About and the FAQ too wordy, the landing
 - **Trade-off:** `next dev` no longer checks upgrade advisories or shows the DevTools security nudge. Security updates still come through Dependabot alerts and security updates (§9.6, REPO_SETUP.md).
 - **Alternatives:** commit the block (keeps an instruction we don't want agents to follow, and changes again whenever Next rewrites it); `git update-index --skip-worktree AGENTS.md` (local to one clone, hides real edits too); a pre-commit hook rejecting the block (treats the symptom; the file would still change on every start).
 
+### D-046 · 2026-12-20 · White-paper step: Skip never moves, and the wall behind the head isn't paper
+
+**Decision.** On the white-paper step, "Skip: no paper in my photo" is always the same outline button, and "Use these colours" is a separate primary button beside it, disabled (solid muted colours) until a tap is accepted. "Undo, I didn't mean to tap" clears an accepted tap. The worker also refuses a tap on the background around the head (`BACKGROUND`, "That looks like the wall or background behind you…"): from the tapped spot it grows the region of similar colour on a coarse grid of block-averaged cells (`similarRegion`, `src/lib/analysis/paperRegion.ts`; a cell joins within ΔE 8 of the tapped cell and ΔE 2 of its neighbour, 240 cells on the long side), and refuses the tap when that region reaches the top edge and both side edges of the photo. Only when a face was found. The calibrated line now reads "Colours corrected with the white paper you tapped." (results and the done screen).
+
+**Why.** An owner saw "Colours corrected with white paper." without meaning to calibrate (design pass, problem 10). Reproduced on 2026-12-20 with the AI-generated sample portrait: one tap on the plain off-white wall passed every patch check (bright, nearly neutral, unclipped; gains 0.96 / 1 / 1.15), and the primary button in the same spot then turned from "Skip this step" into "Use these colours". The results line itself was right (it only follows `evidence.calibrated`). Colour can't tell an off-white wall from paper under a slightly warm light; shape can: a sheet in a selfie is a bounded object, while the wall wraps around the head, which a sheet can't do without covering the face.
+
+**Checked.** On the sample portrait, the four wall taps around the head (corners, top, beside the face) are refused in the app; the e2e camera frame's sheet grows to exactly its own rectangle and still calibrates. Unit tests: a sheet cut off by a corner, one spanning the whole bottom, and one held up beside the face reaching the top edge all pass; noise and soft shading don't break the wall's region up.
+
+**Limits.** (1) A tap on the wall where it doesn't wrap the head (low beside a shoulder, reaching one edge) still passes; the fixed Skip button is the main fix. (2) A sheet nearly the colour of the wall behind it (about ΔE 4 or less, with soft edges) merges with the wall and is refused; the user can still skip (unit-tested as a known limit). Both are heuristics to check against real photos with paper (no real ones are in the repo yet).
+
+**Alternatives.** Tighter gain limits (would refuse real paper under strong casts, where calibration helps most); requiring the patch to be brighter than the skin (the off-white wall is, L* 78–88 against 65); a confirmation dialog after tapping (one more step, and the button swap was the actual trap).
+
 ## Open risks
 
 ### R-001 · CSP for MediaPipe (spec item K) · owner: M8 · *partly answered in M2*

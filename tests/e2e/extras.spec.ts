@@ -32,7 +32,7 @@ test("a guess made before the photo is shown next to the reading, and is never s
 
   await page.getByLabel("Choose a photo").filter({ visible: true }).setInputFiles(photos.closeUp());
   await reachCalibration(page);
-  await page.getByRole("button", { name: "Skip this step" }).click();
+  await page.getByRole("button", { name: "Skip: no paper in my photo" }).click();
   await answerQuiz(page, WARM);
   await page.getByRole("link", { name: "See my results" }).click();
   await expect(page).toHaveURL("/results");
@@ -99,7 +99,7 @@ test("dark theme and Albanian pass axe; no horizontal scroll at 360 px", async (
   await page.getByTestId("guess-card").getByText("Not sure", { exact: true }).click();
   await page.getByLabel("Choose a photo").filter({ visible: true }).setInputFiles(photos.closeUp());
   await reachCalibration(page);
-  await page.getByRole("button", { name: "Skip this step" }).click();
+  await page.getByRole("button", { name: "Skip: no paper in my photo" }).click();
   await answerQuiz(page, WARM);
   await page.getByRole("link", { name: "See my results" }).click();
   await expect(page.getByTestId("guess-compare")).toHaveAttribute("data-outcome", "unsure");

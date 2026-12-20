@@ -250,7 +250,7 @@
       "label": "Besueshmëria",
       "value": "{value}%",
       "hint": "Sa të sigurt jemi, bazuar në foton dhe përgjigjet e tua.",
-      "calibrated": "Ngjyrat u korrigjuan me ndihmën e fletës së bardhë.",
+      "calibrated": "Ngjyrat u korrigjuan me fletën e bardhë që preke.",
       "cap": "Deri në {max}% pa kalibrim me fletë të bardhë."
     },
     "metals": {
@@ -585,7 +585,7 @@
       "body": "Në këtë faqe mbeten vetëm numrat e ngjyrës së lëkurës dhe rezultatet e kontrolleve të fotos. Fshihen kur fillon nga e para, zgjedh një foto tjetër ose mbyll faqen.",
       "passed": "Fotoja kaloi të gjitha kontrollet.",
       "accepted": "Zgjodhe ta analizosh gjithsesi, ndaj rezultati do të jetë më pak i sigurt.",
-      "calibrated": "Ngjyrat u korrigjuan me ndihmën e fletës së bardhë."
+      "calibrated": "Ngjyrat u korrigjuan me fletën e bardhë që preke."
     },
     "failed": {
       "loadTitle": "Analiza nuk mundi të nisë",
@@ -608,12 +608,14 @@
       "after": "Pas",
       "result": "Tani fleta duket e bardhë neutrale, dhe ngjyra e lëkurës sate korrigjohet në të njëjtën mënyrë.",
       "use": "Përdor këto ngjyra",
-      "skip": "Anashkalo këtë hap",
+      "skip": "Anashkalo: s'ka fletë në foto",
+      "undo": "Anulo, e preka pa dashje",
       "errors": {
         "dark": "Ajo pikë është shumë e errët për t'u përdorur si e bardhë. Prek një pjesë më të ndritshme të fletës.",
         "clipped": "Ajo pikë është aq e ndritshme sa ngjyra e saj humbet. Prek një pjesë të fletës pa shkëlqim.",
         "notPaper": "Ajo pikë nuk duket si fletë e bardhë. Prek vetë fletën.",
         "onFace": "Aty është fytyra jote. Prek fletën e bardhë.",
+        "background": "Kjo duket si muri ose sfondi pas teje. Prek vetë fletën e bardhë.",
         "failed": "Nuk e kontrolluam dot atë pikë. Provo sërish, ose anashkaloje këtë hap."
       }
     },

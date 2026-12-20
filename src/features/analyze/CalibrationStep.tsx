@@ -1,7 +1,7 @@
 "use client";
 
-import { useId, useState, type KeyboardEvent, type MouseEvent } from "react";
-import { BUTTON_PRIMARY, BUTTON_TEXT } from "@/components/ui/buttons";
+import { useId, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { BUTTON_OUTLINE, BUTTON_PRIMARY, BUTTON_TEXT } from "@/components/ui/buttons";
 import type { MessageKey } from "@/i18n/messages";
 import { useT } from "@/i18n/useT";
 import {
@@ -27,6 +27,7 @@ const REJECTION: Record<CalibrationFailure | "failed", MessageKey> = {
   GAINS_OUT_OF_RANGE: "analyze.calibrate.errors.notPaper",
   OUTSIDE_IMAGE: "analyze.calibrate.errors.notPaper",
   ON_FACE: "analyze.calibrate.errors.onFace",
+  BACKGROUND: "analyze.calibrate.errors.background",
   NOT_ANALYSED: "analyze.calibrate.errors.failed",
   failed: "analyze.calibrate.errors.failed",
 };
@@ -38,7 +39,14 @@ const CENTRE: CalibrationPoint = { x: 0.5, y: 0.5 };
  * the photo is still held. The user taps the white sheet in the photo (keyboard: arrow keys move
  * a marker, Enter checks it); the worker measures that patch and analyses the photo again with
  * the white-balance gains, and the page shows the paper and the skin before and after. "Use these
- * colours" keeps the calibrated result, "Skip this step" the first one; both release the photo.
+ * colours" keeps the calibrated result, "Skip: no paper in my photo" the first one; both release
+ * the photo.
+ *
+ * The two never share a place (D-046): Skip is always the same outline button, and Use is always
+ * there beside it, disabled until a tap is accepted. Before, the primary button turned from "Skip
+ * this step" into "Use these colours" after any accepted tap, so a stray tap on the photo followed
+ * by a click where Skip had been corrected the colours without the user meaning to. "Undo, I
+ * didn't mean to tap" clears an accepted tap.
  */
 export function CalibrationStep({
   photo,
@@ -64,6 +72,14 @@ export function CalibrationStep({
   };
   const [marker, setMarker] = useState<CalibrationPoint | null>(null);
   const instructionsId = useId();
+  const photoRef = useRef<HTMLButtonElement>(null);
+
+  function undo() {
+    setMarker(null);
+    setState({ name: "idle" });
+    // The Undo button goes away with the comparison: keep focus on the step, on the photo.
+    photoRef.current?.focus();
+  }
 
   async function measure(point: CalibrationPoint) {
     setMarker(point);
@@ -121,6 +137,7 @@ export function CalibrationStep({
       </p>
 
       <button
+        ref={photoRef}
         type="button"
         onClick={onClick}
         onKeyDown={onKeyDown}
@@ -172,21 +189,25 @@ export function CalibrationStep({
             />
           </dl>
           <p className="mt-4 text-muted">{t("analyze.calibrate.result")}</p>
+          <button type="button" onClick={undo} className={`${BUTTON_TEXT} mt-2`}>
+            {t("analyze.calibrate.undo")}
+          </button>
         </figure>
       )}
 
       <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-        {state.name === "measured" && (
-          <button type="button" onClick={() => onUse(state.summary)} className={BUTTON_PRIMARY}>
-            {t("analyze.calibrate.use")}
-          </button>
-        )}
+        <button type="button" onClick={onSkip} className={BUTTON_OUTLINE}>
+          {t("analyze.calibrate.skip")}
+        </button>
         <button
           type="button"
-          onClick={onSkip}
-          className={state.name === "measured" ? BUTTON_TEXT : BUTTON_PRIMARY}
+          disabled={state.name !== "measured"}
+          onClick={() => {
+            if (state.name === "measured") onUse(state.summary);
+          }}
+          className={BUTTON_PRIMARY}
         >
-          {t("analyze.calibrate.skip")}
+          {t("analyze.calibrate.use")}
         </button>
         <button type="button" onClick={onChooseAnother} className={BUTTON_TEXT}>
           {t("analyze.another")}

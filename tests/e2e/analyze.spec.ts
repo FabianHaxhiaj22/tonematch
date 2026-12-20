@@ -135,7 +135,7 @@ test.describe("status while analysing", () => {
     await button(page, "Analyse anyway").click();
     await expect(heading(page)).toHaveText(CALIBRATE_TITLE);
     await expect(calibrationPhoto(page).locator("img")).toHaveAttribute("src", url!);
-    await button(page, "Skip this step").click();
+    await button(page, "Skip: no paper in my photo").click();
     await expect(page).toHaveURL("/quiz");
     expect(await blobAlive(page, url!)).toBe(false);
   });
@@ -186,7 +186,7 @@ test.describe("quality report", () => {
     await expect(page.getByText("The photo passed every check.")).toBeVisible();
     await expect(heading(page)).toBeFocused();
     await axe(page);
-    await button(page, "Skip this step").click();
+    await button(page, "Skip: no paper in my photo").click();
     await expect(page).toHaveURL("/quiz");
     await page.goBack();
     await expect(heading(page)).toHaveText("Your photo was analysed and removed");
@@ -209,7 +209,7 @@ test.describe("quality report", () => {
 
     await button(page, "Analyse anyway").click();
     await expect(heading(page)).toHaveText(CALIBRATE_TITLE);
-    await button(page, "Skip this step").click();
+    await button(page, "Skip: no paper in my photo").click();
     await expect(page).toHaveURL("/quiz");
     await page.goBack();
     await expect(heading(page)).toHaveText("Your photo was analysed and removed");
@@ -256,7 +256,7 @@ test.describe("quality report", () => {
     await button(page, "Analizoje gjithsesi").click();
     await expect(heading(page)).toHaveText("Korrigjo ngjyrat (opsionale)");
     await axe(page);
-    await button(page, "Anashkalo këtë hap").click();
+    await button(page, "Anashkalo: s'ka fletë në foto").click();
     await expect(heading(page)).toHaveText("Saktëso rezultatin");
   });
 

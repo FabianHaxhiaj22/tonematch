@@ -250,7 +250,7 @@
       "label": "Confidence",
       "value": "{value}%",
       "hint": "How sure we are, from your photo and your answers.",
-      "calibrated": "Colours corrected with white paper.",
+      "calibrated": "Colours corrected with the white paper you tapped.",
       "cap": "Up to {max}% without white-paper calibration."
     },
     "metals": {
@@ -585,7 +585,7 @@
       "body": "Only your skin colour numbers and the results of the photo checks are kept, in this tab. They're gone when you start again, choose another photo or close the tab.",
       "passed": "The photo passed every check.",
       "accepted": "You chose to analyse it anyway, so your result will be less certain.",
-      "calibrated": "Colours corrected with white paper."
+      "calibrated": "Colours corrected with the white paper you tapped."
     },
     "failed": {
       "loadTitle": "The analysis couldn't start",
@@ -608,12 +608,14 @@
       "after": "After",
       "result": "The paper now reads as neutral white, and your skin colour is corrected the same way.",
       "use": "Use these colours",
-      "skip": "Skip this step",
+      "skip": "Skip: no paper in my photo",
+      "undo": "Undo, I didn't mean to tap",
       "errors": {
         "dark": "That spot is too dark to use as white. Tap a brighter part of the paper.",
         "clipped": "That spot is so bright that its colour is lost. Tap a part of the paper without glare.",
         "notPaper": "That spot doesn't look like white paper. Tap the paper itself.",
         "onFace": "That's your face. Tap the white paper instead.",
+        "background": "That looks like the wall or background behind you. Tap the sheet of paper itself.",
         "failed": "We couldn't check that spot. Try again, or skip this step."
       }
     },

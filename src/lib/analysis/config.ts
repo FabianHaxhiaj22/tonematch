@@ -216,6 +216,30 @@ export const WB_MIN_GAIN = 0.5;
 export const WB_MAX_GAIN = 2;
 
 /**
+ * Paper or background? (fix after M7.5, D-046). An off-white wall passes every patch check above:
+ * it is bright, nearly neutral and unclipped, so colour alone can't tell it from a sheet of paper
+ * under a slightly warm light. What differs is shape: a sheet is a bounded object, while the wall
+ * is the background around the head. From the tapped spot we grow the region of similar colour
+ * (similarRegion in ./paperRegion) on a coarse grid of block-averaged cells, and refuse the
+ * tap when that region reaches the top edge and both side edges of the photo: it wraps around the
+ * head, which a sheet held in a selfie can't do without covering the face.
+ *
+ * Checked on 2026-12-20: on an AI-generated test portrait in front of an off-white wall, all five
+ * taps on the wall above shoulder height grew to the top, left and right edges (20–40% of the
+ * photo) and are refused; a tap on the wall low beside the shoulder (darker, reaching one edge
+ * only) still passes. The e2e camera frame's sheet of paper grew to exactly its own rectangle.
+ */
+
+/** The coarse grid's long side, in cells (each cell averages a block of pixels, which smooths noise). */
+export const PAPER_REGION_GRID_LONG_SIDE = 240;
+
+/** A cell joins the region if its colour is within this ΔE*ab of the tapped cell… */
+export const PAPER_REGION_SEED_DELTA_E = 8;
+
+/** …and within this ΔE*ab of the neighbour it is reached from, so the region stops at an edge. */
+export const PAPER_REGION_STEP_DELTA_E = 2;
+
+/**
  * Calibration step (M7, D-042): one arrow-key press moves the keyboard marker by this fraction of
  * the photo, so ~25 presses cross it; fine enough to land on a sheet of paper in a selfie.
  */

@@ -148,7 +148,9 @@ test.describe("with the camera allowed", () => {
     await page.getByRole("link", { name: "See my results" }).click();
     await expect(page).toHaveURL("/results");
     await expect(
-      page.getByText("Colours corrected with white paper.").filter({ visible: true }),
+      page
+        .getByText("Colours corrected with the white paper you tapped.")
+        .filter({ visible: true }),
     ).toBeVisible();
     const percent = Number(await page.locator("[data-percent]").getAttribute("data-percent"));
     expect(percent).toBeGreaterThan(0);
@@ -244,9 +246,47 @@ test.describe("the white-paper step (uploaded photo)", () => {
     await expect(status).toContainText("That spot is too dark to use as white.");
     await tapPhoto(page, photos.TAP.glare);
     await expect(status).toContainText("That spot is so bright that its colour is lost.");
-    await expect(button(page, "Use these colours")).toHaveCount(0);
-    await button(page, "Skip this step").click();
+    await expect(button(page, "Use these colours")).toBeDisabled();
+    await button(page, "Skip: no paper in my photo").click();
     await expect(page).toHaveURL("/quiz");
+  });
+
+  test("a stray tap: Skip keeps its place and gives an uncalibrated result; Undo disables Use", async () => {
+    // Bug found on 2026-12-20 (D-046): after an accepted tap the primary button turned into
+    // "Use these colours" where "Skip this step" had been. Now Skip never changes.
+    const skip = button(page, "Skip: no paper in my photo");
+    const use = button(page, "Use these colours");
+    // Where Use sits relative to Skip (the before/after appears above both, moving them together).
+    const offset = async () => {
+      const [s, u] = [(await skip.boundingBox())!, (await use.boundingBox())!];
+      return { x: u.x - s.x, y: u.y - s.y };
+    };
+    const before = await offset();
+    expect(before.y).toBe(0); // one row, Use to the right of Skip
+    expect(before.x).toBeGreaterThan(0);
+    await expect(use).toBeDisabled();
+    await tapPhoto(page, photos.TAP.paper);
+    await expect(use).toBeEnabled();
+    expect(await offset()).toEqual(before);
+    await expect(skip).toHaveText("Skip: no paper in my photo");
+
+    await button(page, "Undo, I didn't mean to tap").click();
+    await expect(use).toBeDisabled();
+    await expect(page.getByText("Before and after")).toHaveCount(0);
+
+    await tapPhoto(page, photos.TAP.paper);
+    await expect(use).toBeEnabled();
+    await skip.click();
+    await expect(page).toHaveURL("/quiz");
+    await answerQuiz(page, WARM);
+    await page.getByRole("link", { name: "See my results" }).click();
+    await expect(page).toHaveURL("/results");
+    await expect(
+      page.getByText("Up to 85% without white-paper calibration.").filter({ visible: true }),
+    ).toBeVisible();
+    await expect(page.getByText("Colours corrected with the white paper you tapped.")).toHaveCount(
+      0,
+    );
   });
 
   test("works with the keyboard: arrow keys move the marker, Enter checks it", async () => {
