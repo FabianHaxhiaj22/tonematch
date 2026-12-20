@@ -348,6 +348,9 @@
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;
+    /* 16 px up to 2048 px wide, then in proportion (20 px at 2560), so rem-sized type, spacing
+       and the 75rem container grow with a very wide screen instead of sitting small in it. */
+    font-size: max(16px, 0.78125vw);
   }
 
   body {

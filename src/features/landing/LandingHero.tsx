@@ -142,7 +142,7 @@ export function LandingHero({ rankings }: { rankings: Rankings }) {
         ref={mesh}
         className="relative mx-auto my-6 flex h-[54svh] min-h-72 w-full items-center justify-center [perspective:1100px] lg:absolute lg:inset-x-0 lg:top-10 lg:bottom-20 lg:my-0 lg:h-auto lg:translate-y-[var(--my,0px)] lg:opacity-[var(--mo,1)]"
       >
-        <div className="relative aspect-[3/4] h-full max-h-[780px] [transform:rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))] [transition:transform_700ms_var(--tm-ease-out)] lg:h-[min(86vh,780px)]">
+        <div className="relative aspect-[3/4] h-full max-h-[48.75rem] [transform:rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))] [transition:transform_700ms_var(--tm-ease-out)] lg:h-[min(86vh,48.75rem)]">
           <FaceMesh className="absolute inset-0 size-full overflow-visible" />
           <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
             <div className="tm-scan-line absolute inset-0" />

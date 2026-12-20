@@ -47,7 +47,7 @@ export function PinnedScan() {
           <svg
             viewBox={`0 0 ${W} ${H}`}
             aria-hidden="true"
-            className="h-[34svh] w-auto overflow-visible lg:h-[min(66vh,560px)]"
+            className="h-[34svh] w-auto overflow-visible lg:h-[min(72vh,44rem)]"
           >
             <FaceLines />
             {READINGS.map((id, i) => {
@@ -78,14 +78,14 @@ export function PinnedScan() {
             />
           </svg>
         </div>
-        <div className="relative px-6 py-6 lg:p-[clamp(1.5rem,5vw,5rem)]">
+        <div className="relative px-6 py-6 lg:grid lg:content-center lg:p-[clamp(1.5rem,5vw,5rem)]">
           <h2 id="scan-title" className="sr-only">
             {t("home.scan.label")}
           </h2>
           <p className="eyebrow text-muted">
             {t("home.scan.reading", { n: step + 1, total: READINGS.length })}
           </p>
-          <ol className="relative mt-4 h-[26svh] lg:h-[50%]">
+          <ol className="relative mt-4 h-[26svh] lg:h-[clamp(24rem,32vw,40rem)]">
             {READINGS.map((id, i) => (
               <li
                 key={id}
@@ -95,12 +95,17 @@ export function PinnedScan() {
                 <h3 className="font-display text-[clamp(2.5rem,5.6vw,5.75rem)] leading-none tracking-[-0.02em]">
                   {t(`home.scan.${id}.title` as MessageKey)}
                 </h3>
-                <p className="mt-4 max-w-[24em] text-[1.0625rem] text-muted">
+                <p className="mt-4 max-w-[24em] text-[1.0625rem] text-muted lg:text-[clamp(1.0625rem,1.35vw,1.75rem)]">
                   {t(`home.scan.${id}.body` as MessageKey)}
                 </p>
                 <p className="mt-6 flex items-center gap-4">
-                  <i className="block size-12 lg:size-16" style={{ background: colour(id) }} />
-                  <span className="font-display text-2xl">{colour(id).toUpperCase()}</span>
+                  <i
+                    className="block size-12 lg:size-[clamp(4rem,5vw,7rem)]"
+                    style={{ background: colour(id) }}
+                  />
+                  <span className="font-display text-2xl lg:text-[clamp(1.5rem,2.2vw,3rem)]">
+                    {colour(id).toUpperCase()}
+                  </span>
                 </p>
               </li>
             ))}

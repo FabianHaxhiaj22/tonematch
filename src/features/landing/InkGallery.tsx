@@ -97,7 +97,7 @@ export function InkGallery({ rankings }: { rankings: Rankings }) {
           {metals.map((m, i) => (
             <li
               key={m.id}
-              className="relative grid h-[min(60svh,34rem)] flex-[0_0_80vw] snap-start place-items-center overflow-hidden border-l border-white/15 lg:flex-[0_0_clamp(300px,40vw,600px)]"
+              className="relative grid h-[min(60svh,34rem)] flex-[0_0_80vw] snap-start place-items-center overflow-hidden border-l border-white/15 lg:flex-[0_0_clamp(18.75rem,40vw,37.5rem)]"
             >
               <span className="eyebrow absolute top-0 left-6 opacity-60">
                 {String(i + 1).padStart(2, "0")}
