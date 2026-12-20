@@ -187,7 +187,7 @@ test("calibration re-settles the readings card on the corrected numbers", async 
   await img.click({
     position: { x: photos.TAP.paper.x * box.width, y: photos.TAP.paper.y * box.height },
   });
-  await expect(page.getByRole("button", { name: "Use these colours" })).toBeVisible(ANALYSIS_DONE);
+  await expect(page.getByRole("button", { name: "Use these colours" })).toBeEnabled(ANALYSIS_DONE);
   await expect(factors).not.toContainText("No white paper used");
 });
 
@@ -204,7 +204,7 @@ test.describe("privacy", () => {
     await page.goto("/analyze");
     await choose(page, photos.closeUp());
     await expect(h1(page)).toHaveText(CALIBRATE_TITLE, ANALYSIS_DONE);
-    await page.getByRole("button", { name: "Skip this step" }).click();
+    await page.getByRole("button", { name: "Skip: no paper in my photo" }).click();
     await expect(page).toHaveURL("/quiz");
 
     // The panel and its card are gone with the photo.
@@ -276,7 +276,7 @@ test.describe("privacy", () => {
     await page.goto("/analyze");
     await choose(page, photos.closeUp());
     await expect(h1(page)).toHaveText(CALIBRATE_TITLE, ANALYSIS_DONE);
-    await page.getByRole("button", { name: "Skip this step" }).click();
+    await page.getByRole("button", { name: "Skip: no paper in my photo" }).click();
     await expect(page).toHaveURL("/quiz");
     expect(suspicious).toEqual([]);
   });

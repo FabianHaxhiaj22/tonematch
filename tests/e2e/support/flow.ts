@@ -47,7 +47,7 @@ export async function analysePhoto(page: Page) {
   await page.goto("/");
   await page.getByLabel("Choose a photo").filter({ visible: true }).setInputFiles(photos.closeUp());
   await reachCalibration(page);
-  await page.getByRole("button", { name: "Skip this step" }).click();
+  await page.getByRole("button", { name: "Skip: no paper in my photo" }).click();
   await expect(page).toHaveURL("/quiz");
 }
 

@@ -7,6 +7,7 @@ import { labToSrgb, linearToSrgb, rgbToHex, type Lab, type LinearRgb } from "@/l
 import { CALIBRATION_MARKER_STEP } from "./config";
 import { pointInPolygon } from "./geometry";
 import type { RgbaImage } from "./image";
+import { looksLikeBackground, similarRegion } from "./paperRegion";
 import { analysePhoto, type DetectedFace } from "./pipeline";
 import { faceOutline } from "./regions";
 import type { PhotoSummary } from "./score";
@@ -66,11 +67,18 @@ export function calibrationSwatches(
 
 /**
  * Why a tap can't calibrate: the white-balance patch checks (./whiteBalance); a tap on the face
- * itself (skin often passes those checks, so it is refused by position); or a photo that no
- * longer analyses (not expected: it is the photo that was just analysed).
+ * itself (skin often passes those checks, so it is refused by position); a tap on the background
+ * around the head (an off-white wall passes them too, so it is refused by shape, D-046); or a
+ * photo that no longer analyses (not expected: it is the photo that was just analysed).
  */
 export type CalibrationFailure =
-  "OUTSIDE_IMAGE" | "TOO_DARK" | "CLIPPED" | "GAINS_OUT_OF_RANGE" | "ON_FACE" | "NOT_ANALYSED";
+  | "OUTSIDE_IMAGE"
+  | "TOO_DARK"
+  | "CLIPPED"
+  | "GAINS_OUT_OF_RANGE"
+  | "ON_FACE"
+  | "BACKGROUND"
+  | "NOT_ANALYSED";
 
 export type CalibrationOutcome =
   | { ok: true; patchMean: LinearRgb; gains: WhiteBalanceGains; summary: PhotoSummary }
@@ -93,6 +101,10 @@ export function calibratePhoto(
   }
   const patch = measureWhitePatch(img, px.x, px.y);
   if (!patch.ok) return { ok: false, reason: patch.reason };
+  // "Around the head" needs a head: without a face the analysis below refuses the photo anyway.
+  if (face && looksLikeBackground(similarRegion(img, px.x, px.y))) {
+    return { ok: false, reason: "BACKGROUND" };
+  }
   const analysis = analysePhoto(img, faces, { gains: patch.gains });
   if (analysis.kind !== "analysed") return { ok: false, reason: "NOT_ANALYSED" };
   return { ok: true, patchMean: patch.patchMean, gains: patch.gains, summary: analysis.summary };

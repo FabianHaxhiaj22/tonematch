@@ -131,13 +131,15 @@ describe("PhotoStep (/analyze)", () => {
     expect(photoButton()).toBeInTheDocument();
     expect(URL.revokeObjectURL).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole("button", { name: "Skip this step" }));
+    fireEvent.click(screen.getByRole("button", { name: "Skip: no paper in my photo" }));
     expect(useFlowStore.getState().photo).toBeNull();
     expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:photo");
     expect(push).toHaveBeenCalledWith("/quiz");
     // Coming back: analysed and removed, uncalibrated.
     expect(h1()).toHaveTextContent("Your photo was analysed and removed");
-    expect(screen.queryByText("Colours corrected with white paper.")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Colours corrected with the white paper you tapped."),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Continue to the questions" })).toHaveAttribute(
       "href",
       "/quiz",
@@ -172,7 +174,7 @@ describe("PhotoStep (/analyze)", () => {
     expect(
       screen.getByText("You chose to analyse it anyway, so your result will be less certain."),
     ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Skip this step" }));
+    fireEvent.click(screen.getByRole("button", { name: "Skip: no paper in my photo" }));
     expect(push).toHaveBeenCalledWith("/quiz");
   });
 
@@ -256,6 +258,7 @@ describe("PhotoStep (/analyze)", () => {
     expect(calibrations[0]!.point).toEqual({ x: 0.25, y: 0.75 });
     expect(calibrations[0]!.photo).toBe(useFlowStore.getState().photo!.file);
     expect(screen.getByTestId("calibration-marker")).toHaveStyle({ left: "25%", top: "75%" });
+    expect(screen.getByRole("button", { name: "Use these colours" })).toBeDisabled();
 
     calibrations[0]!.resolve(CALIBRATED);
     await flush();
@@ -270,7 +273,58 @@ describe("PhotoStep (/analyze)", () => {
     expect(useFlowStore.getState().photo).toBeNull();
     expect(push).toHaveBeenCalledWith("/quiz");
     expect(h1()).toHaveTextContent("Your photo was analysed and removed");
-    expect(screen.getByText("Colours corrected with white paper.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Colours corrected with the white paper you tapped."),
+    ).toBeInTheDocument();
+  });
+
+  it("calibration: Skip and Use never share a place; Use is disabled until a tap is accepted", async () => {
+    await reachCalibration();
+    const skip = screen.getByRole("button", { name: "Skip: no paper in my photo" });
+    const use = screen.getByRole("button", { name: "Use these colours" });
+    expect(use).toBeDisabled();
+    const skipClass = skip.className;
+    fireEvent.click(photoButton(), { detail: 1, clientX: 25, clientY: 150 });
+    calibrations[0]!.resolve(CALIBRATED);
+    await flush();
+    // The same two buttons, in the same order, Skip unchanged: only Use is now enabled.
+    const buttons = screen.getAllByRole("button").map((b) => b.textContent);
+    expect(buttons.indexOf("Skip: no paper in my photo")).toBeLessThan(
+      buttons.indexOf("Use these colours"),
+    );
+    expect(screen.getByRole("button", { name: "Skip: no paper in my photo" })).toBe(skip);
+    expect(skip.className).toBe(skipClass);
+    expect(screen.getByRole("button", { name: "Use these colours" })).toBe(use);
+    expect(use).toBeEnabled();
+    // A click on Skip after an accepted tap still keeps the first, uncalibrated result.
+    fireEvent.click(skip);
+    const phase = useAnalysisStore.getState().phase;
+    expect(phase.status === "done" && phase.summary.evidence.calibrated).toBe(false);
+    expect(push).toHaveBeenCalledWith("/quiz");
+    expect(
+      screen.queryByText("Colours corrected with the white paper you tapped."),
+    ).not.toBeInTheDocument();
+  });
+
+  it("calibration: 'Undo' clears an accepted tap, disables Use and keeps focus on the photo", async () => {
+    await reachCalibration();
+    fireEvent.click(photoButton(), { detail: 1, clientX: 25, clientY: 150 });
+    calibrations[0]!.resolve(CALIBRATED);
+    await flush();
+    fireEvent.click(screen.getByRole("button", { name: "Undo, I didn't mean to tap" }));
+    expect(screen.queryByText("Before and after")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("calibration-marker")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Use these colours" })).toBeDisabled();
+    expect(photoButton()).toHaveFocus();
+  });
+
+  it("calibration: a new tap after an accepted one disables Use while it is checked", async () => {
+    await reachCalibration();
+    fireEvent.click(photoButton(), { detail: 1, clientX: 25, clientY: 150 });
+    calibrations[0]!.resolve(CALIBRATED);
+    await flush();
+    fireEvent.click(photoButton(), { detail: 1, clientX: 10, clientY: 10 });
+    expect(screen.getByRole("button", { name: "Use these colours" })).toBeDisabled();
   });
 
   it("calibration by keyboard: arrows move the marker, Enter checks that point", async () => {
@@ -301,6 +355,7 @@ describe("PhotoStep (/analyze)", () => {
 
   it.each([
     ["ON_FACE", "That's your face. Tap the white paper instead."],
+    ["BACKGROUND", "That looks like the wall or background behind you."],
     ["TOO_DARK", "That spot is too dark to use as white."],
     ["CLIPPED", "That spot is so bright that its colour is lost."],
     ["GAINS_OUT_OF_RANGE", "That spot doesn't look like white paper."],
@@ -312,8 +367,8 @@ describe("PhotoStep (/analyze)", () => {
     calibrations[0]!.resolve({ ok: false, reason });
     await flush();
     expect(screen.getByRole("status")).toHaveTextContent(text);
-    expect(screen.queryByRole("button", { name: "Use these colours" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Skip this step" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Use these colours" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Skip: no paper in my photo" })).toBeEnabled();
   });
 
   it("calibration: a worker failure is reported, and the next tap tries again", async () => {

@@ -16,7 +16,7 @@ test("scan panel frame times with 4× CPU throttling (report only)", async ({ pa
   await page.goto("/analyze");
   // Warm the model cache first, so the measured run is the scan, not the download.
   await page.getByLabel("Choose a photo").filter({ visible: true }).setInputFiles(photos.closeUp());
-  await expect(page.getByRole("button", { name: "Skip this step" })).toBeVisible({
+  await expect(page.getByRole("button", { name: "Skip: no paper in my photo" })).toBeVisible({
     timeout: ANALYSIS_DONE_TIMEOUT_MS,
   });
   await page.getByRole("button", { name: "Choose another photo" }).click();
@@ -38,7 +38,7 @@ test("scan panel frame times with 4× CPU throttling (report only)", async ({ pa
   await page.getByLabel("Choose a photo").filter({ visible: true }).setInputFiles(photos.closeUp());
   // The scan has played when the white-paper step replaces it.
   await expect(page.getByTestId("scan-panel")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Skip this step" })).toBeVisible({
+  await expect(page.getByRole("button", { name: "Skip: no paper in my photo" })).toBeVisible({
     timeout: ANALYSIS_DONE_TIMEOUT_MS,
   });
   const frames = await page.evaluate(() => {

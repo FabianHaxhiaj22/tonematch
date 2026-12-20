@@ -40,7 +40,7 @@ Each PR: its own branch, tests, lint / typecheck / test / build green, screensho
 
 PRs 1 and 2 can start at once and in parallel; 3–6 build on 2. If the owners prefer fewer PRs, 4 + 5 and 6 + 3 merge cleanly.
 
-**Docs with the PRs:** SPEC §13 (scan timing, white-paper step, transitions, layout) and §14 (these rows, before 4c) in PR 2; DESIGN.md component sections rewritten by the PR that ships each one; D-046 for the layout system and the transition approach (React `<ViewTransition>`, no new dependency).
+**Docs with the PRs:** SPEC §13 (scan timing, white-paper step, transitions, layout) and §14 (these rows, before 4c) in PR 2; DESIGN.md component sections rewritten by the PR that ships each one; D-047 for the layout system and the transition approach (React `<ViewTransition>`, no new dependency).
 
 ## New strings (drafts; sq needs native review)
 
