@@ -310,9 +310,9 @@ export function ResultsView({
 
       {/* ── Share card and "Remember this result" (M6c) ──────────────────────────── */}
       <InViewReveal
-        className={`${CONTAINER} grid gap-12 pt-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-x-20`}
+        className={`${CONTAINER} grid gap-12 pt-16 ${remember ? "lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-x-20" : ""}`}
       >
-        <ShareCard view={view} />
+        <ShareCard view={view} wide={!remember} />
         {remember && <div className="lg:pt-20">{remember}</div>}
       </InViewReveal>
 
