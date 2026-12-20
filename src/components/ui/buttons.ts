@@ -1,25 +1,25 @@
 /**
- * Button styles (DESIGN.md "Components"). Class strings rather than components, so they work on
- * <button>, <Link> and <label> alike. M7.5: the control radius (`rounded-control`, 10 px) and a
- * short colour / lift transition on hover-capable devices (`motion-safe` only).
+ * Button styles (design-direction.md "Buttons"). Class strings, so they work on <button>, <Link>
+ * and <label> alike; <Button> and <TextLink> wrap them. Square corners, caps labels, at least
+ * 48 px tall. On hover a fill wipes up from the bottom.
  */
 
-/** Shared hover behaviour: a 1 px lift with the raised shadow, only where hover exists. */
-const HOVER =
-  "motion-safe:transition-[translate,box-shadow,background-color] motion-safe:duration-200 motion-safe:ease-out motion-safe:[@media(hover:hover)]:hover:-translate-y-px";
+const BASE =
+  "relative isolate inline-flex min-h-12 items-center justify-center overflow-hidden border border-ink px-8 text-center text-xs font-medium tracking-[0.13em] uppercase";
 
-/**
- * Disabled (M7.5 design pass, DESIGN.md "Cards, panels and buttons"): solid muted colours rather
- * than opacity, so nothing behind the button shows through, and no hover lift.
- */
+const WIPE =
+  "before:absolute before:inset-0 before:-z-10 before:origin-bottom before:scale-y-0 before:ease-out motion-safe:before:transition-transform motion-safe:before:duration-[450ms] [@media(hover:hover)]:enabled:hover:before:scale-y-100 [@media(hover:hover)]:[&:is(a,label)]:hover:before:scale-y-100";
+
+/** Disabled: solid muted colours rather than opacity, so nothing shows through. */
 const DISABLED =
-  "disabled:pointer-events-none disabled:border disabled:border-line disabled:bg-sunken disabled:text-muted";
+  "disabled:pointer-events-none disabled:border-line disabled:bg-sunken disabled:text-muted";
 
-/** Primary: ink fill, control radius, tracked capitals, at least 48 px tall. */
-export const BUTTON_PRIMARY = `inline-flex min-h-12 items-center justify-center rounded-control bg-ink px-7 text-sm font-medium tracking-[0.14em] text-on-ink uppercase ${HOVER} [@media(hover:hover)]:hover:shadow-raised ${DISABLED}`;
+/** Primary: solid ink. */
+export const BUTTON_PRIMARY = `${BASE} ${WIPE} bg-ink text-on-ink before:bg-ink-hover ${DISABLED}`;
 
-/** Secondary: same shape, ink outline on the page background. */
-export const BUTTON_OUTLINE = `inline-flex min-h-12 items-center justify-center rounded-control border border-ink px-7 text-sm font-medium tracking-[0.14em] text-ink uppercase ${HOVER} [@media(hover:hover)]:hover:bg-surface ${DISABLED}`;
+/** Secondary: a 1 px ink outline that fills with ink. */
+export const BUTTON_OUTLINE = `${BASE} ${WIPE} text-ink before:bg-ink motion-safe:transition-colors [@media(hover:hover)]:enabled:hover:text-on-ink [@media(hover:hover)]:[&:is(a,label)]:hover:text-on-ink ${DISABLED}`;
 
-/** Text action: an underlined accent link-button, at least 44 px tall. */
-export const BUTTON_TEXT = "min-h-11 text-sm text-accent underline underline-offset-4";
+/** Tertiary: caps text with an underline that redraws on hover. At least 44 px tall. */
+export const BUTTON_TEXT =
+  "min-h-11 text-xs font-medium tracking-[0.13em] text-ink uppercase underline decoration-1 underline-offset-8 [@media(hover:hover)]:hover:decoration-2";

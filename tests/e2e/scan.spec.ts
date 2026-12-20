@@ -8,6 +8,7 @@ import { expect, test, type ConsoleMessage, type Page } from "@playwright/test";
 import { answerQuiz, CALIBRATE_TITLE, h1, WARM } from "./support/flow";
 import * as photos from "./support/photos";
 import { ANALYSIS_DONE_TIMEOUT_MS } from "./support/timeouts";
+import { showHeader } from "./support/header";
 
 const ANALYSIS_DONE = { timeout: ANALYSIS_DONE_TIMEOUT_MS };
 const A11Y_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
@@ -300,6 +301,7 @@ test.describe("accessibility and layout", () => {
 
   test("in Albanian", async ({ page }) => {
     await page.goto("/");
+    await showHeader(page);
     await page.getByRole("button", { name: /Shqip/ }).click();
     const release = await holdModels(page);
     await choose(page, photos.closeUp(), "Zgjidh një foto");

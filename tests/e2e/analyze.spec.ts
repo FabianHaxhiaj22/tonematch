@@ -9,6 +9,7 @@ import { MODEL_PATHS } from "../../src/lib/models/paths";
 import { CALIBRATE_TITLE, calibrationPhoto, tapPhoto } from "./support/flow";
 import * as photos from "./support/photos";
 import { ANALYSIS_DONE_TIMEOUT_MS } from "./support/timeouts";
+import { showHeader } from "./support/header";
 
 /** For every check that waits for an analysis to finish (model load + detection). */
 const ANALYSIS_DONE = { timeout: ANALYSIS_DONE_TIMEOUT_MS };
@@ -245,6 +246,7 @@ test.describe("quality report", () => {
 
   test("in Albanian", async ({ page }) => {
     await page.goto("/");
+    await showHeader(page);
     await page.getByRole("button", { name: /Shqip/ }).click();
     await choose(page, photos.portrait(), "Zgjidh një foto");
     await expect(heading(page)).toHaveText("Kontrollo foton", ANALYSIS_DONE);

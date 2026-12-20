@@ -4,6 +4,7 @@
  */
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { showHeader } from "./support/header";
 
 const A11Y_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const axe = async (page: Page) =>
@@ -11,6 +12,7 @@ const axe = async (page: Page) =>
 const noHorizontalScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 const toAlbanian = async (page: Page) => {
+  await showHeader(page);
   await page.getByRole("button", { name: /Shqip/ }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "sq");
 };

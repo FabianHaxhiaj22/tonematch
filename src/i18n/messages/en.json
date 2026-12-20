@@ -382,7 +382,8 @@
       "guide": "Guide",
       "about": "About",
       "faq": "FAQ",
-      "menu": "Menu"
+      "menu": "Menu",
+      "analyse": "Analyse"
     },
     "languageShort": {
       "en": "EN",
@@ -396,7 +397,8 @@
       "about": "About",
       "guide": "Guide",
       "faq": "FAQ",
-      "contact": "Contact"
+      "contact": "Contact",
+      "tagline": "Runs on your device. Your photo never leaves it."
     }
   },
   "landing": {
@@ -832,7 +834,7 @@
       },
       "saved": {
         "q": "What is saved, and where?",
-        "a": "Nothing, unless you choose “Remember this result”: then the result (never the photo) is saved in this browser, up to your {max} most recent. A Light or Dark choice is remembered too, until you choose System."
+        "a": "Nothing, unless you choose “Remember this result”: then the result (never the photo) is saved in this browser, up to your {max} most recent."
       },
       "delete": {
         "q": "How do I delete my saved results?",
@@ -871,8 +873,8 @@
         "a": "Bare cheeks work best: blush and bronzer change their colour, and ToneMatch can't tell makeup from skin."
       },
       "languages": {
-        "q": "Which languages and themes are there?",
-        "a": "English and Albanian (EN / SQ at the top), in light or dark. System follows your device."
+        "q": "Which languages are there?",
+        "a": "English and Albanian (EN / SQ at the top)."
       },
       "free": {
         "q": "Is it free? Do I need an account?",

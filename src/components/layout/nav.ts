@@ -2,11 +2,12 @@ import type { MessageKey } from "@/i18n/messages";
 
 export type NavLink = { href: string; labelKey: MessageKey };
 
-/** Header links (M6d): the content pages. The flow starts from the landing page's upload. */
+/** Header links: the photo step, then the content pages. */
 export const HEADER_LINKS = [
+  { href: "/analyze", labelKey: "layout.nav.analyse" },
   { href: "/guide", labelKey: "layout.nav.guide" },
-  { href: "/about", labelKey: "layout.nav.about" },
   { href: "/faq", labelKey: "layout.nav.faq" },
+  { href: "/about", labelKey: "layout.nav.about" },
 ] as const satisfies readonly NavLink[];
 
 /** Footer links (M6d). The privacy notice joins them in M8, when /privacy exists. */

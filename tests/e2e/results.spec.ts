@@ -5,6 +5,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { SPLIT, WARM, analysePhoto, answerQuiz, h1, reachResults } from "./support/flow";
+import { showHeader } from "./support/header";
 
 const A11Y_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -237,6 +238,7 @@ test.describe("accessibility", () => {
     await reachResults(page);
     await axe(page);
 
+    await showHeader(page);
     await page.getByRole("button", { name: /Shqip/ }).click();
     await expect(page.locator("html")).toHaveAttribute("lang", "sq");
     await expect(page.getByRole("heading", { name: "Metalet për ty" })).toBeVisible();
@@ -258,6 +260,7 @@ test.describe("accessibility", () => {
     await analysePhoto(page);
     await page.getByRole("radio", { name: WARM[0], exact: true }).check();
     await axe(page);
+    await showHeader(page);
     await page.getByRole("button", { name: /Shqip/ }).click();
     await expect(h1(page)).toHaveText("Saktëso rezultatin");
     await axe(page);
@@ -269,6 +272,7 @@ test.describe("phone width", () => {
     await page.setViewportSize({ width: 360, height: 740 });
     await reachResults(page);
     expect(await noHorizontalScroll(page)).toBe(true);
+    await showHeader(page);
     await page.getByRole("button", { name: /Shqip/ }).click();
     await expect(page.getByRole("heading", { name: "Metalet për ty" })).toBeVisible();
     expect(await noHorizontalScroll(page)).toBe(true);

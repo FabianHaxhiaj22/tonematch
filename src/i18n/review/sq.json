@@ -215,8 +215,8 @@
     "faq.items.free.q": "reviewed",
     "faq.items.heic.a": "reviewed",
     "faq.items.heic.q": "reviewed",
-    "faq.items.languages.a": "reviewed",
-    "faq.items.languages.q": "reviewed",
+    "faq.items.languages.a": "needs-native-review",
+    "faq.items.languages.q": "needs-native-review",
     "faq.items.lighting.a": "reviewed",
     "faq.items.lighting.q": "reviewed",
     "faq.items.makeup.a": "reviewed",
@@ -225,7 +225,7 @@
     "faq.items.mst.q": "reviewed",
     "faq.items.photo.a": "reviewed",
     "faq.items.photo.q": "reviewed",
-    "faq.items.saved.a": "reviewed",
+    "faq.items.saved.a": "needs-native-review",
     "faq.items.saved.q": "reviewed",
     "faq.lede": "reviewed",
     "faq.more": "reviewed",
@@ -619,6 +619,8 @@
     "undertone.neutral": "reviewed",
     "undertone.neutral-cool": "reviewed",
     "undertone.neutral-warm": "reviewed",
-    "undertone.warm": "reviewed"
+    "undertone.warm": "reviewed",
+    "layout.nav.analyse": "needs-native-review",
+    "layout.footer.tagline": "needs-native-review"
   }
 }

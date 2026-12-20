@@ -4,6 +4,7 @@
  */
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { showHeader } from "./support/header";
 
 const A11Y_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -45,6 +46,7 @@ const noHorizontalScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
 const toAlbanian = async (page: Page) => {
+  await showHeader(page);
   await page.getByRole("button", { name: /Shqip/ }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "sq");
 };
@@ -119,7 +121,7 @@ test.describe("header and footer", () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/guide");
     const nav = page.getByRole("navigation", { name: "Main" });
-    await expect(nav.getByRole("link")).toHaveText(["Guide", "About", "FAQ"]);
+    await expect(nav.getByRole("link")).toHaveText(["Analyse", "Guide", "FAQ", "About"]);
     await expect(nav.getByRole("link", { name: "Guide" })).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("button", { name: "Menu" })).toBeHidden();
   });
@@ -157,10 +159,10 @@ test.describe("phone menu", () => {
     const menu = page.getByRole("navigation", { name: "Main" });
     await expect(menu).toBeVisible();
 
-    await page.keyboard.press("Tab");
-    await expect(menu.getByRole("link", { name: "Guide" })).toBeFocused();
-    await page.keyboard.press("Tab");
-    await expect(menu.getByRole("link", { name: "About" })).toBeFocused();
+    for (const name of ["Analyse", "Guide", "FAQ", "About"]) {
+      await page.keyboard.press("Tab");
+      await expect(menu.getByRole("link", { name })).toBeFocused();
+    }
 
     await page.keyboard.press("Escape");
     await expect(button).toHaveAttribute("aria-expanded", "false");

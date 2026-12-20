@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { FlowLifecycle } from "@/components/layout/FlowLifecycle";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { PageCurtain } from "@/components/motion/PageCurtain";
+import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { bodyFont, displayFont } from "./fonts";
+import "lenis/dist/lenis.css";
 import "./globals.css";
 
 // English metadata until M8 adds locale routing and localised metadata/OG tags.
@@ -17,11 +20,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${displayFont.variable} ${bodyFont.variable} h-full`}>
       <body className="flex min-h-full flex-col">
         <SiteHeader />
-        <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
+        <main id="main" tabIndex={-1} className="flex-1 pt-18 focus:outline-none">
           {children}
         </main>
         <SiteFooter />
         <FlowLifecycle />
+        <PageCurtain />
+        <SmoothScroll />
       </body>
     </html>
   );

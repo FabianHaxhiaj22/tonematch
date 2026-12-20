@@ -382,7 +382,8 @@
       "guide": "Udhëzuesi",
       "about": "Rreth nesh",
       "faq": "Pyetje",
-      "menu": "Menyja"
+      "menu": "Menyja",
+      "analyse": "Analizo"
     },
     "languageShort": {
       "en": "EN",
@@ -396,7 +397,8 @@
       "about": "Rreth nesh",
       "guide": "Udhëzuesi",
       "faq": "Pyetje të shpeshta",
-      "contact": "Kontakt"
+      "contact": "Kontakt",
+      "tagline": "Punon në pajisjen tënde. Fotoja jote nuk del kurrë prej saj."
     }
   },
   "landing": {
@@ -832,7 +834,7 @@
       },
       "saved": {
         "q": "Çfarë ruhet dhe ku?",
-        "a": "Asgjë, përveç nëse zgjedh “Ruaje këtë rezultat”: atëherë rezultati, jo fotoja, ruhet në këtë shfletues, deri në {max} rezultatet më të fundit. Ruhet edhe zgjedhja E çelët ose E errët, derisa të zgjedhësh Sipas sistemit."
+        "a": "Asgjë, përveç nëse zgjedh “Ruaje këtë rezultat”: atëherë rezultati, jo fotoja, ruhet në këtë shfletues, deri në {max} rezultatet më të fundit."
       },
       "delete": {
         "q": "Si i fshij rezultatet e ruajtura?",
@@ -871,8 +873,8 @@
         "a": "Faqet pa grim japin rezultatin më të mirë: ruzhi dhe bronzeri ua ndryshojnë ngjyrën, dhe ToneMatch nuk e dallon dot grimin nga lëkura."
       },
       "languages": {
-        "q": "Cilat gjuhë dhe tema ka?",
-        "a": "Anglisht dhe shqip (EN / SQ në krye), me temë të çelët ose të errët. “Sipas sistemit” ndjek pajisjen tënde."
+        "q": "Cilat gjuhë ka?",
+        "a": "Anglisht dhe shqip (EN / SQ në krye)."
       },
       "free": {
         "q": "A është falas? A më duhet llogari?",

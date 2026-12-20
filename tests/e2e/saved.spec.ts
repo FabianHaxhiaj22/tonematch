@@ -5,6 +5,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { h1, reachResults } from "./support/flow";
+import { showHeader } from "./support/header";
 
 const A11Y_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const ALLOWED_KEYS = [
@@ -142,6 +143,7 @@ test.describe("accessibility and phone width", () => {
     await remember(page).click();
     await expect(page.getByText("Saved in this browser")).toBeVisible();
     await axe(page);
+    await showHeader(page);
     await page.getByRole("button", { name: /Shqip/ }).click();
     await expect(page.getByRole("heading", { name: "Ndaje rezultatin" })).toBeVisible();
     await axe(page);
@@ -158,6 +160,7 @@ test.describe("accessibility and phone width", () => {
     await page.getByRole("contentinfo").getByRole("link", { name: "My results" }).click();
     await expect(rows(page)).toHaveCount(2);
     await axe(page);
+    await showHeader(page);
     await page.getByRole("button", { name: /Shqip/ }).click();
     await expect(h1(page)).toHaveText("Rezultatet e mia");
     await axe(page);
@@ -185,6 +188,7 @@ test.describe("accessibility and phone width", () => {
     await page.getByRole("contentinfo").getByRole("link", { name: "My results" }).click();
     await expect(rows(page)).toHaveCount(2);
     expect(await noHorizontalScroll(page)).toBe(true);
+    await showHeader(page);
     await page.getByRole("button", { name: /Shqip/ }).click();
     expect(await noHorizontalScroll(page)).toBe(true);
     await rows(page).first().getByRole("link", { name: /^Hap / }).click();

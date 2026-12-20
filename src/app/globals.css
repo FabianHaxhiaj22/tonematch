@@ -21,6 +21,8 @@
   --tm-sunken: #f2f0ec;
   /* Main text, solid buttons, dark sections. */
   --tm-ink: #151413;
+  /* The fill that wipes up over a solid button on hover. */
+  --tm-ink-hover: #3a3835;
   /* Secondary text and control borders. */
   --tm-muted: #6b6862;
   /* 1px rules ("hair"; decorative, no contrast requirement). */
@@ -98,6 +100,7 @@
   --color-surface: var(--tm-surface);
   --color-sunken: var(--tm-sunken);
   --color-ink: var(--tm-ink);
+  --color-ink-hover: var(--tm-ink-hover);
   --color-muted: var(--tm-muted);
   --color-line: var(--tm-line);
   --color-accent: var(--tm-accent);
@@ -242,6 +245,81 @@
   text-transform: uppercase;
 }
 
+/* Tertiary action: an underline that redraws on hover (design-direction.md "Buttons"). */
+@utility tm-underline {
+  position: relative;
+  padding-bottom: 6px;
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    background: currentColor;
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    &:hover::after {
+      animation: tm-redraw 700ms var(--tm-ease-out);
+    }
+  }
+}
+@keyframes tm-redraw {
+  0% {
+    transform-origin: right;
+    transform: scaleX(1);
+  }
+  45% {
+    transform-origin: right;
+    transform: scaleX(0);
+  }
+  46% {
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  100% {
+    transform-origin: left;
+    transform: scaleX(1);
+  }
+}
+
+/* Page transition curtain (PageCurtain.tsx): rises from the bottom, leaves through the top. */
+.tm-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: var(--tm-ink);
+  color: var(--tm-on-ink);
+  pointer-events: none;
+  visibility: hidden;
+  transform: scaleY(0);
+  transform-origin: top;
+}
+.tm-curtain > span {
+  opacity: 0;
+  transition: opacity 300ms;
+}
+.tm-curtain[data-phase="cover"] {
+  visibility: visible;
+  transform: scaleY(1);
+  transform-origin: bottom;
+  transition: transform 700ms var(--tm-ease-in-out);
+}
+.tm-curtain[data-phase="cover"] > span {
+  opacity: 1;
+  transition-delay: 450ms;
+}
+.tm-curtain[data-phase="reveal"] {
+  visibility: visible;
+  transition: transform 700ms var(--tm-ease-in-out);
+}
+
+/* Ring gradient stops follow the metal tokens, and glide when the metal changes. */
+.tm-ring stop {
+  transition: stop-color 700ms var(--tm-ease-out);
+}
+
 /* Serif display sizes: hero, page title, headline, section title (design-direction.md). */
 @utility display-hero {
   font-family: var(--font-display);
@@ -285,10 +363,9 @@
     outline-offset: 3px;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
+  /* Room for the fixed header when the browser scrolls to a target or a focused control. */
+  html {
+    scroll-padding-top: 5rem;
   }
 
   @media (prefers-reduced-motion: reduce) {

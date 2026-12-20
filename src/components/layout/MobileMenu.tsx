@@ -62,7 +62,7 @@ export function MobileMenu() {
         aria-controls={panelId}
         onClick={() => setOpenOn(open ? null : pathname)}
         onBlur={onBlur}
-        className="grid size-9 place-items-center rounded-full border border-muted"
+        className="grid size-11 place-items-center border border-line"
       >
         {open ? <CloseIcon /> : <MenuIcon />}
         <span className="sr-only">{t("layout.nav.menu")}</span>
