@@ -151,7 +151,9 @@ describe("/faq", () => {
 
   it("opens and closes on a click on the question", () => {
     render(<FaqPage />);
-    const summary = screen.getByText("Does my photo leave my device?");
+    const summary = screen.getByText("Does my photo leave my device?", {
+      selector: "summary span",
+    });
     const details = summary.closest("details")!;
     fireEvent.click(summary);
     expect(details.open).toBe(true);
@@ -176,7 +178,9 @@ describe("/faq", () => {
   it("switches to Albanian", () => {
     render(<FaqPage />);
     setLocale("sq");
-    expect(screen.getByText("A largohet fotoja ime nga pajisja?")).toBeInTheDocument();
+    expect(
+      screen.getByText("A largohet fotoja ime nga pajisja?", { selector: "summary span" }),
+    ).toBeInTheDocument();
     expect(document.title).toBe("Pyetje të shpeshta · ToneMatch");
   });
 });

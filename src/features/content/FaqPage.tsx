@@ -3,19 +3,25 @@
 import Link from "next/link";
 import { useId, useState } from "react";
 import type { MessageKey } from "@/i18n/messages";
-import { PlusIcon } from "@/components/icons";
+import { viewTransition } from "@/components/motion/viewTransition";
 import { useT } from "@/i18n/useT";
 import { highlight, matchesQuery } from "@/lib/faq";
 import { MAX_SAVED } from "@/lib/saved/config";
 import { useLocaleStore } from "@/store/locale";
 import { FAQ_GROUPS } from "./config";
 import { FAQ_DRAWINGS, FaqDrawing } from "./FaqDrawing";
+import { FaqItem } from "./FaqItem";
 import { ContentPage, ContentSection, TEXT_LINK } from "./ContentPage";
 
 /** Values some answers need, from the config that owns them (never repeated in the text). */
 const ANSWER_VALUES: Record<string, Record<string, number>> = { saved: { max: MAX_SAVED } };
 
 const QUESTION_COUNT = FAQ_GROUPS.reduce((n, g) => n + g.items.length, 0);
+
+/** Each question's number, the same whatever the filter shows. */
+const NUMBERS: Record<string, number> = Object.fromEntries(
+  FAQ_GROUPS.flatMap((g) => [...g.items]).map((item, i) => [item, i + 1]),
+);
 
 /** The text with the query's matches marked (ignoring case and accents).
  * The mark is light gold in both themes, so its text stays the light theme's ink (dark).
@@ -33,19 +39,25 @@ function Marked({ text, query, locale }: { text: string; query: string; locale: 
 }
 
 /**
- * /faq (M6d; reworked in M7.5e, D-044): a search box, then the questions grouped under h2
- * headings. Each question is a native <details> card, so it opens with a click, Enter or Space and
- * needs no ARIA of our own; every answer is in the server HTML. Searching filters questions and
- * answers (case and accents ignored), opens the ones that match, marks the matches and says how
- * many there are in a polite status line. Product copy, not legal text: the privacy notice is
- * /privacy (M8).
+ * /faq (M6d; reworked in M7.5e, D-044, and in the redesign): a search box and topic filters, the
+ * numbered questions grouped under h2 headings, and from 1024 px a side panel with the current
+ * question's drawing and answer. Questions open and close smoothly, the panel crossfades, and the
+ * list slides into place when it is filtered; none of it moves with reduced motion. Searching
+ * filters questions and answers (case and accents ignored), opens the ones that match, marks the
+ * matches and says how many there are in a polite status line. Product copy, not legal text: the
+ * privacy notice is /privacy (M8).
  */
 export function FaqPage() {
   const t = useT();
   const locale = useLocaleStore((s) => s.locale);
   const [query, setQuery] = useState("");
   const [topic, setTopic] = useState<string>("all");
-  const [active, setActive] = useState<string>(FAQ_GROUPS[0].items[0]);
+  // The question in the side panel, and the one it is fading away from.
+  const [panel, setPanel] = useState<{ id: string; prev: string | null }>({
+    id: FAQ_GROUPS[0].items[0],
+    prev: null,
+  });
+  const show = (id: string) => setPanel((p) => (p.id === id ? p : { id, prev: p.id }));
   const inputId = useId();
   const searching = query.trim() !== "";
 
@@ -63,6 +75,13 @@ export function FaqPage() {
     .filter((g) => g.items.length > 0);
   const found = groups.reduce((n, g) => n + g.items.length, 0);
   const shown = query.trim();
+  // The panel never shows a question the filter has hidden.
+  const visible = groups.flatMap((g) => g.items);
+  const current = visible.find((item) => item.id === panel.id) ?? visible[0];
+  const layers = [
+    ...(panel.prev && panel.prev !== current?.id ? [{ id: panel.prev, leaving: true }] : []),
+    ...(current ? [{ id: current.id, leaving: false }] : []),
+  ];
 
   return (
     <ContentPage
@@ -71,7 +90,7 @@ export function FaqPage() {
       title={t("faq.title")}
       lede={<p>{t("faq.lede")}</p>}
     >
-      <div className="grid gap-x-16 lg:grid-cols-[minmax(0,44rem)_1fr]">
+      <div className="grid gap-x-12 lg:grid-cols-2 xl:gap-x-20">
         <div className="min-w-0">
           <div role="search" className="relative">
             <label htmlFor={inputId} className="sr-only">
@@ -92,12 +111,15 @@ export function FaqPage() {
               id={inputId}
               type="search"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                const next = e.target.value;
+                viewTransition(() => setQuery(next));
+              }}
               placeholder={t("faq.search.placeholder")}
               autoComplete="off"
               enterKeyHint="search"
               data-testid="faq-search"
-              className="min-h-16 w-full border-b border-ink bg-transparent py-3 pr-4 pl-11 font-display text-[clamp(1.5rem,3.4vw,2.5rem)] placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="min-h-16 w-full border-b border-ink bg-transparent py-3 pr-4 pl-11 font-display text-[clamp(1.25rem,2.2vw,2rem)] placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus [&::-webkit-search-cancel-button]:cursor-pointer [&::-webkit-search-cancel-button]:grayscale"
             />
           </div>
           <div
@@ -110,7 +132,7 @@ export function FaqPage() {
                 key={id}
                 type="button"
                 aria-pressed={topic === id}
-                onClick={() => setTopic(id)}
+                onClick={() => viewTransition(() => setTopic(id))}
                 className="eyebrow min-h-11 border border-ink px-4 transition-colors hover:bg-sunken aria-pressed:bg-ink aria-pressed:text-on-ink"
               >
                 {id === "all" ? t("faq.filter.all") : t(`faq.groups.${id}`)}
@@ -132,27 +154,18 @@ export function FaqPage() {
               title={t(`faq.groups.${group.id}`)}
               className="md:py-12"
             >
-              <div className="grid gap-2">
+              <div>
                 {group.items.map((item) => (
-                  <details
+                  <FaqItem
                     key={item.id}
-                    id={`faq-${item.id}`}
-                    open={searching || undefined}
-                    onToggle={(e) => e.currentTarget.open && setActive(item.id)}
-                    onMouseEnter={() => setActive(item.id)}
-                    onFocus={() => setActive(item.id)}
-                    className="group scroll-mt-24 border border-line bg-surface"
-                  >
-                    <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-card px-5 py-4 text-[1.0625rem] font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden">
-                      <span>
-                        <Marked text={item.q} query={query} locale={locale} />
-                      </span>
-                      <PlusIcon className="shrink-0 text-accent motion-safe:transition-transform group-open:rotate-45" />
-                    </summary>
-                    <p className="max-w-[42rem] px-5 pb-5 text-[0.9375rem] leading-relaxed text-muted">
-                      <Marked text={item.a} query={query} locale={locale} />
-                    </p>
-                  </details>
+                    id={item.id}
+                    number={NUMBERS[item.id]!}
+                    question={<Marked text={item.q} query={query} locale={locale} />}
+                    answer={<Marked text={item.a} query={query} locale={locale} />}
+                    forceOpen={searching}
+                    current={item.id === current?.id}
+                    onShow={() => show(item.id)}
+                  />
                 ))}
               </div>
             </ContentSection>
@@ -174,14 +187,28 @@ export function FaqPage() {
             </Link>
           </p>
         </div>
+        {/* The same words as the open question, set large: hidden from screen readers. */}
         <aside
           aria-hidden="true"
           data-testid="faq-drawing"
-          className="sticky top-28 hidden h-[min(60svh,30rem)] place-items-center self-start bg-sunken lg:grid"
+          className="sticky top-24 hidden h-[calc(100svh-8rem)] max-h-[48rem] self-start overflow-hidden bg-sunken lg:grid"
         >
-          <div key={active} className="tm-draw w-[60%]">
-            <FaqDrawing kind={FAQ_DRAWINGS[active as keyof typeof FAQ_DRAWINGS] ?? "sun"} />
-          </div>
+          {layers.map(({ id, leaving }) => (
+            <div
+              key={id}
+              className={`col-start-1 row-start-1 flex min-h-0 flex-col justify-between gap-6 p-8 xl:p-12 ${leaving ? "tm-leave" : panel.prev ? "tm-enter" : ""}`}
+            >
+              <div className="tm-draw mx-auto flex min-h-0 w-[55%] max-w-72 flex-1 items-center [&>svg]:max-h-full [&>svg]:w-full">
+                <FaqDrawing kind={FAQ_DRAWINGS[id as keyof typeof FAQ_DRAWINGS] ?? "sun"} />
+              </div>
+              <p className="font-display text-[clamp(1.5rem,2.2vw,2.25rem)] leading-tight">
+                {t(`faq.items.${id}.q` as MessageKey)}
+              </p>
+              <p className="max-w-[36em] leading-relaxed text-muted">
+                {t(`faq.items.${id}.a` as MessageKey, ANSWER_VALUES[id])}
+              </p>
+            </div>
+          ))}
         </aside>
       </div>
     </ContentPage>

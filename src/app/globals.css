@@ -289,6 +289,27 @@
   animation-timing-function: var(--tm-ease-in-out);
 }
 
+/* FAQ side panel: the answer being replaced fades out under the new one. */
+.tm-leave {
+  animation: tm-leave var(--tm-dur-fast) var(--tm-ease-out) forwards;
+}
+@keyframes tm-leave {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tm-leave {
+    display: none;
+  }
+}
+
+/* The transition picture never swallows a click made while it plays. */
+::view-transition {
+  pointer-events: none;
+}
+
 /* Page transition curtain (PageCurtain.tsx): rises from the bottom, leaves through the top. */
 .tm-curtain {
   position: fixed;
