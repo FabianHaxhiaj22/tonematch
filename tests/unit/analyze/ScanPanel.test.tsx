@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ScanPanel } from "@/features/analyze/scan/ScanPanel";
 import { ScanSummary } from "@/features/analyze/scan/ScanReadings";
-import { photoReading, STEP_MIN_MS } from "@/lib/scan";
+import { photoReading, STEP_MIN_MS, STEP_MIN_MS_FIRST } from "@/lib/scan";
 import { useLocaleStore } from "@/store/locale";
 import { useScanStore } from "@/store/scan";
 import { geometry, READINGS, SUMMARY } from "./fakes";
@@ -37,6 +37,7 @@ beforeEach(() => {
   });
   useLocaleStore.setState({ locale: "en" });
   scan().clear();
+  useScanStore.setState({ seen: true }); // the short sequence; the first visit has its own test
   scan().start(performance.now());
 });
 afterEach(() => {
@@ -91,6 +92,17 @@ describe("ScanPanel", () => {
     expect(
       screen.getByText(`Photo confidence ${reading.confidencePercent}%.`, { exact: false }),
     ).toBeInTheDocument();
+  });
+
+  it("holds the first scan of a visit for the full sequence, later ones for the short one", () => {
+    useScanStore.setState({ seen: false });
+    render(<ScanPanel photo={PHOTO} slow={false} summary={SUMMARY} />);
+    workerDone();
+    advance(total + 100);
+    expect(scan().played).toBe(false);
+    advance(Object.values(STEP_MIN_MS_FIRST).reduce((a, b) => a + b, 0) - total);
+    expect(scan().played).toBe(true);
+    expect(scan().seen).toBe(true);
   });
 
   it("'Skip animation' finishes as soon as the result is in", () => {

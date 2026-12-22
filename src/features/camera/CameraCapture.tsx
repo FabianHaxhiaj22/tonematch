@@ -192,10 +192,7 @@ export function CameraCapture() {
   const showVideo = state.name === "starting" || state.name === "live";
 
   return (
-    <section
-      aria-labelledby="camera-title"
-      className="rounded-card border border-line bg-surface p-6 shadow-card sm:p-7"
-    >
+    <section aria-labelledby="camera-title" className="border-t border-ink pt-5 pb-2">
       <h2 id="camera-title" className="font-display text-2xl">
         {t("camera.title")}
       </h2>

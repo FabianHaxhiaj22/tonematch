@@ -129,8 +129,9 @@ test.describe("status while analysing", () => {
 
     release();
     await expect(heading(page)).toHaveText("Check your photo", ANALYSIS_DONE);
-    await expect(preview(page)).toHaveCount(0);
-    // Still held, for the optional white-paper step (M7, D-042).
+    // The photo stays beside the warnings (D-052): still held, for the optional white-paper step
+    // (M7, D-042).
+    await expect(preview(page)).toBeVisible();
     expect(await blobAlive(page, url!)).toBe(true);
     await button(page, "Analyse anyway").click();
     await expect(heading(page)).toHaveText(CALIBRATE_TITLE);
@@ -314,5 +315,43 @@ test.describe("motion", () => {
     const card = page.locator("li > div").filter({ hasText: "Your face is small" });
     await expect(card).toHaveCSS("opacity", "1");
     await expect(card).toHaveCSS("transform", "none");
+  });
+});
+
+test.describe("the upload frame reacts", () => {
+  test("a file dragged over the page lights the stage and the box, and resets on leaving", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/analyze");
+    await page.waitForLoadState("networkidle"); // hydrated: the page listens for drags
+    const stage = page.getByTestId("oval-guide");
+    await expect(stage).toHaveAttribute("data-state", "idle");
+    const dt = await page.evaluateHandle(() => {
+      const d = new DataTransfer();
+      d.items.add(new File(["x"], "a.jpg", { type: "image/jpeg" }));
+      return d;
+    });
+    await page.dispatchEvent("body", "dragenter", { dataTransfer: dt });
+    await expect(stage).toHaveAttribute("data-state", "drag");
+    await expect(stage).toContainText("Drop it here");
+    await page.dispatchEvent("body", "dragleave", { dataTransfer: dt });
+    await expect(stage).toHaveAttribute("data-state", "idle");
+  });
+
+  test("a wrong file type is explained inside the same frame, with the layout unchanged", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/analyze");
+    const stage = page.getByTestId("oval-guide");
+    const before = await stage.boundingBox();
+    await page
+      .getByLabel("Choose a photo")
+      .filter({ visible: true })
+      .setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("hello") });
+    await expect(page.getByRole("alert").filter({ hasText: "can't read this file" })).toBeVisible();
+    await expect(stage).toHaveAttribute("data-state", "error");
+    expect(await stage.boundingBox()).toEqual(before);
   });
 });

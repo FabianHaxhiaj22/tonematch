@@ -39,7 +39,8 @@ function canShareFile(file: File | null): boolean {
  * and strings (drawCard.ts), so no photo can be on it. Its object URL is revoked as soon as a new
  * card replaces it or the section goes away.
  */
-export function ShareCard({ view }: { view: ResultsView }) {
+/** `wide`: preview beside the controls from lg up (when nothing else shares the row). */
+export function ShareCard({ view, wide = false }: { view: ResultsView; wide?: boolean }) {
   const t = useT();
   const headingId = useId();
   const [size, setSize] = useState<CardSize>("story");
@@ -90,7 +91,14 @@ export function ShareCard({ view }: { view: ResultsView }) {
   }
 
   return (
-    <section aria-labelledby={headingId}>
+    <section
+      aria-labelledby={headingId}
+      className={
+        wide
+          ? "lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:content-start lg:gap-x-20"
+          : undefined
+      }
+    >
       <h2
         id={headingId}
         className="font-display text-[clamp(2rem,4vw,3rem)] leading-tight font-normal"
@@ -128,9 +136,11 @@ export function ShareCard({ view }: { view: ResultsView }) {
         </div>
       </fieldset>
 
-      <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-end">
+      <div
+        className={`mt-6 flex flex-col gap-6 sm:flex-row sm:items-end ${wide ? "lg:contents" : ""}`}
+      >
         <div
-          className="flex w-full max-w-[16rem] items-center justify-center overflow-hidden rounded-card border border-line bg-surface"
+          className={`flex w-full max-w-[16rem] items-center justify-center overflow-hidden rounded-card border border-line bg-surface${wide ? " lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:max-w-[20rem]" : ""}`}
           style={{ aspectRatio: `${width} / ${height}` }}
         >
           {ready ? (
@@ -150,7 +160,9 @@ export function ShareCard({ view }: { view: ResultsView }) {
             </p>
           )}
         </div>
-        <div className="flex flex-wrap gap-3">
+        <div
+          className={`flex flex-wrap gap-3 ${wide ? "lg:col-start-1 lg:mt-2 lg:self-start" : ""}`}
+        >
           {ready ? (
             <a href={ready.url} download={CARD_FILE_NAMES[size]} className={BUTTON_PRIMARY}>
               {t("share.download")}

@@ -72,12 +72,12 @@ test.describe("full flow: upload → analysis → quiz → results", () => {
     const percent = await page.locator("[data-percent]").getAttribute("data-percent");
     await expect(page.getByText(`${percent}%`, { exact: true })).toBeVisible();
 
-    // Summary, metals as spheres on the skin colour, styles in four cards, gemstones
+    // Summary, metals as a ring on the skin colour, styles in four cards, gemstones
     const metals = page.getByRole("region", { name: "Metals for you" });
     await expect(metals.getByRole("heading", { name: "Best for you" })).toBeVisible();
     expect(await metals.locator("[data-metal]").count()).toBe(7);
-    expect(await metals.locator("[data-sphere]").count()).toBe(7);
-    expect(await metals.locator("[data-skin-disc]").count()).toBe(7);
+    // One ring on the skin colour, shared by the ranked list (it changes metal as you scroll).
+    await expect(page.getByTestId("metal-stage").locator(".tm-ring")).toHaveCount(1);
     const cards = page.getByRole("region", { name: "Styles to try" }).locator("[data-category]");
     await expect(cards).toHaveCount(4);
     await expect(

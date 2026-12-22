@@ -6,6 +6,7 @@ import { useId } from "react";
 import { DURATION_S, EASE_SPRING } from "@/components/motion/config";
 import { useT } from "@/i18n/useT";
 import { dialAngle, dialPoint } from "@/lib/results/dial";
+import { round } from "@/lib/svg";
 
 /** Drawing space and the arc (centre, radius) inside it. */
 const VIEW = { w: 280, h: 172 } as const;
@@ -25,14 +26,16 @@ const NEEDLE = R - 30;
  * the undertone in words. The needle swings in from neutral once; with reduced motion it is drawn
  * at its value.
  */
+const roundPoint = (p: { x: number; y: number }) => ({ x: round(p.x), y: round(p.y) });
+
 export function UndertoneDial({ score }: { score: number }) {
   const t = useT();
   const reduced = useReducedMotion();
   const id = useId().replace(/[^\w-]/g, "");
   const left = { x: C.x - R, y: C.y };
   const right = { x: C.x + R, y: C.y };
-  const marker = dialPoint(score, C.x, C.y, R);
-  const tip = dialPoint(score, C.x, C.y, NEEDLE);
+  const marker = roundPoint(dialPoint(score, C.x, C.y, R));
+  const tip = roundPoint(dialPoint(score, C.x, C.y, NEEDLE));
   const ticks: { deg: number; long: boolean }[] = [];
   for (let deg = -90; deg <= 90; deg += TICK_STEP_DEG) ticks.push({ deg, long: deg === 0 });
 
@@ -53,7 +56,7 @@ export function UndertoneDial({ score }: { score: number }) {
         </linearGradient>
       </defs>
       <path
-        d={`M${left.x} ${left.y}A${R} ${R} 0 0 1 ${right.x} ${right.y}`}
+        d={`M${round(left.x)} ${round(left.y)}A${R} ${R} 0 0 1 ${round(right.x)} ${round(right.y)}`}
         fill="none"
         stroke={`url(#${id}-arc)`}
         strokeWidth="7"
@@ -65,10 +68,10 @@ export function UndertoneDial({ score }: { score: number }) {
         return (
           <line
             key={deg}
-            x1={C.x + r1 * Math.sin(a)}
-            y1={C.y - r1 * Math.cos(a)}
-            x2={C.x + TICK.outer * Math.sin(a)}
-            y2={C.y - TICK.outer * Math.cos(a)}
+            x1={round(C.x + r1 * Math.sin(a))}
+            y1={round(C.y - r1 * Math.cos(a))}
+            x2={round(C.x + TICK.outer * Math.sin(a))}
+            y2={round(C.y - TICK.outer * Math.cos(a))}
             stroke="currentColor"
             strokeOpacity={long ? 0.7 : 0.4}
             strokeWidth="1.2"

@@ -486,3 +486,143 @@
     animation: none;
   }
 }
+
+/* Gemstones on the results page: the stone turns and its spark shows on hover or focus. */
+.tm-gem svg {
+  transition: transform 900ms var(--tm-ease-out);
+}
+.tm-gem .tm-spark {
+  opacity: 0;
+  transition: opacity 400ms var(--tm-ease-out);
+}
+.tm-gem:hover svg,
+.tm-gem:focus-within svg {
+  transform: rotate(22.5deg);
+}
+.tm-gem:hover .tm-spark,
+.tm-gem:focus-within .tm-spark {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tm-gem svg {
+    transition: none;
+  }
+  .tm-gem:hover svg,
+  .tm-gem:focus-within svg {
+    transform: none;
+  }
+}
+
+/* Upload flow: a gentle rise for messages, a small nudge when something goes wrong, a calm bar. */
+@keyframes tm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes tm-nudge {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateX(-5px);
+  }
+  65% {
+    transform: translateX(3px);
+  }
+}
+@keyframes tm-bar {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+/* Analyse loop: content that arrives with a new phase rises in, one child after another. */
+.tm-enter > * {
+  animation: tm-arrive var(--tm-dur-ui) var(--tm-ease-out) backwards;
+}
+.tm-enter > :nth-child(2) {
+  animation-delay: 90ms;
+}
+.tm-enter > :nth-child(3) {
+  animation-delay: 180ms;
+}
+.tm-enter > :nth-child(n + 4) {
+  animation-delay: 270ms;
+}
+@keyframes tm-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+/* The scan line that runs over the photo while the face is being found. */
+.tm-sweep {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 2px;
+  background: #fff;
+  box-shadow: 0 0 24px 6px rgb(255 255 255 / 45%);
+  animation: tm-sweep 1800ms var(--tm-ease-in-out) infinite alternate;
+}
+@keyframes tm-sweep {
+  from {
+    top: 4%;
+  }
+  to {
+    top: 96%;
+  }
+}
+/* The white-paper step: the photo asks to be tapped. */
+.tm-beckon {
+  outline: 2px solid var(--tm-ink);
+  outline-offset: 6px;
+  animation: tm-beckon 2200ms var(--tm-ease-in-out) infinite;
+}
+@keyframes tm-beckon {
+  50% {
+    outline-offset: 12px;
+    outline-color: var(--tm-muted);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tm-enter > *,
+  .tm-beckon,
+  .tm-sweep {
+    animation: none;
+  }
+  .tm-sweep {
+    display: none;
+  }
+}
+
+.tm-rise {
+  animation: tm-rise 350ms var(--tm-ease-out) both;
+}
+.tm-nudge {
+  animation: tm-nudge 450ms var(--tm-ease-out) 1;
+}
+.tm-bar {
+  animation: tm-bar 1600ms ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tm-rise,
+  .tm-nudge {
+    animation: none;
+  }
+  .tm-bar {
+    animation: none;
+    transform: translateX(80%);
+  }
+  .tm-stage {
+    transition: none;
+  }
+}

@@ -25,10 +25,7 @@ export function GuessCard({ className = "" }: { className?: string }) {
   const guess = useQuizStore((s) => s.guess);
   const setGuess = useQuizStore((s) => s.setGuess);
   return (
-    <fieldset
-      data-testid="guess-card"
-      className={`rounded-card border border-line bg-surface p-5 ${className}`}
-    >
+    <fieldset data-testid="guess-card" className={`border-t border-ink pt-5 ${className}`}>
       <legend className="sr-only">{t("guess.title")}</legend>
       <p aria-hidden="true" className="font-display text-[1.5rem] leading-tight">
         {t("guess.title")}
@@ -40,7 +37,7 @@ export function GuessCard({ className = "" }: { className?: string }) {
         {UNDERTONE_GUESSES.map((g) => (
           <label
             key={g}
-            className="relative inline-flex min-h-11 cursor-pointer items-center rounded-full border border-line px-4 text-sm has-checked:border-accent has-checked:bg-accent has-checked:text-on-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus motion-safe:transition-colors"
+            className="relative inline-flex min-h-11 cursor-pointer items-center border border-line px-4 text-sm has-checked:border-accent has-checked:bg-accent has-checked:text-on-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus motion-safe:transition-colors"
           >
             <input
               type="radio"

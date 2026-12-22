@@ -68,7 +68,8 @@
       "seeResults": "Shiko rezultatet",
       "needPhoto": "Për rezultatet duhet edhe një foto. Përgjigjet e tua ruhen."
     },
-    "eyebrow": "Hapi 2 · Saktëso"
+    "eyebrow": "Hapi 2 · Saktëso",
+    "goTo": "Shko te pyetja {number}"
   },
   "undertone": {
     "cool": "I ftohtë",
@@ -254,7 +255,8 @@
       "cap": "Deri në {max}% pa kalibrim me fletë të bardhë."
     },
     "metals": {
-      "title": "Metalet për ty"
+      "title": "Metalet për ty",
+      "onSkin": "Në lëkurën tënde"
     },
     "styles": {
       "title": "Stile për t'i provuar",
@@ -309,6 +311,12 @@
       "onBoard": "Të vendosura: {items}.",
       "emptyStatus": "Nuk ka asnjë pjesë të vendosur.",
       "note": "Përdor vetëm ngjyrën e përgjithshme të lëkurës sate (tre numra), jo foton tënde. Ngjyrat në ekran janë të përafërta."
+    },
+    "hero": {
+      "sampled": "Marrë nga fotoja jote"
+    },
+    "quote": {
+      "label": "Pse funksionon"
     }
   },
   "share": {
@@ -483,7 +491,8 @@
         "straight": "Vetëm ti në foto, duke parë drejt kamerës.",
         "paper": "Për ngjyra më të sakta, mbaj një fletë të thjeshtë të bardhë pranë fytyrës."
       }
-    }
+    },
+    "dropHere": "Lëshoje këtu"
   },
   "camera": {
     "title": "Përdor kamerën",
@@ -573,6 +582,14 @@
         "HEAD_TILTED": {
           "title": "Koka jote është e kthyer ose e anuar",
           "tip": "Shiko drejt nga kamera, me mjekrën drejt."
+        },
+        "FOREHEAD_COVERED": {
+          "title": "Flokët ose diçka tjetër ta mbulon ballin",
+          "tip": "Largoji flokët nga balli dhe hiq kapelën. Ballin nuk e përdorëm në këtë lexim."
+        },
+        "CHEEK_COVERED": {
+          "title": "Diçka ta mbulon faqen, ose ajo është në hije të thellë",
+          "tip": "Mbaji flokët dhe duart larg faqeve dhe shmang hijet e forta. Atë faqe nuk e përdorëm në këtë lexim."
         }
       }
     },
@@ -613,7 +630,8 @@
         "onFace": "Aty është fytyra jote. Prek fletën e bardhë.",
         "background": "Kjo duket si muri ose sfondi pas teje. Prek vetë fletën e bardhë.",
         "failed": "Nuk e kontrolluam dot atë pikë. Provo sërish, ose anashkaloje këtë hap."
-      }
+      },
+      "banner": "Prek fletën e bardhë"
     },
     "scan": {
       "title": "Po lexojmë ngjyrat e tua",
@@ -635,7 +653,8 @@
         "rightCheek": "Faqja e djathtë · {count} piksele lëkure të përdorura",
         "leftCheek": "Faqja e majtë · {count} piksele lëkure të përdorura",
         "lab": "Ngjyra e lëkurës · L* {L} · a* {a} · b* {b}",
-        "hue": "Toni {hue}° · vija neutrale në {neutral}°"
+        "hue": "Toni {hue}° · vija neutrale në {neutral}°",
+        "coveredRegion": "{region} · e mbuluar, nuk u përdor"
       },
       "plot": {
         "title": "Ngjyrat e marra si mostër",
@@ -663,11 +682,17 @@
         "cheekDisagreement": "Faqet ndryshojnë në ngjyrë",
         "unevenLighting": "Faqet kanë dritë të pabarabartë",
         "cheekRedness": "Faqet më të kuqe se balli",
-        "other": "Një kontroll tjetër i fotos"
+        "other": "Një kontroll tjetër i fotos",
+        "FOREHEAD_COVERED": "Balli i mbuluar",
+        "CHEEK_COVERED": "Faqe e mbuluar"
       },
       "confidence": "Besueshmëria e fotos",
       "summaryTitle": "Leximi nga fotoja jote",
-      "readingText": "Leximi nga fotoja: {undertone}. Besueshmëria e fotos {percent}%."
+      "readingText": "Leximi nga fotoja: {undertone}. Besueshmëria e fotos {percent}%.",
+      "covered": "E mbuluar, nuk u përdor"
+    },
+    "stage": {
+      "caption": "Qëndro përballë dritares dhe shiko drejt kamerës."
     }
   },
   "meta": {

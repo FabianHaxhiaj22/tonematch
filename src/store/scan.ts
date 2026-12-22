@@ -28,6 +28,8 @@ type ScanState = {
   skipped: boolean;
   /** The panel has played to the end (or was skipped): /analyze may show what comes next. */
   played: boolean;
+  /** A scan has played since the page loaded, so the next one is the short sequence. */
+  seen: boolean;
   start: (at: number) => void;
   stage: (stage: AnalysisStage, at: number) => void;
   setGeometry: (geometry: ScanGeometry) => void;
@@ -49,6 +51,7 @@ const EMPTY = {
 export const useScanStore = create<ScanState>()((set, get) => ({
   ...EMPTY,
   events: [],
+  seen: false,
   start: (at) => set({ ...EMPTY, events: [{ step: "prepare", at }] }),
   stage: (stage, at) => {
     const step = STEP_FOR_STAGE[stage];
@@ -59,7 +62,7 @@ export const useScanStore = create<ScanState>()((set, get) => ({
   finish: (readings, at) => set({ readings, doneAt: at }),
   skip: () => set({ skipped: true }),
   markPlayed: () => {
-    if (!get().played) set({ played: true });
+    if (!get().played) set({ played: true, seen: true });
   },
   clear: () => set({ ...EMPTY, events: [] }),
 }));

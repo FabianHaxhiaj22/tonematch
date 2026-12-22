@@ -93,7 +93,12 @@ describe("ResultsPage: a confident warm result", () => {
     expect(
       screen.getByText(/^About \d+ on the Monk Skin Tone scale \(approximate\)$/),
     ).toBeInTheDocument();
-    expect(screen.queryByText(/#[0-9a-f]{6}/i)).toBeNull(); // no hex code shown (decision 3)
+    // The redesign (D-050) shows the sampled colour's hex code in the skin field, beside the
+    // note that colours on screen are approximate (which D-039 had avoided on its own).
+    expect(
+      within(screen.getByTestId("skin-field")).getByText(/^#[0-9A-F]{6}$/),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Colours on screen are approximate.")).toBeInTheDocument();
   });
 
   it("the depth separator is decorative, so a wrapped depth never starts with it", () => {
@@ -160,7 +165,7 @@ describe("ResultsPage: a confident warm result", () => {
     expect(screen.queryByTestId("lead-note")).toBeNull();
   });
 
-  it("lists metals by tier as spheres on the skin colour, each with its reason", () => {
+  it("lists metals by tier, each with its reason and a ring on the skin colour", () => {
     renderPage();
     const metals = screen.getByRole("region", { name: "Metals for you" });
     const tiers = within(metals).getAllByRole("heading", { level: 3 });
@@ -170,14 +175,13 @@ describe("ResultsPage: a confident warm result", () => {
     expect(
       within(yellow).getByText("Matches the way your skin tone leans, so it looks effortless."),
     ).toBeInTheDocument();
-    expect(yellow.querySelector("[data-skin-disc]")).not.toBeNull();
-    const sphere = yellow.querySelector("[data-sphere] > span:last-child") as HTMLElement;
-    expect(sphere.style.background).toContain("rgb(212, 175, 55)"); // #d4af37, the data swatch
-    // "Best for you" spheres are larger than the other tiers.
-    const silver = metals.querySelector(
-      '[data-metal="silver"] [data-sphere] > span:last-child',
-    ) as HTMLElement;
-    expect(parseFloat(sphere.style.width)).toBeGreaterThan(parseFloat(silver.style.width));
+    expect(yellow).toHaveAttribute("data-tier", "best");
+    expect(metals.querySelectorAll("[data-metal]")).toHaveLength(7);
+    // The stage is one ring, decorative, on the user's skin colour.
+    const stage = screen.getByTestId("metal-stage");
+    expect(stage).toHaveAttribute("aria-hidden", "true");
+    expect(stage.querySelectorAll(".tm-ring")).toHaveLength(1);
+    expect(stage.style.background).not.toBe("");
   });
 
   it("puts the styles in one card per category, with finish advice", () => {

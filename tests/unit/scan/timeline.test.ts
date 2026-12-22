@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   ANALYSIS_STAGES,
-  SCAN_MAX_HOLD_MS,
+  SCAN_FIRST_MS,
+  SCAN_REPEAT_MS,
   SCAN_STEPS,
   STEP_FOR_STAGE,
   STEP_MIN_MS,
+  STEP_MIN_MS_FIRST,
   scanTimeline,
   type StepEvent,
 } from "@/lib/scan";
@@ -28,10 +30,13 @@ describe("worker stages and visual steps", () => {
     expect(steps).toEqual([...SCAN_STEPS]);
   });
 
-  it("the minimums add up to at most the approved hold (about 2.5 s)", () => {
-    const total = Object.values(STEP_MIN_MS).reduce((a, b) => a + b, 0);
-    expect(total).toBeLessThanOrEqual(SCAN_MAX_HOLD_MS);
+  it("the first scan holds 7.4 s in all, later ones 3 s, and a download is never held", () => {
+    const sum = (table: Record<string, number>) => Object.values(table).reduce((a, b) => a + b, 0);
+    expect(sum(STEP_MIN_MS_FIRST)).toBe(SCAN_FIRST_MS);
+    expect(sum(STEP_MIN_MS)).toBe(SCAN_REPEAT_MS);
+    expect([SCAN_FIRST_MS, SCAN_REPEAT_MS]).toEqual([7400, 3000]);
     expect(STEP_MIN_MS.load).toBe(0);
+    expect(STEP_MIN_MS_FIRST.load).toBe(0);
   });
 });
 

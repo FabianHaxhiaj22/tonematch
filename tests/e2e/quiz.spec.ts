@@ -20,6 +20,15 @@ test("quiz: keyboard-only run through all four questions, no axe violations", as
     await page.keyboard.press("Enter");
   }
   await expect(page.getByRole("heading", { name: "Your answers" })).toBeFocused();
+  // The summary fades in: check the colours once it has arrived.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+        .map((a) => a.finished),
+    ),
+  );
   expect((await new AxeBuilder({ page }).withTags(A11Y_TAGS).analyze()).violations).toEqual([]);
 });
 

@@ -130,9 +130,9 @@ describe("factorKey", () => {
 describe("logLines", () => {
   const readings = {
     regions: {
-      forehead: { median: { L: 60, a: 12, b: 18 }, kept: 2100, samples: [] },
-      rightCheek: { median: null, kept: 0, samples: [] },
-      leftCheek: { median: { L: 61, a: 13, b: 17 }, kept: 1400, samples: [] },
+      forehead: { median: { L: 60, a: 12, b: 18 }, kept: 2100, covered: false, samples: [] },
+      rightCheek: { median: null, kept: 0, covered: false, samples: [] },
+      leftCheek: { median: { L: 61, a: 13, b: 17 }, kept: 1400, covered: false, samples: [] },
     },
     angles: { yaw: -4.4, pitch: 3.6 },
     castChroma: 2.345,
@@ -159,6 +159,21 @@ describe("logLines", () => {
       expect(has(en, line.key)).toBe(true);
       expect(has(sq, line.key)).toBe(true);
     }
+  });
+
+  it("says a covered region isn't used instead of counting its pixels", () => {
+    const covered = {
+      ...readings,
+      regions: {
+        ...readings.regions,
+        forehead: { ...readings.regions.forehead, covered: true },
+      },
+    };
+    const lines = logLines({ reached: all, geometry: null, readings: covered, skin: null });
+    const line = lines.find((l) => l.key === "analyze.scan.log.coveredRegion")!;
+    expect(line.keyParams).toEqual({ region: "analyze.scan.regions.forehead" });
+    expect(lines.map((l) => l.key)).not.toContain("analyze.scan.log.forehead");
+    expect(has(en, line.key) && has(sq, line.key)).toBe(true);
   });
 
   it("nothing for steps not reached or data not there yet", () => {

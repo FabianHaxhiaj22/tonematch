@@ -42,6 +42,15 @@ export type AnalyseOptions = {
   onStage?: (stage: PipelineStage) => void;
 };
 
+/** Warnings for regions the sampler found covered. */
+function coverIssues(sample: SkinSample): QualityIssue[] {
+  const covered = sample.coveredRegions;
+  return [
+    ...(covered.includes("forehead") ? (["FOREHEAD_COVERED"] as const) : []),
+    ...(covered.some((n) => n !== "forehead") ? (["CHEEK_COVERED"] as const) : []),
+  ].map((code) => ({ code, severity: "warning" as const }));
+}
+
 /**
  * The analysis with its working parts: the quality result and, when a single face was found,
  * the skin sample. The worker builds the scan panel's numbers from them (src/lib/scan); the
@@ -71,16 +80,17 @@ export function analysePhotoParts(
   opts.onStage?.("sampling");
   const sample = sampleSkin(img, facesPx[0]!.landmarksPx, { gains: opts.gains });
   opts.onStage?.("reading");
-  const summary = summarizePhoto(sample, quality);
+  const issues = [...quality.issues, ...coverIssues(sample)];
+  const summary = summarizePhoto(sample, { ...quality, issues });
   if (!summary)
     return { analysis: { kind: "blocked", reason: "NOT_ENOUGH_SKIN" }, quality, sample };
   return {
     analysis: {
       kind: "analysed",
-      warnings: quality.issues.filter((i) => i.severity === "warning"),
+      warnings: issues.filter((i) => i.severity === "warning"),
       summary,
     },
-    quality,
+    quality: { ...quality, issues },
     sample,
   };
 }

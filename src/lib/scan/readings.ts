@@ -18,6 +18,8 @@ export type RegionReading = {
   median: Lab | null;
   /** Pixels left after the filters (SPEC §6.2). */
   kept: number;
+  /** Something is in front of the region, so it isn't part of the reading. */
+  covered: boolean;
   /** Up to SAMPLES_PER_REGION colours of kept pixels, evenly spaced. */
   samples: Lab[];
 };
@@ -55,6 +57,7 @@ export function buildScanReadings(
     regions[name] = {
       median: r.median ? { ...r.median } : null,
       kept: r.validPixels,
+      covered: sample.coveredRegions.includes(name),
       samples: pickSamplePixels(r.validIndices).map((i) => pixelLab(img, i, gains)),
     };
   }

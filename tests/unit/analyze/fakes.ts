@@ -69,9 +69,14 @@ const lab = (L: number, a: number, b: number) => ({ L, a, b });
 /** Readings for the scan panel (M7.5b). */
 export const READINGS: ScanReadings = {
   regions: {
-    forehead: { median: lab(63, 12, 19), kept: 2100, samples: [lab(62, 12, 18), lab(64, 13, 20)] },
-    rightCheek: { median: lab(61, 14, 19), kept: 1500, samples: [lab(61, 14, 19)] },
-    leftCheek: { median: lab(62, 13, 18), kept: 1400, samples: [lab(62, 13, 18)] },
+    forehead: {
+      median: lab(63, 12, 19),
+      kept: 2100,
+      covered: false,
+      samples: [lab(62, 12, 18), lab(64, 13, 20)],
+    },
+    rightCheek: { median: lab(61, 14, 19), kept: 1500, covered: false, samples: [lab(61, 14, 19)] },
+    leftCheek: { median: lab(62, 13, 18), kept: 1400, covered: false, samples: [lab(62, 13, 18)] },
   },
   angles: { yaw: 4.2, pitch: -3.1 },
   castChroma: 2.4,

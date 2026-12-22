@@ -1,15 +1,14 @@
 "use client";
 
 /**
- * The refine step: the 4-question undertone quiz (SPEC §6.6), in prototype C's "Vitrine" style
- * since M7.5 (D-043). One question per screen as a native radio group (keyboard and screen-reader
- * support for free) laid out as 2×2 visual answer cards drawn with the user's sampled skin, pearls
- * on a chain for progress, and a "Reading now" pendant with the result so far. Choosing an answer
- * never moves on by itself (WCAG 2.2 3.2.2 On Input): the card is marked and Next becomes active.
- * Questions slide in when motion is allowed. Width as in the prototype (1000 px), so the pendant sits
- * beside the title on desktop. Strings come from the en/sq message files; the
- * language comes from the header switch (src/store/locale.ts) until M8. The summary leads to the
- * results, or to the photo step when there's no analysis yet.
+ * The refine step: the 4-question undertone quiz (SPEC §6.6), in the analyse loop's split layout.
+ * The stage is the sampled skin colour with the result so far ("Reading now"); beside it, one
+ * question per screen as a native radio group (keyboard and screen-reader support for free) laid
+ * out as 2×2 visual answer cards, with pearls on a chain for progress and as a way to any
+ * question. Choosing an answer never moves on by itself (WCAG 2.2 3.2.2 On Input): the card is
+ * marked and Next becomes active. Questions slide in when motion is allowed. Strings come from
+ * the en/sq message files; the language comes from the header switch (src/store/locale.ts) until
+ * M8. The summary leads to the results, or to the photo step when there's no analysis yet.
  */
 import { useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
@@ -19,6 +18,7 @@ import { FlowSteps } from "@/components/layout/FlowSteps";
 import { DURATION_S, EASE_OUT } from "@/components/motion/config";
 import { MotionRoot } from "@/components/motion/MotionRoot";
 import { BUTTON_OUTLINE, BUTTON_PRIMARY, BUTTON_TEXT } from "@/components/ui/buttons";
+import { Split } from "@/features/analyze/Split";
 import { StartWithPhoto } from "@/features/results/StartWithPhoto";
 import { type MessageKey } from "@/i18n/messages";
 import { useT } from "@/i18n/useT";
@@ -28,7 +28,7 @@ import {
   type QuizAnswer,
   type QuizQuestion,
 } from "@/lib/analysis/undertone";
-import type { Lab } from "@/lib/color";
+import { contrastRatio, type Lab } from "@/lib/color";
 import { answerArt, artSkin, labHex, readingNow } from "@/lib/quiz";
 import { selectSummary, useAnalysisStore } from "@/store/analysis";
 import { useFlowStore } from "@/store/flow";
@@ -42,9 +42,6 @@ const promptKey = (q: QuizQuestion) => `quiz.questions.${q}.prompt` as MessageKe
 
 /** Back/Next: the standard button shapes, dimmed while disabled. */
 const DISABLED = "disabled:cursor-not-allowed disabled:opacity-40";
-
-/** Prototype C's width (1000 px): wide enough for the pendant beside the title on desktop. */
-const REFINE_CONTAINER = "mx-auto w-full max-w-[62.5rem] px-4 md:px-12";
 
 /** How far a new question slides in from (px), towards the direction of travel. */
 const QUESTION_SLIDE_PX = 32;
@@ -85,25 +82,36 @@ function Refine() {
   const skin = artSkin(summary?.skin ?? null);
   const reading = summary ? readingNow(summary, answers) : null;
 
+  const stageHex = summary ? labHex(skin) : null;
+  const onSkin =
+    stageHex && contrastRatio("#ffffff", stageHex) > contrastRatio("#000000", stageHex)
+      ? "#fff"
+      : "#151413";
+
   return (
     <>
       <FlowSteps current="refine" />
-      <div className={`${REFINE_CONTAINER} py-12 md:py-16`}>
-        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-5">
-          <div>
-            <p className="eyebrow text-accent">{t("quiz.eyebrow")}</p>
-            <h1 className="mt-3 font-display text-[clamp(2.5rem,6vw,3.5rem)] leading-none font-normal">
-              {t("quiz.title")}
-            </h1>
+      <Split
+        stageClassName={stageHex ? "motion-safe:transition-colors" : "bg-sunken"}
+        stageStyle={stageHex ? { background: stageHex, color: onSkin } : undefined}
+        stage={
+          <div className="flex flex-1 flex-col justify-between gap-3 px-4 py-6 md:px-12 lg:gap-8 lg:py-14">
+            <p className="eyebrow hidden lg:block">{t("results.hero.sampled")}</p>
+            <ReadingPendant reading={reading} t={t} />
+            <p className="max-w-md text-[0.875rem]">{t("quiz.privacy")}</p>
           </div>
-          <ReadingPendant reading={reading} skinHex={labHex(skin)} t={t} />
-        </div>
+        }
+      >
+        <p className="eyebrow text-muted">{t("quiz.eyebrow")}</p>
+        <h1 className="display-section mt-2 mb-3 font-normal">{t("quiz.title")}</h1>
 
         {step < SUMMARY_STEP ? (
           <>
             <PearlChain
               answered={QUIZ_QUESTIONS.map((q) => answers[q] !== undefined)}
               current={step}
+              label={(i) => t("quiz.goTo", { number: i + 1 })}
+              onSelect={goTo}
             />
             <Question
               key={QUIZ_QUESTIONS[step]}
@@ -119,12 +127,12 @@ function Refine() {
             />
           </>
         ) : (
-          <section aria-labelledby="quiz-summary" className="mt-10">
+          <section aria-labelledby="quiz-summary" className="tm-enter mt-2">
             <h2
               id="quiz-summary"
               ref={headingRef as React.Ref<HTMLHeadingElement>}
               tabIndex={-1}
-              className="font-display text-[1.75rem] font-medium focus:outline-none"
+              className="font-display text-[2rem] focus:outline-none"
             >
               {t("quiz.summary.title")}
             </h2>
@@ -169,9 +177,7 @@ function Refine() {
             </button>
           </section>
         )}
-
-        <p className="mt-12 text-[0.8125rem] text-muted">{t("quiz.privacy")}</p>
-      </div>
+      </Split>
     </>
   );
 }
@@ -213,7 +219,7 @@ function Question({
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: DURATION_S.base, ease: EASE_OUT }}
       >
-        {step === 0 && <p className="mb-6 text-lg text-muted">{t("quiz.intro")}</p>}
+        {step === 0 && <p className="mb-4 text-muted">{t("quiz.intro")}</p>}
         <fieldset>
           <legend
             ref={headingRef as React.Ref<HTMLLegendElement>}
@@ -223,15 +229,18 @@ function Question({
             <span className="eyebrow block text-accent">
               {t("quiz.progress", { current: step + 1, total: QUIZ_QUESTIONS.length })}
             </span>
-            <span className="mt-2 block font-display text-[clamp(1.75rem,3.4vw,2.25rem)] leading-tight font-medium">
+            <span className="mt-2 block font-display text-[clamp(1.5rem,2.4vw,2rem)] leading-tight">
               {t(promptKey(q))}
             </span>
           </legend>
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4">
+          {/* The cards arrive one by one on a new question, never on the first paint. */}
+          <div
+            className={`mt-4 grid grid-cols-2 gap-3 sm:gap-4 ${direction !== 0 ? "tm-enter" : ""}`}
+          >
             {QUIZ_ANSWERS.map((a) => (
               <label
                 key={a}
-                className="group relative flex cursor-pointer flex-col gap-2.5 rounded-card border border-line bg-surface p-3 pb-4 shadow-card hover:border-muted has-checked:border-accent has-checked:shadow-[0_0_0_1px_var(--tm-accent)] has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-focus motion-safe:transition-[transform,border-color,box-shadow] motion-safe:duration-300 motion-safe:ease-out motion-safe:hover:-translate-y-0.5 sm:p-3.5 sm:pb-[1.125rem]"
+                className="group relative flex cursor-pointer flex-col gap-2.5 border border-line bg-surface p-3 pb-4 hover:border-ink has-checked:border-ink has-checked:shadow-[0_0_0_2px_var(--tm-ink)] has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-focus motion-safe:transition-[translate,border-color,box-shadow] motion-safe:duration-300 motion-safe:ease-out motion-safe:hover:-translate-y-1 motion-safe:has-checked:-translate-y-1 sm:p-3 sm:pb-3"
               >
                 <input
                   type="radio"
@@ -241,10 +250,10 @@ function Question({
                   onChange={() => onSelect(a)}
                   className="absolute inset-0 m-0 cursor-pointer opacity-0"
                 />
-                <span className="block aspect-video overflow-hidden rounded-control bg-sunken text-ink">
+                <span className="block aspect-video overflow-hidden lg:aspect-[5/2] bg-sunken text-ink motion-safe:[&>svg]:transition-transform motion-safe:[&>svg]:duration-500 motion-safe:group-has-checked:[&>svg]:scale-110">
                   <AnswerArt art={answerArt(q, a, skin)} />
                 </span>
-                <span className="pr-8 font-display text-2xl leading-tight font-medium">
+                <span className="pr-8 font-display text-[1.375rem] leading-tight">
                   {t(answerKey(q, a))}
                 </span>
                 <CheckMark />
@@ -253,7 +262,7 @@ function Question({
           </div>
         </fieldset>
       </m.div>
-      <div className="mt-8 flex justify-between gap-4">
+      <div className="mt-5 flex justify-between gap-4">
         <button
           type="button"
           onClick={onBack}
