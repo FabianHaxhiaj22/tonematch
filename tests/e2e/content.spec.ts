@@ -51,9 +51,18 @@ const toAlbanian = async (page: Page) => {
   await expect(page.locator("html")).toHaveAttribute("lang", "sq");
 };
 
-/** Open every FAQ answer, so axe and the width checks also cover the answers. */
-const openAllDetails = (page: Page) =>
-  page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
+/**
+ * Open every FAQ answer, so axe and the width checks also cover the answers. The page itself
+ * keeps only one open (D-054), and would be fading the others shut while axe reads them, so the
+ * `toggle` events that tell it are stopped here.
+ */
+const openAllDetails = async (page: Page) => {
+  await page.evaluate(() => {
+    document.addEventListener("toggle", (e) => e.stopImmediatePropagation(), true);
+    document.querySelectorAll("details").forEach((d) => (d.open = true));
+  });
+  await expect(page.locator("details:not([open])")).toHaveCount(0);
+};
 
 for (const p of PAGES) {
   test.describe(p.path, () => {
