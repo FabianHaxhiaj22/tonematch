@@ -138,11 +138,11 @@ export function ResultsView({
                     edge) is clipped there, so no line ever starts with "·". */}
                 <h1
                   data-testid="profile-heading"
-                  className="mt-3 flex flex-wrap items-baseline gap-x-6 overflow-x-clip font-display text-[clamp(2.5rem,4.6vw,4.25rem)] leading-[1.05] font-normal"
+                  className="mt-3 flex flex-wrap items-baseline gap-x-9 overflow-x-clip font-display text-[clamp(2.5rem,4.6vw,4.25rem)] leading-[1.05] font-normal"
                 >
                   <span>{undertone}</span>
                   <span className="relative text-[clamp(1.75rem,3.4vw,2.75rem)] text-accent italic">
-                    <span aria-hidden="true" className="absolute right-full mr-2.5">
+                    <span aria-hidden="true" className="absolute right-full mr-3">
                       ·
                     </span>
                     <span className="sr-only">,</span> {depth}

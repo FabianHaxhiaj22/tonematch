@@ -132,7 +132,7 @@ export function ScanPanel({
       <div
         ref={frame}
         data-testid="scan-frame"
-        className="relative w-full max-w-[calc(48svh*var(--r))] transition-[aspect-ratio] duration-300 ease-out motion-reduce:transition-none lg:max-w-[calc((100svh-19rem)*var(--r))]"
+        className={`relative w-full ${playing ? "max-w-[calc(36svh*var(--r))]" : "max-w-[calc(48svh*var(--r))]"} transition-[aspect-ratio] duration-300 ease-out motion-reduce:transition-none lg:max-w-[calc((100svh-19rem)*var(--r))]`}
         style={{ aspectRatio: String(ratio ?? 3 / 4), "--r": ratio ?? 3 / 4 } as CSSProperties}
       >
         {!target && <Corners />}
