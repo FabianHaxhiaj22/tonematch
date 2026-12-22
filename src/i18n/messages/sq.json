@@ -739,8 +739,7 @@
     },
     "why": {
       "title": "Pse e krijuam",
-      "body": "Këshillat se cilat metale të rrinë mirë rrallë të thonë pse, dhe aplikacionet me selfie shpesh e ngarkojnë foton tënde. Ne donim një që ta shpjegojë veten, të thotë sa i sigurt është dhe ta lërë foton në telefonin tënd.",
-      "personal": "⟦Arsyeja jonë personale për ToneMatch, në një ose dy fjali⟧"
+      "body": "Këshillat se cilat metale të rrinë mirë rrallë të thonë pse, dhe aplikacionet me selfie shpesh e ngarkojnë foton tënde. Ne donim një që ta shpjegojë veten, të thotë sa i sigurt është dhe ta lërë foton në telefonin tënd."
     },
     "how": {
       "title": "Si funksionon",
@@ -950,7 +949,12 @@
     "noForm": "Në këtë faqe nuk ka formular: lidhja hap aplikacionin tënd të emailit.",
     "noPhotos": "Të lutem, mos na dërgo foto të tuat: ToneMatch nuk ka nevojë kurrë për to.",
     "faqHint": "Shumë pyetje e kanë tashmë përgjigjen te Pyetjet e shpeshta.",
-    "faqLink": "Lexo pyetjet e shpeshta"
+    "faqLink": "Lexo pyetjet e shpeshta",
+    "bug": {
+      "title": "Gjete një gabim?",
+      "body": "Hap një çështje në GitHub. Çështjet janë publike, ndaj të lutem mos bashkëngjit foto të tuat.",
+      "action": "Raportoje në GitHub"
+    }
   },
   "guess": {
     "title": "Sa për kuriozitet: cili mendon se është nëntoni yt?",

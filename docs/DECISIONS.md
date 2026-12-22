@@ -427,6 +427,11 @@ The owners' request (2026-12-01): the app felt static, so M7.5 gives it a strong
 - **Later candidates, not in M7.5** (SPEC §14): the AI stylist note (`claude-haiku-5-5`, numbers only, opt-in, rate-limited Vercel route, about $2–3 per 10,000 notes at 2026-12-01 prices) and AR earring try-on (on device, labelled as a preview). Plans and costs: `PLAN-optional-features.md` beside the prototypes.
 - **Alternatives considered:** one prototype unchanged (each had a weak screen); Motion `layout` animations for the ranking (needs the larger `domMax` feature set; a 20-line FLIP with WAAPI does it); running `recommend()` in the browser on the landing (would ship Zod and all data files to the first page); naming the six-metal neutral result in the sentence (too long, and it reads like a list, not advice).
 
+### D-054 · 2026-12-22 · One FAQ answer open at a time; the contact address
+- **Decision:** on `/faq`, opening a question closes the open one, and the clicked question is held where it is while the page shrinks above it. While searching, every match stays open. `/contact` shows the project address and a link to GitHub's new-issue page, which warns that issues are public. The "our own reason" blank on `/about` was removed rather than filled.
+- **Why:** owners' request. With these, no `⟦…⟧` placeholder is left.
+- **Alternatives:** `<details name>` (exclusive natively, but the other answer snaps shut with no animation).
+
 ### D-053 · 2026-12-22 · The owners' photos on /about
 - **Decision:** `/about` shows a photo of each author. This is an **exception to the "no real faces" rule** for exactly these two files, `public/team/fabian.webp` and `public/team/erdiona.webp`. Both authors agreed to their photo being public on the site and in the repo (recorded from the owners' request of 2026-12-22).
 - **How:** cropped to a square and resized to 480 px, all metadata (EXIF including GPS, XMP, ICC) stripped. The originals are not in the repo.

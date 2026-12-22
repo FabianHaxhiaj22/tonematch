@@ -41,7 +41,8 @@ function Marked({ text, query, locale }: { text: string; query: string; locale: 
 /**
  * /faq (M6d; reworked in M7.5e, D-044, and in the redesign): a search box and topic filters, the
  * numbered questions grouped under h2 headings, and from 1024 px a side panel with the current
- * question's drawing (the answer stays under the question). Questions open and close smoothly, the panel crossfades, and the
+ * question's drawing (the answer stays under the question). One question is open at a time; they
+ * open and close smoothly, the panel crossfades, and the
  * list slides into place when it is filtered; none of it moves with reduced motion. Searching
  * filters questions and answers (case and accents ignored), opens the ones that match, marks the
  * matches and says how many there are in a polite status line. Product copy, not legal text: the
@@ -52,6 +53,8 @@ export function FaqPage() {
   const locale = useLocaleStore((s) => s.locale);
   const [query, setQuery] = useState("");
   const [topic, setTopic] = useState<string>("all");
+  // The question opened last; opening one closes the others (not while searching).
+  const [openId, setOpenId] = useState<string | null>(null);
   // The question in the side panel, and the one it is fading away from.
   const [panel, setPanel] = useState<{ id: string; prev: string | null }>({
     id: FAQ_GROUPS[0].items[0],
@@ -113,7 +116,10 @@ export function FaqPage() {
               value={query}
               onChange={(e) => {
                 const next = e.target.value;
-                viewTransition(() => setQuery(next));
+                viewTransition(() => {
+                  setQuery(next);
+                  setOpenId(null);
+                });
               }}
               placeholder={t("faq.search.placeholder")}
               autoComplete="off"
@@ -164,6 +170,8 @@ export function FaqPage() {
                     answer={<Marked text={item.a} query={query} locale={locale} />}
                     forceOpen={searching}
                     current={item.id === current?.id}
+                    openId={openId}
+                    onOpen={() => setOpenId(item.id)}
                     onShow={() => show(item.id)}
                   />
                 ))}

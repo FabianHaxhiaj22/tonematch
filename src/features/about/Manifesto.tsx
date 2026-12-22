@@ -13,17 +13,7 @@ const REVEAL_DONE_AT = 0.85;
  * one by one as the band is scrolled (pinned with CSS `sticky`). The full text is in the page for
  * readers; with reduced motion every word is lit at once and the band is not tall.
  */
-export function Manifesto({
-  id,
-  title,
-  text,
-  children,
-}: {
-  id: string;
-  title: string;
-  text: string;
-  children?: React.ReactNode;
-}) {
+export function Manifesto({ id, title, text }: { id: string; title: string; text: string }) {
   const reduced = useReducedMotion();
   const track = useRef<HTMLElement>(null);
   const [lit, setLit] = useState(0);
@@ -58,7 +48,6 @@ export function Manifesto({
             </span>
           ))}
         </p>
-        {children}
       </div>
     </section>
   );
