@@ -9,12 +9,14 @@ beforeEach(() => act(() => useLocaleStore.getState().setLocale("en")));
 const summary = (c: HTMLElement, id: string) => c.querySelector<HTMLElement>(`#faq-${id} summary`)!;
 
 describe("/faq questions and side panel", () => {
-  it("opening a question puts its drawing, question and answer in the panel", () => {
+  it("opening a question puts its drawing and question in the panel, not the answer", () => {
     const { container } = render(<FaqPage />);
     fireEvent.click(summary(container, "heic"));
     const panel = screen.getByTestId("faq-drawing");
     expect(panel).toHaveTextContent(en.faq.items.heic.q);
-    expect(panel).toHaveTextContent(en.faq.items.heic.a);
+    expect(panel.querySelector("svg")).not.toBeNull();
+    expect(panel).not.toHaveTextContent(en.faq.items.heic.a);
+    expect(container.querySelector("#faq-heic")).toHaveTextContent(en.faq.items.heic.a);
     expect(container.querySelector("#faq-heic")).toHaveAttribute("data-current", "true");
   });
 

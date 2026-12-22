@@ -41,7 +41,7 @@ function Marked({ text, query, locale }: { text: string; query: string; locale: 
 /**
  * /faq (M6d; reworked in M7.5e, D-044, and in the redesign): a search box and topic filters, the
  * numbered questions grouped under h2 headings, and from 1024 px a side panel with the current
- * question's drawing and answer. Questions open and close smoothly, the panel crossfades, and the
+ * question's drawing (the answer stays under the question). Questions open and close smoothly, the panel crossfades, and the
  * list slides into place when it is filtered; none of it moves with reduced motion. Searching
  * filters questions and answers (case and accents ignored), opens the ones that match, marks the
  * matches and says how many there are in a polite status line. Product copy, not legal text: the
@@ -187,7 +187,7 @@ export function FaqPage() {
             </Link>
           </p>
         </div>
-        {/* The same words as the open question, set large: hidden from screen readers. */}
+        {/* A drawing and the question, set large: decoration, hidden from screen readers. */}
         <aside
           aria-hidden="true"
           data-testid="faq-drawing"
@@ -203,9 +203,6 @@ export function FaqPage() {
               </div>
               <p className="font-display text-[clamp(1.5rem,2.2vw,2.25rem)] leading-tight">
                 {t(`faq.items.${id}.q` as MessageKey)}
-              </p>
-              <p className="max-w-[36em] leading-relaxed text-muted">
-                {t(`faq.items.${id}.a` as MessageKey, ANSWER_VALUES[id])}
               </p>
             </div>
           ))}
