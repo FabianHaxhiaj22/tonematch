@@ -21,7 +21,26 @@ import * as photos from "./support/photos";
 
 test.describe.configure({ timeout: 180_000 });
 // The rest of the suite bypasses the policy (playwright.config.ts); these tests are about it.
-test.use({ bypassCSP: false });
+test.use({ bypassCSP: process.env.HEADERS_BYPASS === "1" });
+
+// TEMPORARY diagnosis: say why the worker failed.
+test.beforeEach(async ({ page }) => {
+  page.on("console", (m) => {
+    if (/^diag |Content.Security|error/i.test(m.text())) console.log(m.text().slice(0, 400));
+  });
+  await page.addInitScript(() => {
+    const Real = window.Worker;
+    window.Worker = class extends Real {
+      constructor(url: string | URL, options?: WorkerOptions) {
+        super(url, options);
+        this.addEventListener("message", (e) => {
+          if (e.data?.type === "error") console.log(`diag worker ${e.data.code} ${e.data.message}`);
+        });
+        this.addEventListener("error", (e) => console.log(`diag crash ${e.message}`));
+      }
+    };
+  });
+});
 
 /** Collect every policy violation: the document's events, plus anything the console says. */
 async function watchPolicy(page: Page) {
