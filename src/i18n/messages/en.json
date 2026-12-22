@@ -478,7 +478,8 @@
       "empty": "That file is empty. Please choose another photo.",
       "heic": "This is an HEIC photo (the iPhone format), which we can't read yet. Please choose a JPG or PNG. Tip: on iPhone, photos picked from the Photos library are converted automatically.",
       "unsupported": "We can't read this file. Please choose a JPG, PNG or WebP photo.",
-      "tooLarge": "This photo is larger than {max} MB. Please choose a smaller one."
+      "tooLarge": "This photo is larger than {max} MB. Please choose a smaller one.",
+      "tooManyPixels": "This photo is too large. Choose a smaller one or take a new one here."
     },
     "tips": {
       "title": "Tips for a good photo",

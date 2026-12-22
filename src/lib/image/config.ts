@@ -20,6 +20,16 @@ export const PHOTO_ACCEPT_ATTRIBUTE = "image/jpeg,image/png,image/webp,.jpg,.jpe
  */
 export const MAX_PHOTO_BYTES = 30 * 1024 * 1024;
 
+/**
+ * Largest picture we decode, in pixels. Decoding takes four bytes a pixel whatever the file
+ * weighs, so a tiny file can ask for gigabytes and take a phone tab down. 60 million (≈240 MB
+ * decoded) clears the 48–50 MP modes of current phones (up to 8192 × 6144) with room to spare.
+ */
+export const MAX_PHOTO_PIXELS = 60_000_000;
+
+/** How many JPEG segments are walked looking for the frame header before giving up. */
+export const MAX_JPEG_SEGMENTS = 1000;
+
 /** How many leading bytes the format sniffer reads (the longest signature we check is 12). */
 export const SNIFF_BYTES = 16;
 

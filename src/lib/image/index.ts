@@ -10,4 +10,5 @@ export {
   type PhotoRejection,
   type SniffedFormat,
 } from "./fileType";
+export { exceedsPixelLimit, readImageSize, type ImageSize, type ReadBytes } from "./dimensions";
 export { fitLongSide, type FittedSize } from "./resize";

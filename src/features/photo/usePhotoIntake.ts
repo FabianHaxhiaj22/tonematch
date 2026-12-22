@@ -1,12 +1,18 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { checkPhotoFile, SNIFF_BYTES, type PhotoRejection } from "@/lib/image";
+import {
+  checkPhotoFile,
+  exceedsPixelLimit,
+  readImageSize,
+  SNIFF_BYTES,
+  type PhotoRejection,
+} from "@/lib/image";
 import { useFlowStore } from "@/store/flow";
 
 /**
- * Takes a chosen or dropped file into the flow (SPEC §3): checked by its first bytes before
- * anything is decoded (D-035), then kept in memory by the flow store. A rejected file leaves the
+ * Takes a chosen or dropped file into the flow (SPEC §3): its type and pixel size are checked from
+ * its bytes before anything is decoded (D-035, D-055), then kept in memory by the flow store. A rejected file leaves the
  * reason in `error`. Shared by the picker and the page-wide drop target, so both show the same
  * error in the same place. Nothing is uploaded.
  */
@@ -17,16 +23,22 @@ export function usePhotoIntake(onPicked?: () => void) {
   const take = useCallback(
     async (file: File | undefined) => {
       if (!file) return;
-      let head: Uint8Array;
+      const read = async (start: number, length: number) =>
+        new Uint8Array(await file.slice(start, start + length).arrayBuffer());
+      let check: ReturnType<typeof checkPhotoFile>;
+      let tooManyPixels = false;
       try {
-        head = new Uint8Array(await file.slice(0, SNIFF_BYTES).arrayBuffer());
+        check = checkPhotoFile(file, await read(0, SNIFF_BYTES));
+        if (check.ok) {
+          const size = await readImageSize(check.format, read);
+          tooManyPixels = size !== null && exceedsPixelLimit(size);
+        }
       } catch {
         setError("unsupported");
         return;
       }
-      const check = checkPhotoFile(file, head);
-      if (!check.ok) {
-        setError(check.reason);
+      if (!check.ok || tooManyPixels) {
+        setError(check.ok ? "tooManyPixels" : check.reason);
         return;
       }
       setError(null);

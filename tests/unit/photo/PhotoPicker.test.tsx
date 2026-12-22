@@ -71,6 +71,20 @@ describe("PhotoPicker", () => {
     expect(useFlowStore.getState().photo).toBeNull();
   });
 
+  it("rejects a photo with too many pixels before it is kept", async () => {
+    render(<PhotoPicker />);
+    const huge = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 73, 72, 68, 82];
+    // 20000 × 20000, big-endian, as a PNG's IHDR holds it.
+    pick(file("huge.png", "image/png", [...huge, 0, 0, 0x4e, 0x20, 0, 0, 0x4e, 0x20]));
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "This photo is too large. Choose a smaller one or take a new one here.",
+      ),
+    );
+    expect(useFlowStore.getState().photo).toBeNull();
+    expect(URL.createObjectURL).not.toHaveBeenCalled();
+  });
+
   it("clears the error once a valid photo is chosen", async () => {
     render(<PhotoPicker />);
     pick(file("a.heic", "", []));

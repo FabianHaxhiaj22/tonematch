@@ -333,7 +333,7 @@ type Recommendation = {
 │   ├── lib/faq/               # FAQ search: matching and highlighting, case and accents ignored (pure, M7.5e, D-044)
 │   ├── lib/guess/             # the undertone guess: answers, comparison with the reading, positions on the cool → warm line (pure, M7.5d, D-044)
 │   ├── lib/tryon/             # the try-on board: pieces, starting board, toggling, metal gradient stops (pure, M7.5d, D-044)
-│   ├── lib/image/             # photo file checks: format sniffing (JPEG/PNG/WebP, HEIC detection), size limit, analysis size (pure, D-035)
+│   ├── lib/image/             # photo file checks: format sniffing (JPEG/PNG/WebP, HEIC detection), file and pixel size limits, analysis size (pure, D-035, D-055)
 │   ├── lib/camera/            # camera constraints, error classes, live-hint rules and pacing, the preview-frame check (pure, M7, D-042)
 │   ├── lib/models/            # versioned URLs of the self-hosted MediaPipe files, cache lifetime (D-038)
 │   ├── workers/landmarker.worker.ts   # + landmarker.protocol.ts (message types)

@@ -17,7 +17,7 @@ export type SniffedFormat = "jpeg" | "png" | "webp" | "heif" | "unknown";
 export type AcceptedFormat = (typeof ACCEPTED_PHOTO_FORMATS)[number];
 
 export type PhotoMeta = { name: string; type: string; size: number };
-export type PhotoRejection = "empty" | "heic" | "unsupported" | "tooLarge";
+export type PhotoRejection = "empty" | "heic" | "unsupported" | "tooLarge" | "tooManyPixels";
 export type PhotoCheck =
   { ok: true; format: AcceptedFormat } | { ok: false; reason: PhotoRejection };
 

@@ -56,6 +56,9 @@ next-env.d.ts
 # self-hosted MediaPipe files, filled by `pnpm models:fetch` (SPEC §17)
 /public/models/
 
+# design hand-off notes and prototypes kept on the owner's machine only
+/docs/redesign/
+
 # owner's private prompt list (repo is public; see docs/DECISIONS.md)
 /PROMPTS.md
 

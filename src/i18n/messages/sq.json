@@ -478,7 +478,8 @@
       "empty": "Ky skedar është bosh. Të lutem zgjidh një foto tjetër.",
       "heic": "Kjo është një foto HEIC (formati i iPhone), të cilin nuk mund ta lexojmë ende. Të lutem zgjidh një JPG ose PNG. Këshillë: në iPhone, fotot e zgjedhura nga biblioteka Photos konvertohen automatikisht.",
       "unsupported": "Nuk mund ta lexojmë këtë skedar. Të lutem zgjidh një foto JPG, PNG ose WebP.",
-      "tooLarge": "Kjo foto është më e madhe se {max} MB. Të lutem zgjidh një më të vogël."
+      "tooLarge": "Kjo foto është më e madhe se {max} MB. Të lutem zgjidh një më të vogël.",
+      "tooManyPixels": "Kjo foto është shumë e madhe. Zgjidh një më të vogël ose bëj një të re këtu."
     },
     "tips": {
       "title": "Këshilla për një foto të mirë",
