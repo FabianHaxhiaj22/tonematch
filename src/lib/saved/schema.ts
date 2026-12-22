@@ -4,7 +4,7 @@
  * it is trusted. Strict: unknown keys are rejected, so an entry can only ever hold these numbers
  * and codes, and nothing that could carry an image (no free text, no URLs).
  */
-import { z } from "zod";
+import { z } from "../zod";
 import type { ConfidenceNote } from "@/lib/analysis/confidence";
 import { DEPTH_SCALE } from "@/lib/analysis/config";
 import { QUIZ_ANSWERS } from "@/lib/analysis/undertone";

@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { MODELS_CACHE_MAX_AGE_S, MODELS_URL_PREFIX } from "./src/lib/models/config";
+import { securityHeaders } from "./src/lib/security/headers";
 
 /**
  * Dev-only routes: files named `page.dev.tsx` are pages only under `next dev`. In a production
@@ -11,6 +12,7 @@ const PAGE_EXTENSIONS = ["tsx", "ts", "jsx", "js"];
 
 const nextConfig: NextConfig = {
   pageExtensions: isDev ? ["dev.tsx", ...PAGE_EXTENSIONS] : PAGE_EXTENSIONS,
+  poweredByHeader: false,
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {
@@ -24,12 +26,13 @@ const nextConfig: NextConfig = {
     agentUpgrade: false,
   },
   /**
-   * The MediaPipe files live under a versioned folder (/models/<version>/, src/lib/models), so a
+   * Security headers on everything (SPEC §12, src/lib/security). The MediaPipe files live under a versioned folder (/models/<version>/, src/lib/models), so a
    * URL's content never changes: cache them for a year without revalidation. Headers apply to
    * /public files too (headers are checked before the filesystem).
    */
   async headers() {
     return [
+      { source: "/:path*", headers: securityHeaders({ dev: isDev }) },
       {
         source: `${MODELS_URL_PREFIX}/:path*`,
         headers: [

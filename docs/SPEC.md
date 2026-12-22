@@ -430,6 +430,7 @@ Weekly npm + GitHub Actions updates, grouped (minor/patch together), separate PR
 ### Option A: Vercel (default, fastest)
 - Import the GitHub repo in Vercel → automatic **preview deploy per PR** + production deploy on `main`.
 - Set Node version to match `.nvmrc` in project settings.
+- Set `ENABLE_EXPERIMENTAL_COREPACK=1` so pnpm comes from `packageManager`. Full steps: `docs/DEPLOY.md`.
 - Env vars in the Vercel dashboard.
 
 ### Option B: AWS (more cloud-portfolio value)
@@ -461,7 +462,7 @@ Weekly npm + GitHub Actions updates, grouped (minor/patch together), separate PR
 - Security headers: CSP, `Referrer-Policy`, `Permissions-Policy`, `X-Content-Type-Options`, HSTS.
 - `Permissions-Policy` sets `camera=(self)` **site-wide** (this still blocks third-party frames), and turns off unused features (microphone, geolocation, etc.). Don't restrict the camera per route: App Router navigations don't reload the document, so a stricter policy from the landing page would still apply on `/analyze` and block the camera. Only the `/analyze` code ever requests the camera.
 - **Privacy notice page** (`/privacy`, en + sq) explaining on-device processing in plain language. Reference Albania Law No. 124/2024 and GDPR. If accounts or saved results are added (Phase 3), add consent, data export, and deletion. **Have the final privacy text reviewed by someone qualified before a public launch.** Claude Code must not present generated legal text as legal advice.
-- Camera consent: explicit button, clear explanation, works fully without the camera (upload path). M7 (D-042): video only, never audio; the camera starts only from the button (the user gesture iOS Safari needs) and every track stops right after capture, on "Close the camera", when the camera component unmounts (leaving or hiding the page), on `pagehide`, when the tab is hidden and on any error. Preview frames for the live hints (320 px, at most every 0.8 s) go to the worker, are closed after each check, and only codes and numbers come back. The `Permissions-Policy` and CSP headers are not sent yet; they are added together in M8 (R-001).
+- Camera consent: explicit button, clear explanation, works fully without the camera (upload path). M7 (D-042): video only, never audio; the camera starts only from the button (the user gesture iOS Safari needs) and every track stops right after capture, on "Close the camera", when the camera component unmounts (leaving or hiding the page), on `pagehide`, when the tab is hidden and on any error. Preview frames for the live hints (320 px, at most every 0.8 s) go to the worker, are closed after each check, and only codes and numbers come back. The `Permissions-Policy` and CSP headers are sent with every response (D-057).
 - Disclaimer on results: "Style guidance based on colour analysis. Lighting and cameras affect results." Since M6b-2 it is part of the site footer's note on every page ("Style guidance based on colour analysis, not a measurement. Lighting and cameras affect results."), so the results page doesn't repeat it (D-039).
 
 ---
@@ -601,6 +602,7 @@ NEXT_PUBLIC_ANALYTICS_PROVIDER=none  # none | vercel | plausible
 | `typecheck` | `next typegen && tsc --noEmit` (generates route types first) |
 | `test` / `test:watch` / `test:coverage` | Vitest |
 | `e2e` | Playwright |
+| `e2e:browsers` | The security-header flows in Chromium, Firefox and WebKit (`playwright.browsers.config.ts`, D-057); run `build` first |
 | `perf:scan` | Report-only frame times on `/analyze` during the scan panel, 4× CPU throttling (`playwright.perf.config.ts`, `tests/perf/`; local only, never in CI) |
 | `validate:data` | Zod-validate `src/data/*.json` |
 | `content:check` | List every unfinished-copy placeholder (`⟦…⟧`) under `src/`: message files by key, other files by line. `--strict` exits 1 while any remain (M9 release checklist, D-041) |

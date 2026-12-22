@@ -1,0 +1,46 @@
+# The security-header flow in Chromium, Firefox and WebKit (D-057). Playwright's WebKit on Windows
+# can't run the analysis (no OffscreenCanvas), so it runs on Linux here. Not a required check.
+name: Browsers
+
+on:
+  pull_request:
+    paths:
+      - next.config.ts
+      - src/lib/security/**
+      - playwright.browsers.config.ts
+      - tests/e2e/headers.spec.ts
+      - .github/workflows/browsers.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browsers:
+    name: browsers
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Enable pnpm via corepack
+        run: corepack enable pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      - name: Install Playwright browsers
+        run: pnpm exec playwright install --with-deps chromium firefox webkit
+
+      - name: Header flow in three browsers
+        run: pnpm e2e:browsers
