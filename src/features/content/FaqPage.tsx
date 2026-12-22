@@ -119,7 +119,7 @@ export function FaqPage() {
               autoComplete="off"
               enterKeyHint="search"
               data-testid="faq-search"
-              className="min-h-16 w-full border-b border-ink bg-transparent py-3 pr-4 pl-11 font-display text-[clamp(1.25rem,2.2vw,2rem)] placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus [&::-webkit-search-cancel-button]:cursor-pointer [&::-webkit-search-cancel-button]:grayscale"
+              className="min-h-16 w-full border-b border-ink bg-transparent py-3 pr-4 pl-11 font-display text-[clamp(1.125rem,1.7vw,1.625rem)] placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus [&::-webkit-search-cancel-button]:cursor-pointer [&::-webkit-search-cancel-button]:grayscale"
             />
           </div>
           <div
