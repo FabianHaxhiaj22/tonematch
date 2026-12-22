@@ -17,31 +17,18 @@ const REGIONS = ["forehead", "rightCheek", "leftCheek"] as const;
 /** Drawing box of the a*b* plot. */
 const PLOT = { width: 300, height: 170 } as const;
 
-/** A rounded card on the night surface. */
-export function ScanCard({
-  children,
-  className = "",
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className={`rounded-card border border-line bg-surface p-5 ${className}`}>{children}</div>
-  );
-}
-
 /** The three region colours (medians of the kept pixels), named. */
 export function RegionSwatches({ readings }: { readings: ScanReadings }) {
   const t = useT();
   return (
-    <ul className="grid grid-cols-3 gap-3 text-center text-[0.8125rem]" data-testid="scan-swatches">
+    <ul className="grid grid-cols-3 gap-3 text-[0.8125rem]" data-testid="scan-swatches">
       {REGIONS.map((region) => {
         const { median, covered } = readings.regions[region];
         return (
-          <li key={region} className="flex flex-col items-center gap-2">
+          <li key={region} className="flex flex-col gap-2">
             <span
               aria-hidden="true"
-              className={`block size-12 rounded-full border border-line ${covered ? "border-dashed opacity-40" : ""}`}
+              className={`block h-24 ${covered ? "border border-dashed border-ink opacity-40" : ""}`}
               style={median ? { backgroundColor: hex(median) } : undefined}
             />
             {t(key(`analyze.scan.regions.${region}`))}
@@ -63,10 +50,10 @@ export function AbPlot({ readings }: { readings: ScanReadings }) {
         viewBox={`0 0 ${PLOT.width} ${PLOT.height}`}
         aria-hidden="true"
         focusable="false"
-        className="mt-4 w-full"
+        className="mt-4 w-full max-w-[17rem]"
         data-testid="scan-plot"
       >
-        <rect width={PLOT.width} height={PLOT.height} rx="10" className="fill-sunken" />
+        <rect width={PLOT.width} height={PLOT.height} className="fill-sunken" />
         <line
           x1={line.from.x}
           y1={line.from.y}
@@ -117,48 +104,56 @@ export function PhotoReadingView({ summary }: { summary: PhotoSummary }) {
   const r = photoReading(summary);
   const undertone = t(key(`undertone.${r.label}`));
   return (
-    <div data-testid="scan-reading" data-photo-confidence={r.confidencePercent}>
-      <p className="eyebrow text-accent">{t("analyze.scan.dial.title")}</p>
-      <div className="mt-2 flex justify-center">
-        <UndertoneDial score={r.score} />
-      </div>
-      <p className="text-center font-display text-[1.5rem] leading-tight">{undertone}</p>
+    <div
+      data-testid="scan-reading"
+      data-photo-confidence={r.confidencePercent}
+      className="grid gap-8 sm:grid-cols-2"
+    >
+      <div className="border-t border-ink pt-4">
+        <p className="eyebrow">{t("analyze.scan.dial.title")}</p>
+        <div className="mt-2 flex justify-center">
+          <UndertoneDial score={r.score} />
+        </div>
+        <p className="text-center font-display text-[1.5rem] leading-tight">{undertone}</p>
 
-      <p className="mt-5 eyebrow text-accent">{t("analyze.scan.mst.title")}</p>
-      <div aria-hidden="true" className="mt-3 flex items-center gap-1" data-mst-track>
-        {Array.from({ length: r.mstSteps }, (_, i) => i + 1).map((n) => (
-          <span
-            key={n}
-            data-current={n === r.mstApprox || undefined}
-            className={`block flex-1 rounded-[3px] ${n === r.mstApprox ? "h-3 bg-accent" : "h-1.5 bg-line"}`}
-          />
-        ))}
+        <p className="eyebrow mt-6">{t("analyze.scan.mst.title")}</p>
+        <div aria-hidden="true" className="mt-3 flex items-center gap-1" data-mst-track>
+          {Array.from({ length: r.mstSteps }, (_, i) => i + 1).map((n) => (
+            <span
+              key={n}
+              data-current={n === r.mstApprox || undefined}
+              className={`block flex-1 ${n === r.mstApprox ? "h-3 bg-accent" : "h-1.5 bg-line"}`}
+            />
+          ))}
+        </div>
+        <p className="mt-2 text-[0.875rem]">{t("depth.mstApprox", { value: r.mstApprox })}</p>
+        <MstCredit className="mt-1" />
       </div>
-      <p className="mt-2 text-[0.875rem]">{t("depth.mstApprox", { value: r.mstApprox })}</p>
-      <MstCredit className="mt-1" />
 
-      <p className="mt-5 eyebrow text-accent">{t("analyze.scan.factors.title")}</p>
-      <ul className="mt-2 space-y-1 text-[0.875rem]" data-testid="scan-factors">
-        {r.factors.length === 0 ? (
-          <li className="text-muted">{t("analyze.scan.factors.none")}</li>
-        ) : (
-          r.factors.map((f, i) => (
-            <li key={`${f.reason}-${i}`} className="flex justify-between gap-4">
-              <span>{t(key(f.key))}</span>
-              <span className="text-muted tabular-nums">
-                {/* A true minus sign (U+2212), not a hyphen. */}
-                {f.percent < 0 ? `\u2212${-f.percent}` : f.percent}%
-              </span>
-            </li>
-          ))
-        )}
-      </ul>
-      <p className="mt-4 flex items-baseline justify-between border-t border-line pt-3">
-        <span className="eyebrow text-accent">{t("analyze.scan.confidence")}</span>
-        <b className="font-display text-[1.75rem] font-normal tabular-nums">
-          {r.confidencePercent}%
-        </b>
-      </p>
+      <div className="flex flex-col border-t border-ink pt-4">
+        <p className="eyebrow">{t("analyze.scan.factors.title")}</p>
+        <ul className="mt-2 space-y-1 text-[0.875rem]" data-testid="scan-factors">
+          {r.factors.length === 0 ? (
+            <li className="text-muted">{t("analyze.scan.factors.none")}</li>
+          ) : (
+            r.factors.map((f, i) => (
+              <li key={`${f.reason}-${i}`} className="flex justify-between gap-4">
+                <span>{t(key(f.key))}</span>
+                <span className="text-muted tabular-nums">
+                  {/* A true minus sign (U+2212), not a hyphen. */}
+                  {f.percent < 0 ? `\u2212${-f.percent}` : f.percent}%
+                </span>
+              </li>
+            ))
+          )}
+        </ul>
+        <p className="mt-6 flex flex-col border-t border-line pt-3">
+          <span className="eyebrow">{t("analyze.scan.confidence")}</span>
+          <b className="font-display text-[4rem] leading-tight font-normal tabular-nums">
+            {r.confidencePercent}%
+          </b>
+        </p>
+      </div>
       <p className="sr-only">
         {t("analyze.scan.readingText", { undertone, percent: r.confidencePercent })}
       </p>
@@ -168,8 +163,8 @@ export function PhotoReadingView({ summary }: { summary: PhotoSummary }) {
 
 /**
  * After the scan, while the photo is still held (the warnings report and the white-paper step):
- * the region colours and the photo reading in one card. `summary` may be the calibrated preview,
- * so the dial and factors settle on the corrected numbers.
+ * the region colours and the photo reading. `summary` may be the calibrated preview, so the dial
+ * and factors settle on the corrected numbers.
  */
 export function ScanSummary({
   summary,
@@ -180,24 +175,18 @@ export function ScanSummary({
 }) {
   const t = useT();
   return (
-    <section
-      aria-label={t("analyze.scan.summaryTitle")}
-      className="tm-night rounded-card p-4 md:p-6"
-      data-testid="scan-summary"
-    >
-      <div className="grid items-start gap-4 md:grid-cols-2">
-        {readings && (
-          <ScanCard>
-            <p className="eyebrow text-accent">{t("analyze.scan.plot.title")}</p>
-            <div className="mt-4">
-              <RegionSwatches readings={readings} />
-            </div>
-            <AbPlot readings={readings} />
-          </ScanCard>
-        )}
-        <ScanCard className={readings ? "" : "md:col-span-2"}>
-          <PhotoReadingView summary={summary} />
-        </ScanCard>
+    <section aria-label={t("analyze.scan.summaryTitle")} data-testid="scan-summary">
+      {readings && (
+        <div className="border-t border-ink pt-4">
+          <p className="eyebrow">{t("analyze.scan.plot.title")}</p>
+          <div className="mt-4">
+            <RegionSwatches readings={readings} />
+          </div>
+          <AbPlot readings={readings} />
+        </div>
+      )}
+      <div className={readings ? "mt-10" : ""}>
+        <PhotoReadingView summary={summary} />
       </div>
     </section>
   );

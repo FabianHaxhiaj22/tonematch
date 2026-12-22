@@ -129,8 +129,9 @@ test.describe("status while analysing", () => {
 
     release();
     await expect(heading(page)).toHaveText("Check your photo", ANALYSIS_DONE);
-    await expect(preview(page)).toHaveCount(0);
-    // Still held, for the optional white-paper step (M7, D-042).
+    // The photo stays beside the warnings (D-052): still held, for the optional white-paper step
+    // (M7, D-042).
+    await expect(preview(page)).toBeVisible();
     expect(await blobAlive(page, url!)).toBe(true);
     await button(page, "Analyse anyway").click();
     await expect(heading(page)).toHaveText(CALIBRATE_TITLE);

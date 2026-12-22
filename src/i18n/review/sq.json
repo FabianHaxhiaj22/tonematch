@@ -665,6 +665,8 @@
     "analyze.scan.factors.FOREHEAD_COVERED": "needs-native-review",
     "analyze.scan.factors.CHEEK_COVERED": "needs-native-review",
     "analyze.scan.covered": "needs-native-review",
-    "analyze.scan.log.coveredRegion": "needs-native-review"
+    "analyze.scan.log.coveredRegion": "needs-native-review",
+    "analyze.calibrate.banner": "needs-native-review",
+    "quiz.goTo": "needs-native-review"
   }
 }

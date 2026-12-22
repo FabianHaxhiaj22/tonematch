@@ -68,7 +68,8 @@
       "seeResults": "Shiko rezultatet",
       "needPhoto": "Për rezultatet duhet edhe një foto. Përgjigjet e tua ruhen."
     },
-    "eyebrow": "Hapi 2 · Saktëso"
+    "eyebrow": "Hapi 2 · Saktëso",
+    "goTo": "Shko te pyetja {number}"
   },
   "undertone": {
     "cool": "I ftohtë",
@@ -629,7 +630,8 @@
         "onFace": "Aty është fytyra jote. Prek fletën e bardhë.",
         "background": "Kjo duket si muri ose sfondi pas teje. Prek vetë fletën e bardhë.",
         "failed": "Nuk e kontrolluam dot atë pikë. Provo sërish, ose anashkaloje këtë hap."
-      }
+      },
+      "banner": "Prek fletën e bardhë"
     },
     "scan": {
       "title": "Po lexojmë ngjyrat e tua",

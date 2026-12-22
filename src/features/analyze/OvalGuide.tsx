@@ -8,7 +8,7 @@ import { rememberStage } from "./handoff";
 export type StageState = "idle" | "drag" | "error";
 
 /**
- * The photo step's left half (redesign): a quiet stage with an oval to fit your face in and four
+ * The photo step's stage (the left half of the analyse layout): a quiet ground with an oval to fit your face in and four
  * corner marks. It is the one frame of the whole upload: it reacts while a file is dragged over
  * the page (ink outline, a small lift, "Drop it here"), keeps its place when something goes wrong
  * (a gentle nudge; the message is beside it, never a different layout) and, when the photo is
@@ -36,12 +36,12 @@ export function OvalGuide({ state = "idle" }: { state?: StageState }) {
       ref={frame}
       data-testid="oval-guide"
       data-state={state}
-      className={`tm-stage relative hidden aspect-[3/4] max-h-[calc(100svh-12rem)] place-items-center bg-sunken outline-2 -outline-offset-2 transition-[transform,outline-color,background-color] duration-300 ease-out lg:sticky lg:top-24 lg:grid ${state === "drag" ? "scale-[1.015] bg-bg outline-ink" : "outline-transparent"}`}
+      className={`tm-stage relative hidden flex-1 place-items-center bg-sunken outline-2 -outline-offset-[12px] transition-[outline-color,background-color] duration-300 ease-out lg:grid ${state === "drag" ? "bg-bg outline-ink" : "outline-transparent"}`}
     >
       <svg
         viewBox="0 0 300 400"
         aria-hidden="true"
-        className={`h-[86%] w-auto overflow-visible ${state === "error" ? "tm-nudge" : ""}`}
+        className={`h-[78%] max-h-[calc(100svh-14rem)] w-auto overflow-visible transition-transform duration-300 ease-out motion-reduce:transition-none ${state === "drag" ? "scale-[1.04]" : ""} ${state === "error" ? "tm-nudge" : ""}`}
       >
         <ellipse
           cx={150}
@@ -54,7 +54,7 @@ export function OvalGuide({ state = "idle" }: { state?: StageState }) {
         />
         <path d="M20 50V20h30M250 20h30v30M280 350v30h-30M50 380H20v-30" {...line} />
       </svg>
-      <p className="eyebrow absolute bottom-6 left-6 text-muted">
+      <p className="eyebrow absolute bottom-8 left-8 text-muted">
         {state === "drag" ? t("photo.dropHere") : t("analyze.stage.caption")}
       </p>
     </div>
