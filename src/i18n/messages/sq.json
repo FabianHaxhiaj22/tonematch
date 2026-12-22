@@ -992,7 +992,7 @@
       "note": "Tone ilustruese, jo matje shkencore."
     },
     "scan": {
-      "label": "Duke lexuar lëkurën tënde",
+      "label": "Po lexojmë lëkurën tënde",
       "reading": "Leximi {n} nga {total}",
       "example": "Ngjyrë shembull, jo nga një foto",
       "forehead": {
@@ -1017,7 +1017,7 @@
     "compare": {
       "eyebrow": "Krahaso",
       "title": "E njëjta lëkurë, dy metale.",
-      "body": "Tërhiq vijën. Një rregull i zakonshëm stilimi: lëkura e ngrohtë i rri më mirë arit, e ftohta argjendit.",
+      "body": "Tërhiq vijën. Një rregull i zakonshëm stilimi: lëkurës së ngrohtë zakonisht i rri më mirë ari, së ftohtës argjendi.",
       "slider": "Krahaso argjendin dhe arin në të njëjtën lëkurë"
     },
     "marquee": {
@@ -1026,7 +1026,7 @@
     "cta": {
       "eyebrow": "Gati?",
       "line1": "Metalet e tua janë",
-      "line2": "larg një foto.",
+      "line2": "vetëm një foto larg.",
       "privacy": "Fotoja jote nuk del nga pajisja jote."
     }
   }
