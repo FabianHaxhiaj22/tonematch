@@ -74,6 +74,7 @@ test.describe("About pipeline", () => {
   });
 
   test("fits 360 px in Albanian", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" }); // no section fading while axe reads
     await page.setViewportSize({ width: 360, height: 780 });
     await page.goto("/about");
     await toAlbanian(page);
@@ -87,6 +88,11 @@ test.describe("About pipeline", () => {
 });
 
 test.describe("FAQ search", () => {
+  // A section that was off screen fades in when a search moves it into view, and axe would read
+  // its text part-way. With reduced motion nothing is ever hidden; the fade has its own tests in
+  // content.spec.ts.
+  test.beforeEach(({ page }) => page.emulateMedia({ reducedMotion: "reduce" }));
+
   test("filters, opens and marks matches; says when nothing matches", async ({ page }) => {
     await page.goto("/faq");
     const search = page.getByRole("searchbox", { name: "Search the questions" });
