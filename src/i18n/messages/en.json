@@ -739,8 +739,7 @@
     },
     "why": {
       "title": "Why we built it",
-      "body": "Advice on which metals suit you rarely says why, and selfie apps often upload your photo. We wanted one that explains itself, says how sure it is, and keeps your photo on your phone.",
-      "personal": "⟦Our own reason for building ToneMatch, in a sentence or two⟧"
+      "body": "Advice on which metals suit you rarely says why, and selfie apps often upload your photo. We wanted one that explains itself, says how sure it is, and keeps your photo on your phone."
     },
     "how": {
       "title": "How it works",
@@ -950,7 +949,12 @@
     "noForm": "There's no form on this page: the link opens your own email app.",
     "noPhotos": "Please don't send photos of yourself: ToneMatch never needs them.",
     "faqHint": "Many questions already have an answer in the FAQ.",
-    "faqLink": "Read the FAQ"
+    "faqLink": "Read the FAQ",
+    "bug": {
+      "title": "Found a bug?",
+      "body": "Open an issue on GitHub. Issues are public, so please don't attach photos of yourself.",
+      "action": "Report it on GitHub"
+    }
   },
   "guess": {
     "title": "Just for fun: what do you think your undertone is?",

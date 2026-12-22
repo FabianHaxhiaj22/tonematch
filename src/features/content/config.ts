@@ -3,11 +3,11 @@
  * files; unfinished copy is marked with white square brackets and listed by `pnpm content:check`.
  */
 
-/**
- * Contact address on /contact. Stays a placeholder until the owners choose one (SPEC §14); the
- * release checklist requires `pnpm content:check --strict` to pass, which lists it.
- */
-export const CONTACT_EMAIL = "⟦project email⟧";
+/** The project's own address, shown on /contact. */
+export const CONTACT_EMAIL = "tonematch.eu@gmail.com";
+
+/** Where "Report it on GitHub" on /contact goes. */
+export const NEW_ISSUE_URL = "https://github.com/FabianHaxhiaj22/tonematch/issues/new";
 
 /**
  * The authors on /about (SPEC §18). Names, roles and bios are in the message files. The photos

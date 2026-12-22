@@ -18,7 +18,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${displayFont.variable} ${bodyFont.variable} h-full`}>
-      <body className="flex min-h-full flex-col">
+      {/* svh, not a percentage: Lenis's stylesheet sets html to height auto, so min-h-full would
+          do nothing and short pages would end above the bottom of the window. */}
+      <body className="flex min-h-svh flex-col">
         <SiteHeader />
         <main id="main" tabIndex={-1} className="flex-1 pt-18 focus:outline-none">
           {children}

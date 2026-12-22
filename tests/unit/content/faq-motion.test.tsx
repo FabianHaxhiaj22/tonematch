@@ -20,6 +20,27 @@ describe("/faq questions and side panel", () => {
     expect(container.querySelector("#faq-heic")).toHaveAttribute("data-current", "true");
   });
 
+  it("keeps one question open at a time", () => {
+    const { container } = render(<FaqPage />);
+    const open = () => [...container.querySelectorAll("details[open]")].map((d) => d.id);
+    fireEvent.click(summary(container, "photo"));
+    expect(open()).toEqual(["faq-photo"]);
+    fireEvent.click(summary(container, "heic"));
+    expect(open()).toEqual(["faq-heic"]);
+    fireEvent.click(summary(container, "heic"));
+    expect(open()).toEqual([]);
+  });
+
+  it("keeps every match open while searching, whatever is clicked", () => {
+    const { container } = render(<FaqPage />);
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "daylight" } });
+    const all = [...container.querySelectorAll("details")];
+    expect(all.length).toBeGreaterThan(1);
+    fireEvent.click(all[0]!.querySelector("summary")!);
+    fireEvent.click(all[0]!.querySelector("summary")!);
+    expect(all.every((d) => d.open)).toBe(true);
+  });
+
   it("moves between questions with the arrow keys, Home and End", () => {
     const { container } = render(<FaqPage />);
     const all = [...container.querySelectorAll<HTMLElement>("summary")];

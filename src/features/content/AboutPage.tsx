@@ -23,8 +23,7 @@ const CARD_TITLE = "font-display text-[1.875rem] leading-tight font-medium";
 /**
  * /about (M6d; reworked in M7.5e, D-044): who we are, then "How it works" as the six-step
  * pipeline, why we built it and how we build it side by side, and privacy in two sentences (the
- * details live in the FAQ). Roles, bios, links and photos are the owners' own (D-053); our reason
- * for building it is still a placeholder (`pnpm content:check` lists it).
+ * details live in the FAQ). Roles, bios, links and photos are the owners' own (D-053).
  */
 export function AboutPage({
   sample,
@@ -87,9 +86,7 @@ export function AboutPage({
         </p>
       </ContentSection>
 
-      <Manifesto id="why" title={t("about.why.title")} text={t("about.why.body")}>
-        <p className="max-w-[42rem] text-[0.9375rem] opacity-80">{t("about.why.personal")}</p>
-      </Manifesto>
+      <Manifesto id="why" title={t("about.why.title")} text={t("about.why.body")} />
 
       <section id="build" aria-labelledby="build-title" className="border-t border-line py-12">
         <h2 id="build-title" className={CARD_TITLE}>

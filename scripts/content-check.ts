@@ -6,6 +6,7 @@
  *   pnpm content:check            list them (exit 0)
  *   pnpm content:check --strict   list them and exit 1 if there are any (M9 release checklist:
  *                                 must be empty before v1.0.0, SPEC §14)
+ *   --root=<dir>                  check another tree (used by the tests)
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, extname, join, relative, resolve, sep } from "node:path";
@@ -18,7 +19,8 @@ import {
   placeholderKeys,
 } from "../src/lib/content";
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const rootArg = process.argv.find((a) => a.startsWith("--root="))?.slice("--root=".length);
+const ROOT = resolve(rootArg ?? join(dirname(fileURLToPath(import.meta.url)), ".."));
 const MESSAGES_DIR = ["src", "i18n", "messages"].join("/");
 
 function walk(dir: string): string[] {
