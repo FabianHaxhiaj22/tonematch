@@ -581,6 +581,14 @@
         "HEAD_TILTED": {
           "title": "Koka jote është e kthyer ose e anuar",
           "tip": "Shiko drejt nga kamera, me mjekrën drejt."
+        },
+        "FOREHEAD_COVERED": {
+          "title": "Flokët ose diçka tjetër ta mbulon ballin",
+          "tip": "Largoji flokët nga balli dhe hiq kapelën. Ballin nuk e përdorëm në këtë lexim."
+        },
+        "CHEEK_COVERED": {
+          "title": "Diçka ta mbulon faqen, ose ajo është në hije të thellë",
+          "tip": "Mbaji flokët dhe duart larg faqeve dhe shmang hijet e forta. Atë faqe nuk e përdorëm në këtë lexim."
         }
       }
     },
@@ -643,7 +651,8 @@
         "rightCheek": "Faqja e djathtë · {count} piksele lëkure të përdorura",
         "leftCheek": "Faqja e majtë · {count} piksele lëkure të përdorura",
         "lab": "Ngjyra e lëkurës · L* {L} · a* {a} · b* {b}",
-        "hue": "Toni {hue}° · vija neutrale në {neutral}°"
+        "hue": "Toni {hue}° · vija neutrale në {neutral}°",
+        "coveredRegion": "{region} · e mbuluar, nuk u përdor"
       },
       "plot": {
         "title": "Ngjyrat e marra si mostër",
@@ -671,11 +680,14 @@
         "cheekDisagreement": "Faqet ndryshojnë në ngjyrë",
         "unevenLighting": "Faqet kanë dritë të pabarabartë",
         "cheekRedness": "Faqet më të kuqe se balli",
-        "other": "Një kontroll tjetër i fotos"
+        "other": "Një kontroll tjetër i fotos",
+        "FOREHEAD_COVERED": "Balli i mbuluar",
+        "CHEEK_COVERED": "Faqe e mbuluar"
       },
       "confidence": "Besueshmëria e fotos",
       "summaryTitle": "Leximi nga fotoja jote",
-      "readingText": "Leximi nga fotoja: {undertone}. Besueshmëria e fotos {percent}%."
+      "readingText": "Leximi nga fotoja: {undertone}. Besueshmëria e fotos {percent}%.",
+      "covered": "E mbuluar, nuk u përdor"
     },
     "stage": {
       "caption": "Përballu me dritaren dhe shiko drejt kamerës."

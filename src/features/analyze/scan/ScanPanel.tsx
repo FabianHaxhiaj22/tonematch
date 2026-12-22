@@ -181,9 +181,10 @@ export function ScanPanel({
             className="mt-4 space-y-1 border-t border-line pt-3 font-mono text-[0.75rem] leading-relaxed text-muted"
           >
             {lines.map((line) => (
-              <li key={line.key}>
+              <li key={`${line.key}-${line.keyParams?.region ?? ""}`}>
                 {t(key(line.key), {
                   ...line.params,
+                  ...(line.keyParams?.region ? { region: t(key(line.keyParams.region)) } : {}),
                   ...(line.key === "analyze.scan.log.hue"
                     ? { neutral: HUE_NEUTRAL_CENTRE_DEG }
                     : {}),

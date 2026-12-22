@@ -36,15 +36,16 @@ export function RegionSwatches({ readings }: { readings: ScanReadings }) {
   return (
     <ul className="grid grid-cols-3 gap-3 text-center text-[0.8125rem]" data-testid="scan-swatches">
       {REGIONS.map((region) => {
-        const median = readings.regions[region].median;
+        const { median, covered } = readings.regions[region];
         return (
           <li key={region} className="flex flex-col items-center gap-2">
             <span
               aria-hidden="true"
-              className="block size-12 rounded-full border border-line"
+              className={`block size-12 rounded-full border border-line ${covered ? "border-dashed opacity-40" : ""}`}
               style={median ? { backgroundColor: hex(median) } : undefined}
             />
             {t(key(`analyze.scan.regions.${region}`))}
+            {covered && <span className="text-muted">{t("analyze.scan.covered")}</span>}
           </li>
         );
       })}
@@ -76,14 +77,16 @@ export function AbPlot({ readings }: { readings: ScanReadings }) {
           strokeDasharray="4 4"
         />
         {REGIONS.flatMap((region) =>
-          readings.regions[region].samples.map((lab, i) => {
-            const p = plotPoint(lab, PLOT);
-            return <circle key={`${region}-${i}`} cx={p.x} cy={p.y} r="3" fill={hex(lab)} />;
-          }),
+          (readings.regions[region].covered ? [] : readings.regions[region].samples).map(
+            (lab, i) => {
+              const p = plotPoint(lab, PLOT);
+              return <circle key={`${region}-${i}`} cx={p.x} cy={p.y} r="3" fill={hex(lab)} />;
+            },
+          ),
         )}
         {REGIONS.map((region) => {
-          const median = readings.regions[region].median;
-          if (!median) return null;
+          const { median, covered } = readings.regions[region];
+          if (!median || covered) return null;
           const p = plotPoint(median, PLOT);
           return (
             <circle

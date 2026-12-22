@@ -581,6 +581,14 @@
         "HEAD_TILTED": {
           "title": "Your head is turned or tilted",
           "tip": "Look straight at the camera, with your chin level."
+        },
+        "FOREHEAD_COVERED": {
+          "title": "Hair or something covers your forehead",
+          "tip": "Move your hair off your forehead and take off any hat. We left your forehead out of this reading."
+        },
+        "CHEEK_COVERED": {
+          "title": "Something covers a cheek, or it is in deep shadow",
+          "tip": "Keep hair and hands off your cheeks and avoid hard shadows. We left that cheek out of this reading."
         }
       }
     },
@@ -643,7 +651,8 @@
         "rightCheek": "Right cheek · {count} skin pixels kept",
         "leftCheek": "Left cheek · {count} skin pixels kept",
         "lab": "Skin colour · L* {L} · a* {a} · b* {b}",
-        "hue": "Hue {hue}° · neutral line at {neutral}°"
+        "hue": "Hue {hue}° · neutral line at {neutral}°",
+        "coveredRegion": "{region} · covered, not used"
       },
       "plot": {
         "title": "Sampled colours",
@@ -671,11 +680,14 @@
         "cheekDisagreement": "The cheeks differ in colour",
         "unevenLighting": "Uneven light on the cheeks",
         "cheekRedness": "Cheeks redder than the forehead",
-        "other": "Another photo check"
+        "other": "Another photo check",
+        "FOREHEAD_COVERED": "Forehead covered",
+        "CHEEK_COVERED": "Cheek covered"
       },
       "confidence": "Photo confidence",
       "summaryTitle": "Your photo reading",
-      "readingText": "Photo reading: {undertone}. Photo confidence {percent}%."
+      "readingText": "Photo reading: {undertone}. Photo confidence {percent}%.",
+      "covered": "Covered, not used"
     },
     "stage": {
       "caption": "Face the window and look straight at the camera."

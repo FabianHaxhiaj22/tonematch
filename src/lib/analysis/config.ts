@@ -121,6 +121,32 @@ export const CHEEK_DISAGREEMENT_DELTA_E = 6;
  */
 export const CHEEK_MIN_PIXEL_RATIO = 0.4;
 
+// ─── Covered regions (fringe, hair, hand) ───────────────────────────────────────────────────
+
+/**
+ * A region whose median is darker than the other skin regions by more than this (L*) is covered.
+ * The forehead is tighter: side light separates the two cheeks far more than it separates the
+ * forehead from them. Hair on fair skin differs by 30 L* or more. Heuristics; calibrate.
+ */
+export const COVER_MAX_DARKER_L = { forehead: 15, cheek: 22 } as const;
+/** …or lighter by more than this: overhead light brightens a forehead a lot, so it is wide. */
+export const COVER_MAX_LIGHTER_L = 25;
+/**
+ * …or away in colour by more than this, sqrt(Δa*² + Δb*²). Above what blush does to a cheek
+ * (CHEEK_REDNESS_A_MARGIN is 4), below what blonde or black hair does.
+ */
+export const COVER_MAX_DELTA_AB = 14;
+/** Single pixels vary more than medians, so they get this much extra room. */
+export const COVER_PIXEL_TOLERANCE = { L: 5, ab: 4 } as const;
+/** Covered when fewer than this share of a region's pixels look like the other regions' skin. */
+export const COVER_MIN_SKIN_FRACTION = 0.5;
+/**
+ * A region can only serve as the skin reference with at least this chroma and a hue in this
+ * range. Grey or strongly cast photos have none, and then nothing is judged.
+ */
+export const COVER_MIN_SKIN_CHROMA = 6;
+export const COVER_SKIN_HUE_DEG = { min: 10, max: 100 } as const;
+
 // ─── Quality gate (SPEC §6.1) ─────────────────────────────────────────────────────────────
 
 /** FACE_TOO_SMALL when the face-oval width is below this fraction of the image width. */
@@ -402,6 +428,8 @@ export const PHOTO_ISSUE_FACTORS = {
   COLOR_CAST: 0.6,
   BLURRY: 0.85,
   HEAD_TILTED: 0.8,
+  FOREHEAD_COVERED: 0.85,
+  CHEEK_COVERED: 0.8,
 } as const;
 /** COLOR_CAST factor when white-paper calibration was used (the cast was corrected). */
 export const PHOTO_COLOR_CAST_CALIBRATED_FACTOR = 0.95;

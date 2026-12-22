@@ -657,6 +657,14 @@
     "results.metals.onSkin": "needs-native-review",
     "results.quote.label": "needs-native-review",
     "analyze.stage.caption": "needs-native-review",
-    "photo.dropHere": "needs-native-review"
+    "photo.dropHere": "needs-native-review",
+    "analyze.report.issues.FOREHEAD_COVERED.title": "needs-native-review",
+    "analyze.report.issues.FOREHEAD_COVERED.tip": "needs-native-review",
+    "analyze.report.issues.CHEEK_COVERED.title": "needs-native-review",
+    "analyze.report.issues.CHEEK_COVERED.tip": "needs-native-review",
+    "analyze.scan.factors.FOREHEAD_COVERED": "needs-native-review",
+    "analyze.scan.factors.CHEEK_COVERED": "needs-native-review",
+    "analyze.scan.covered": "needs-native-review",
+    "analyze.scan.log.coveredRegion": "needs-native-review"
   }
 }

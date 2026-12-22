@@ -427,6 +427,12 @@ The owners' request (2026-12-01): the app felt static, so M7.5 gives it a strong
 - **Later candidates, not in M7.5** (SPEC §14): the AI stylist note (`claude-haiku-5-5`, numbers only, opt-in, rate-limited Vercel route, about $2–3 per 10,000 notes at 2026-12-01 prices) and AR earring try-on (on device, labelled as a preview). Plans and costs: `PLAN-optional-features.md` beside the prototypes.
 - **Alternatives considered:** one prototype unchanged (each had a weak screen); Motion `layout` animations for the ranking (needs the larger `domMax` feature set; a 20-line FLIP with WAAPI does it); running `recommend()` in the browser on the landing (would ship Zod and all data files to the first page); naming the six-metal neutral result in the sentence (too long, and it reads like a list, not advice).
 
+### D-051 · 2026-12-22 · A sampled region that isn't skin is left out and reported
+- **Decision:** After sampling, each region (both cheeks, forehead) is compared with the others. A region much darker, far off in colour, or mostly made of non-skin pixels is excluded from the colour, and the photo gets a warning (`FOREHEAD_COVERED`, `CHEEK_COVERED`) that lowers photo confidence (× 0.85, × 0.8). Thresholds are in `config.ts` (`COVER_*`) and are heuristics.
+- **Why:** A fair-skinned face with a fringe read about MST 8 and "passed every check": the forehead region sampled hair, which skewed depth and produced a false "cheeks redder than the forehead".
+- **Alternatives:** a fixed skin-colour range (would depend on skin depth and risk refusing deep skin); a hair segmentation model (another large download).
+- **Limits:** a bare hand of about the same colour as the face isn't detected; something covering all three regions can't be judged; grey or strongly cast photos have no skin-like reference, so nothing is judged.
+
 ### D-050 · 2026-12-20 · Redesign: the result page shows the sampled colour's hex code
 - **Decision:** The result's skin field (left half of the split hero) shows the sampled colour as a hex code, as the design does. The "Colours on screen are approximate." note stays in the depth box next to it. Gemstones are one list of the stones the engine suggests (best first), drawn as faceted stones; the design's "three tiers" is not shown because the data has no gem tiers.
 - **Why:** The approved design asks for the hex code, which an earlier decision (D-039 area, "no hex code shown") had left out. Adding gem tiers would change the recommendation data, which this redesign must not do.
