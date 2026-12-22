@@ -83,7 +83,7 @@ EOF
 | Default `GITHUB_TOKEN` permissions | Read-only | Each workflow declares the permissions it needs |
 | Allow Actions to create/approve PRs | Off | release-please uses its own PAT instead |
 | Approval for fork PR workflows | **All external contributors** (`all_external_contributors`) | A maintainer approves every outside contributor's workflow runs; fork PRs never get secrets or a write token anyway |
-| Third-party actions | Pinned to full commit SHAs | Dependabot (`github-actions`) proposes updates |
+| Third-party actions | Pinned to full commit SHAs, and **required** (`sha_pinning_required: true`, 2026-12-22) | Dependabot (`github-actions`) proposes updates |
 
 Workflows: `ci.yml` (job `ci`), `pr-title.yml` (job `pr-title`), `release.yml` (job `release-please`).
 
@@ -97,6 +97,7 @@ Workflows: `ci.yml` (job `ci`), `pr-title.yml` (job `pr-title`), `release.yml` (
 | Dependabot security updates | On (checked 2026-11-22) |
 | Secret scanning | On (checked 2026-11-22) |
 | Push protection | On (checked 2026-11-22) |
+| Private vulnerability reporting | On (2026-12-22); how to report is in `SECURITY.md` |
 
 Before the new repo was published, a read-only audit of all history, branches, tags and PR/issue text found no secrets or credentials (D-031).
 
@@ -134,9 +135,11 @@ R=FabianHaxhiaj22/tonematch
 gh repo view $R --json visibility,description,repositoryTopics,defaultBranchRef,squashMergeAllowed,mergeCommitAllowed,rebaseMergeAllowed,deleteBranchOnMerge
 gh api repos/$R/branches/main/protection \
   --jq '{checks:.required_status_checks.contexts,strict:.required_status_checks.strict,admins:.enforce_admins.enabled,linear:.required_linear_history.enabled,force:.allow_force_pushes.enabled,reviews:.required_pull_request_reviews.required_approving_review_count}'
+gh api repos/$R/actions/permissions                        # sha_pinning_required: true
 gh api repos/$R/actions/permissions/workflow
 gh api repos/$R/actions/permissions/fork-pr-contributor-approval   # all_external_contributors
 gh api repos/$R --jq .security_and_analysis
+gh api repos/$R/private-vulnerability-reporting            # enabled: true
 gh api repos/$R/vulnerability-alerts -i 2>&1 | head -1     # 204 = alerts enabled
 gh api repos/$R/automated-security-fixes                   # enabled: true
 gh secret list --repo $R                                   # names only

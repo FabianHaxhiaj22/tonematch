@@ -103,6 +103,7 @@ Served from `/models/<tasks-vision version>-<first 8 hex of the model SHA-256>/`
 | 2026-12-01 | `typescript-eslint` / `@typescript-eslint/*` (transitive via `eslint-config-next`), and with it `minimatch` | 8.72.1 → 8.74.0; 10.2.6 → 11.0.10 | 8.74.0; 11.0.10 | #45 (lockfile only); fixes alert #3, closes R-005 |
 | 2026-12-10 | GitHub Action `actions/setup-node` | v7.1.0 → v7.2.0 (pinned by commit SHA) | v7.2.0 | Dependabot #48 |
 | 2026-12-10 | `@mediapipe/tasks-vision`, `next`, `eslint-config-next`, `@playwright/test`, `@vitejs/plugin-react`, `prettier`, `vite` | 1.2.3 → 1.3.0, 16.4.6 → 16.5.0, 16.4.6 → 16.5.0, 1.65.1 → 1.65.2, 6.3.0 → 6.3.1, 3.10.1 → 3.10.2, 8.4.0 → 8.4.1 | 1.3.0, 16.5.1, 16.5.1, 1.66.0, 6.3.1, 3.10.2, 8.4.2 | Dependabot #49. MediaPipe upgraded before M7.5's scan panel (owner). WASM checksums re-recorded with `pnpm models:fetch --update`; all four match the files in the npm tarball, whose sha512 matches the registry's `dist.integrity`. The model is unchanged. On the NASA fixture (IMAGE mode, CPU, the worker's options, headless Chromium) 1.3.0's 478 landmarks and matrix are **bit-identical** to 1.2.3's, so the analysis result is identical. The typings only drop `forGenAiTasks` and `forLiteRtLmTextTasks` (unused). |
+| 2026-12-22 | `parse5` (transitive, dev; override in `pnpm-workspace.yaml`) | 8.1.0 → 8.1.1 | 8.1.1 | security audit (GHSA-wp8c-jm64-5g84). `jsdom` stays 31.0.1: with 31.3.0, Vitest 5.1.2 can no longer read jsdom blobs |
 
 ## Planned (installed in the milestone that needs them)
 

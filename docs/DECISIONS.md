@@ -427,6 +427,15 @@ The owners' request (2026-12-01): the app felt static, so M7.5 gives it a strong
 - **Later candidates, not in M7.5** (SPEC §14): the AI stylist note (`claude-haiku-5-5`, numbers only, opt-in, rate-limited Vercel route, about $2–3 per 10,000 notes at 2026-12-01 prices) and AR earring try-on (on device, labelled as a preview). Plans and costs: `PLAN-optional-features.md` beside the prototypes.
 - **Alternatives considered:** one prototype unchanged (each had a weak screen); Motion `layout` animations for the ranking (needs the larger `domMax` feature set; a 20-line FLIP with WAAPI does it); running `recommend()` in the browser on the landing (would ship Zod and all data files to the first page); naming the six-metal neutral result in the sentence (too long, and it reads like a list, not advice).
 
+### D-056 · 2026-12-22 · Accepted for now: no required approvals; the release token stays a repository secret
+**Decision.** (1) `main` keeps **0 required approvals**: the team is two people, and every change still goes through a PR with the required checks. (2) `RELEASE_PLEASE_TOKEN` stays a repository secret until it is renewed, **before 2027-02-20**; the new token then goes into an environment that only `main` can use (update `release.yml` and REPO_SETUP in the same PR).
+**Alternatives.** Requiring one approval now (would block whoever is working alone); moving the token today (needs a new token anyway).
+
+### D-055 · 2026-12-22 · A pixel limit on photos, checked before decoding
+**Decision.** A photo's width and height are read from its JPEG, PNG or WebP header, and one over **60 million pixels** (`MAX_PHOTO_PIXELS`) is refused with its own message, before anything decodes it. The 48–50 MP modes of current phones (up to 8192 × 6144) pass. A header that can't be read is left to the decoder, as before.
+**Why.** Memory use follows the pixel count, not the file size, so the 30 MB limit alone doesn't protect a phone.
+**Alternatives.** Decoding first and then checking (too late); a per-side limit (misses large squares, refuses long panoramas); a 100+ MP limit (too much memory for a mid-range phone).
+
 ### D-054 · 2026-12-22 · One FAQ answer open at a time; the contact address
 - **Decision:** on `/faq`, opening a question closes the open one, and the clicked question is held where it is while the page shrinks above it. While searching, every match stays open. `/contact` shows the project address and a link to GitHub's new-issue page, which warns that issues are public. The "our own reason" blank on `/about` was removed rather than filled.
 - **Why:** owners' request. With these, no `⟦…⟧` placeholder is left.
