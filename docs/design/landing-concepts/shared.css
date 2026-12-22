@@ -1,0 +1,36 @@
+/* Tokens and parts shared by the three concepts: the redesign's ink, paper, stone and two faces. */
+:root {
+  --ink: #151413;
+  --paper: #ffffff;
+  --stone: #f2f0ec;
+  --muted: #6b6862;
+  --hair: #e3e0da;
+  --serif: "Libre Caslon Text", "Libre Caslon", Georgia, serif;
+  --sans: "Hanken Grotesk", system-ui, sans-serif;
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+  --pad: clamp(16px, 3.4vw, 64px);
+}
+html { font-size: 100%; }
+@media (min-width: 2048px) { html { font-size: 137.5%; } }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--sans); color: var(--ink); background: var(--paper); line-height: 1.55; }
+h1, h2 { text-wrap: balance; }
+h1, h2, h3, .serif { font-family: var(--serif); font-weight: 400; line-height: 1.05; letter-spacing: -0.02em; }
+a { color: inherit; }
+header.bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 0 var(--pad); height: 4.5rem; position: relative; z-index: 5; }
+header.bar b { font-size: 0.8125rem; letter-spacing: 0.3em; text-transform: uppercase; font-weight: 600; }
+header.bar nav { display: flex; gap: 32px; font-size: 0.75rem; letter-spacing: 0.13em; text-transform: uppercase; }
+header.bar nav a { text-decoration: none; }
+@media (max-width: 640px) { header.bar nav { display: none; } }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: 0 2rem; border: 1px solid currentColor; background: none; color: inherit; font: 500 0.75rem var(--sans); letter-spacing: 0.13em; text-transform: uppercase; cursor: pointer; text-decoration: none; transition: background 450ms var(--out), color 450ms var(--out); }
+.btn.solid { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.btn:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.btn.solid:hover { background: #3a3733; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.privacy { font-size: 0.875rem; color: var(--muted); }
+.sheet { position: fixed; inset: 0; background: rgb(21 20 19 / 0.6); display: none; place-items: center; z-index: 20; padding: 16px; }
+.sheet.on { display: grid; }
+.sheet > div { background: var(--paper); color: var(--ink); max-width: 30rem; padding: 2.5rem; }
+.sheet h2 { font-size: 2rem; margin-bottom: 0.75rem; }
+.sheet p { color: var(--muted); margin-bottom: 1.5rem; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
