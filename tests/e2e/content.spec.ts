@@ -231,6 +231,39 @@ test.describe("FAQ disclosures", () => {
   });
 });
 
+test.describe("FAQ, one question at a time", () => {
+  for (const motion of ["no-preference", "reduce"] as const) {
+    test(`closes the other without moving the clicked question (${motion})`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: motion });
+      await page.setViewportSize({ width: 390, height: 700 });
+      await page.goto("/faq");
+      await page.waitForLoadState("networkidle");
+      await page.locator("#faq-photo summary").click();
+      const next = page.locator("#faq-saved summary");
+      await next.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+      await page.waitForTimeout(1500); // smooth scroll settles
+      const before = (await next.boundingBox())!.y;
+      await next.click();
+      await expect(page.locator("#faq-photo")).not.toHaveAttribute("open", "");
+      await expect(page.locator("#faq-saved")).toHaveAttribute("open", "");
+      await page.waitForTimeout(800);
+      expect(Math.abs((await next.boundingBox())!.y - before)).toBeLessThanOrEqual(2);
+    });
+  }
+});
+
+test.describe("short pages", () => {
+  test("the footer ends at the bottom of the window", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.setViewportSize({ width: 1440, height: 1800 });
+    for (const path of ["/contact", "/results", "/my-results"]) {
+      await page.goto(path);
+      const footer = (await page.getByRole("contentinfo").boundingBox())!;
+      expect(Math.round(footer.y + footer.height), path).toBe(1800);
+    }
+  });
+});
+
 test.describe("motion", () => {
   test("sections on screen never start hidden; sections below fade in when scrolled to", async ({
     page,

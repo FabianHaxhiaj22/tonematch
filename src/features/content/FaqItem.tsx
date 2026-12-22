@@ -1,10 +1,34 @@
 "use client";
 
-import { useRef, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useRef, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 
 /** How long an answer takes to open or close, with the redesign's "out" easing. */
 const OPEN_MS = 450;
 const EASE_OUT = "cubic-bezier(0.16, 1, 0.3, 1)";
+/** A held question stays at least this far (px) below the top, clear of the header. */
+const HEADER_CLEARANCE_PX = 88;
+
+const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+/**
+ * Keeps the clicked question where it is while the one above it closes, frame by frame (not every
+ * browser anchors the scroll itself). Gives way as soon as the reader scrolls.
+ */
+function holdInPlace(summary: HTMLElement) {
+  const top = Math.max(summary.getBoundingClientRect().top, HEADER_CLEARANCE_PX);
+  const until = performance.now() + (reducedMotion() ? 0 : OPEN_MS) + 100;
+  let stopped = false;
+  const stop = () => (stopped = true);
+  window.addEventListener("wheel", stop, { once: true, passive: true });
+  window.addEventListener("touchstart", stop, { once: true, passive: true });
+  const step = () => {
+    if (stopped || !summary.isConnected) return;
+    const moved = summary.getBoundingClientRect().top - top;
+    if (Math.abs(moved) >= 1) window.scrollBy({ top: moved, behavior: "instant" });
+    if (performance.now() < until) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
 
 /** Arrow keys, Home and End move between the questions on the page. */
 function moveBetween(e: KeyboardEvent<HTMLElement>) {
@@ -28,7 +52,8 @@ function moveBetween(e: KeyboardEvent<HTMLElement>) {
 /**
  * One question: a native <details> (click, Enter or Space; no ARIA of our own; every answer is in
  * the server HTML) whose answer slides open and shut. Without the animation API, or with reduced
- * motion, it opens at once, as <details> does.
+ * motion, it opens at once, as <details> does. Only one question is open at a time (except while
+ * searching): when another one opens, this one slides shut.
  */
 export function FaqItem({
   id,
@@ -37,6 +62,8 @@ export function FaqItem({
   answer,
   forceOpen,
   current,
+  openId,
+  onOpen,
   onShow,
 }: {
   id: string;
@@ -47,19 +74,21 @@ export function FaqItem({
   forceOpen: boolean;
   /** This question is the one in the side panel. */
   current: boolean;
+  /** The question the reader opened last: any other one closes. */
+  openId: string | null;
+  onOpen: () => void;
   onShow: () => void;
 }) {
   const body = useRef<HTMLDivElement>(null);
   const running = useRef<{ animation: Animation; opening: boolean } | null>(null);
 
-  function toggle(e: MouseEvent<HTMLElement>) {
-    onShow();
-    const details = e.currentTarget.parentElement as HTMLDetailsElement;
+  /** Opens or shuts the answer, from wherever a running animation has got to. */
+  function slide(details: HTMLDetailsElement, opening: boolean) {
     const el = body.current;
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (reduced || !el || typeof el.animate !== "function") return; // native toggle
-    e.preventDefault();
-    const opening = running.current ? !running.current.opening : !details.open;
+    if (reducedMotion() || !el || typeof el.animate !== "function") {
+      details.open = opening;
+      return;
+    }
     // Where it is now, so a second click turns round from there.
     const from = details.open ? el.getBoundingClientRect().height : 0;
     running.current?.animation.cancel();
@@ -83,10 +112,36 @@ export function FaqItem({
     };
   }
 
+  // Another question was opened: shut this one.
+  useEffect(() => {
+    const details = body.current?.parentElement as HTMLDetailsElement | null;
+    if (forceOpen || openId === null || openId === id || !details?.open) return;
+    if (running.current && !running.current.opening) return; // already closing
+    slide(details, false);
+  }, [openId, id, forceOpen]);
+
+  function toggle(e: MouseEvent<HTMLElement>) {
+    onShow();
+    e.preventDefault();
+    const summary = e.currentTarget;
+    const details = summary.parentElement as HTMLDetailsElement;
+    const opening = running.current ? !running.current.opening : !details.open;
+    if (opening && !forceOpen) {
+      if (document.querySelector("details[data-faq-item][open]")) holdInPlace(summary);
+      onOpen();
+    }
+    slide(details, opening);
+  }
+
   return (
     <details
       id={`faq-${id}`}
+      data-faq-item
       open={forceOpen || undefined}
+      // Opened without a click (find in page): it still closes the others.
+      onToggle={(e) => {
+        if (e.currentTarget.open && !forceOpen && !running.current) onOpen();
+      }}
       onMouseEnter={onShow}
       data-current={current || undefined}
       style={{ viewTransitionName: `faq-${id}` }}

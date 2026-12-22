@@ -228,11 +228,16 @@ describe("/about", () => {
 });
 
 describe("/contact", () => {
-  it("is a mailto link with the configured address, and no form", () => {
+  it("is a mailto link with the project address, a GitHub issue link, and no form", () => {
     const { container } = render(<ContactPage />);
     expect(screen.getByRole("link", { name: CONTACT_EMAIL })).toHaveAttribute(
       "href",
       `mailto:${CONTACT_EMAIL}`,
+    );
+    expect(CONTACT_EMAIL).toBe("tonematch.eu@gmail.com");
+    expect(screen.getByRole("link", { name: "Report it on GitHub" })).toHaveAttribute(
+      "href",
+      "https://github.com/FabianHaxhiaj22/tonematch/issues/new",
     );
     expect(container.querySelector("form, input, textarea, iframe")).toBeNull();
     expect(screen.getByRole("link", { name: "Read the FAQ" })).toHaveAttribute("href", "/faq");
@@ -242,6 +247,7 @@ describe("/contact", () => {
     render(<ContactPage />);
     setLocale("sq");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Na shkruaj");
+    expect(screen.getByRole("link", { name: "Raportoje në GitHub" })).toBeInTheDocument();
     expect(document.title).toBe("Kontakt · ToneMatch");
   });
 });

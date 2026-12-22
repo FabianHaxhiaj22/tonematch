@@ -25,8 +25,6 @@ Fixed after the first review of the wide-screen (2560 px) screenshots:
 
 No new strings were added in this pass. Not a bug: in the automated test browser the Albanian date on My results shows in English order, because that browser has no Albanian date data. Real browsers have it.
 
-Open item: the Contact page still shows the placeholder `[project email]`. The real address is the owners' to give.
-
 ## Later work, in order
 
 | ID | Milestone | Done when | Details |
