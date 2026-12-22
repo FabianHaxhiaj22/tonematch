@@ -59,6 +59,9 @@ next-env.d.ts
 # design hand-off notes and prototypes kept on the owner's machine only
 /docs/redesign/
 
+# local review screenshots, which may show people
+/checks/
+
 # owner's private prompt list (repo is public; see docs/DECISIONS.md)
 /PROMPTS.md
 

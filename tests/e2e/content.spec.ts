@@ -67,6 +67,8 @@ const openAllDetails = async (page: Page) => {
 for (const p of PAGES) {
   test.describe(p.path, () => {
     test("has no axe violations in English and Albanian", async ({ page }) => {
+      // No section fading in while axe reads it (the fade is tested under "motion" below).
+      await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto(p.path);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(p.h1);
       await expect(page).toHaveTitle(p.title);
