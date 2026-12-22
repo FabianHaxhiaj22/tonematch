@@ -7,21 +7,30 @@ import type { ScanStep } from "./steps";
 /**
  * How long each visual step lasts at least, in ms, so the mesh, regions and readings can be seen.
  * A step never ends before the worker reports the next stage, and never waits longer than its
- * minimum once it has. The sum is what the panel can add after a fast analysis at most: kept
- * under SCAN_MAX_HOLD_MS so the result is never held back noticeably (SPEC §2: < 3 s).
+ * minimum once it has. The first scan of a visit is a full sequence; later ones, and everyone
+ * with reduced motion, get the short one (D-052). "Skip animation" is always there.
  * `load` has no minimum: it is a real download, shown only on a first visit.
  */
+export const STEP_MIN_MS_FIRST: Readonly<Record<ScanStep, number>> = {
+  prepare: 700,
+  load: 0,
+  face: 2300,
+  check: 1100,
+  sample: 2000,
+  read: 1300,
+};
 export const STEP_MIN_MS: Readonly<Record<ScanStep, number>> = {
   prepare: 250,
   load: 0,
-  face: 700,
+  face: 1000,
   check: 400,
-  sample: 600,
-  read: 500,
+  sample: 800,
+  read: 550,
 };
 
-/** Upper bound for the sum of STEP_MIN_MS (tested): about 2.5 s, as approved in the plan. */
-export const SCAN_MAX_HOLD_MS = 2_500;
+/** The sums of the two tables above (tested). */
+export const SCAN_FIRST_MS = 7_400;
+export const SCAN_REPEAT_MS = 3_000;
 
 /**
  * Sampled skin colours sent per region for the a*b* plot (evenly spaced over the kept pixels).

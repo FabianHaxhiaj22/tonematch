@@ -68,7 +68,8 @@
       "seeResults": "See my results",
       "needPhoto": "Your results also need a photo. Your answers are kept."
     },
-    "eyebrow": "Step 2 · Refine"
+    "eyebrow": "Step 2 · Refine",
+    "goTo": "Go to question {number}"
   },
   "undertone": {
     "cool": "Cool",
@@ -629,7 +630,8 @@
         "onFace": "That's your face. Tap the white paper instead.",
         "background": "That looks like the wall or background behind you. Tap the sheet of paper itself.",
         "failed": "We couldn't check that spot. Try again, or skip this step."
-      }
+      },
+      "banner": "Tap the sheet of white paper"
     },
     "scan": {
       "title": "Reading your colours",

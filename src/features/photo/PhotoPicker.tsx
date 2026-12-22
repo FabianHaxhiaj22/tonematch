@@ -42,7 +42,7 @@ export function PhotoPicker({
   return (
     <div
       data-dragging={dragging || undefined}
-      className={`relative border bg-surface p-6 transition-[transform,border-color,background-color] duration-300 ease-out motion-reduce:transition-none sm:p-7 ${dragging ? "scale-[1.015] border-ink bg-sunken" : "border-line"} before:pointer-events-none before:absolute before:inset-2 before:border before:border-dashed before:transition-colors before:duration-300 ${dragging ? "before:border-ink" : "before:border-line"}`}
+      className={`relative border border-dashed p-6 transition-[transform,border-color,background-color] duration-300 ease-out motion-reduce:transition-none sm:p-7 ${dragging ? "scale-[1.015] border-ink bg-sunken" : "border-muted"}`}
     >
       <div className="relative flex flex-wrap items-center gap-x-5 gap-y-4">
         <input

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { useId, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { BUTTON_OUTLINE, BUTTON_PRIMARY, BUTTON_TEXT } from "@/components/ui/buttons";
 import type { MessageKey } from "@/i18n/messages";
 import { useT } from "@/i18n/useT";
@@ -14,6 +14,7 @@ import {
 import type { PhotoSummary } from "@/lib/analysis/score";
 import type { FlowPhoto } from "@/store/flow";
 import { getAnalyser } from "./runAnalysis";
+import type { PhotoTarget } from "./scan/ScanPanel";
 
 type StepState =
   | { name: "idle" }
@@ -42,66 +43,63 @@ const CENTRE: CalibrationPoint = { x: 0.5, y: 0.5 };
  * colours" keeps the calibrated result, "Skip: no paper in my photo" the first one; both release
  * the photo.
  *
+ * The photo is the stage beside this step, so the tap handling lives in `useCalibration` (handed
+ * to the stage) and the words and buttons in `CalibrationPanel`.
+ *
  * The two never share a place (D-046): Skip is always the same outline button, and Use is always
  * there beside it, disabled until a tap is accepted. Before, the primary button turned from "Skip
  * this step" into "Use these colours" after any accepted tap, so a stray tap on the photo followed
  * by a click where Skip had been corrected the colours without the user meaning to. "Undo, I
  * didn't mean to tap" clears an accepted tap.
  */
-export function CalibrationStep({
-  photo,
-  summary,
-  onUse,
-  onSkip,
-  onChooseAnother,
-  onPreview,
-}: {
-  photo: FlowPhoto;
-  summary: PhotoSummary;
-  onUse: (calibrated: PhotoSummary) => void;
-  onSkip: () => void;
-  onChooseAnother: () => void;
-  /** The calibrated summary while its before/after is shown, else null (the scan card, M7.5b). */
-  onPreview?: (calibrated: PhotoSummary | null) => void;
-}) {
-  const t = useT();
-  const [state, setStepState] = useState<StepState>({ name: "idle" });
-  const setState = (next: StepState) => {
-    setStepState(next);
-    onPreview?.(next.name === "measured" ? next.summary : null);
+export function useCalibration(photo: FlowPhoto | null, summary: PhotoSummary | null) {
+  // Tied to the photo it belongs to, so another photo never shows an earlier tap.
+  const [held, setHeld] = useState<{
+    url: string;
+    state: StepState;
+    marker: CalibrationPoint | null;
+  } | null>(null);
+  const own = photo && held?.url === photo.url ? held : null;
+  const state: StepState = own?.state ?? { name: "idle" };
+  const marker = own?.marker ?? null;
+  const describedBy = useId();
+  // The photo button, kept so that "Undo" can give it focus back.
+  const [button, attach] = useState<HTMLButtonElement | null>(null);
+
+  const set = (next: StepState, at: CalibrationPoint | null = marker) => {
+    if (photo) setHeld({ url: photo.url, state: next, marker: at });
   };
-  const [marker, setMarker] = useState<CalibrationPoint | null>(null);
-  const instructionsId = useId();
-  const photoRef = useRef<HTMLButtonElement>(null);
 
   function undo() {
-    setMarker(null);
-    setState({ name: "idle" });
+    set({ name: "idle" }, null);
     // The Undo button goes away with the comparison: keep focus on the step, on the photo.
-    photoRef.current?.focus();
+    button?.focus();
   }
 
   async function measure(point: CalibrationPoint) {
-    setMarker(point);
-    setState({ name: "checking" });
+    if (!photo || !summary) return;
+    set({ name: "checking" }, point);
     try {
       const result = await getAnalyser().calibrate(photo.file, point);
       if (!result.ok) {
-        setState({ name: "rejected", message: REJECTION[result.reason] });
+        set({ name: "rejected", message: REJECTION[result.reason] }, point);
         return;
       }
-      setState({
-        name: "measured",
-        summary: result.summary,
-        swatches: calibrationSwatches(
-          result.patchMean,
-          result.gains,
-          summary.skin,
-          result.summary.skin,
-        ),
-      });
+      set(
+        {
+          name: "measured",
+          summary: result.summary,
+          swatches: calibrationSwatches(
+            result.patchMean,
+            result.gains,
+            summary.skin,
+            result.summary.skin,
+          ),
+        },
+        point,
+      );
     } catch {
-      setState({ name: "rejected", message: REJECTION.failed });
+      set({ name: "rejected", message: REJECTION.failed }, point);
     }
   }
 
@@ -125,122 +123,115 @@ export function CalibrationStep({
     const next = moveMarker(marker ?? CENTRE, e.key);
     if (!next) return;
     e.preventDefault();
-    setMarker(next);
-    if (state.name !== "checking") setState({ name: "idle" });
+    set(state.name === "checking" ? state : { name: "idle" }, next);
   }
 
+  const target: PhotoTarget = { marker, describedBy, onClick, onKeyDown };
+  return {
+    state,
+    target,
+    /** Callback ref for the photo button. */
+    attach,
+    undo,
+    /** The calibrated summary while its before/after is shown, else null. */
+    preview: state.name === "measured" ? state.summary : null,
+  };
+}
+
+export function CalibrationPanel({
+  calibration: { state, target, undo },
+  onUse,
+  onSkip,
+  onChooseAnother,
+}: {
+  calibration: ReturnType<typeof useCalibration>;
+  onUse: (calibrated: PhotoSummary) => void;
+  onSkip: () => void;
+  onChooseAnother: () => void;
+}) {
+  const t = useT();
   return (
     <div>
-      <p className="text-lg">{t("analyze.calibrate.intro")}</p>
-      <p id={instructionsId} className="mt-2 text-muted">
-        {t("analyze.calibrate.howTo")}
-      </p>
+      {/* The step's own block, in ink, so it can't be mistaken for part of the report. */}
+      <div className="tm-night p-6">
+        <p className="font-display text-[1.375rem] leading-snug">{t("analyze.calibrate.intro")}</p>
+        <p id={target.describedBy} className="mt-3 text-muted">
+          {t("analyze.calibrate.howTo")}
+        </p>
 
-      <button
-        ref={photoRef}
-        type="button"
-        onClick={onClick}
-        onKeyDown={onKeyDown}
-        aria-describedby={instructionsId}
-        aria-label={t("analyze.calibrate.photoLabel")}
-        className="relative mt-5 block max-w-full cursor-crosshair rounded-card border border-line bg-surface p-2"
-      >
-        {/* A blob: URL of the user's own photo; next/image can't optimise it and needn't. */}
-        <span className="relative block">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={photo.url}
-            alt=""
-            className="block max-h-[50vh] w-auto max-w-full"
-            draggable={false}
-          />
-          {marker && (
-            <span
-              aria-hidden="true"
-              data-testid="calibration-marker"
-              className="pointer-events-none absolute size-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-accent shadow-[0_0_0_2px_var(--color-surface)]"
-              style={{ left: `${marker.x * 100}%`, top: `${marker.y * 100}%` }}
-            />
+        <div role="status" className="mt-3">
+          {state.name === "checking" && <p>{t("analyze.calibrate.checking")}</p>}
+          {state.name === "rejected" && (
+            <p className="tm-rise border-l-2 border-accent pl-3">{t(state.message)}</p>
           )}
-        </span>
-      </button>
+          {state.name === "measured" && (
+            <p className="sr-only">{t("analyze.calibrate.corrected")}</p>
+          )}
+        </div>
 
-      <div role="status" className="mt-5 min-h-6">
-        {state.name === "checking" && <p>{t("analyze.calibrate.checking")}</p>}
-        {state.name === "rejected" && (
-          <p className="border-l-2 border-accent pl-3">{t(state.message)}</p>
+        {state.name === "measured" && (
+          <figure className="tm-enter mt-2">
+            <figcaption className="eyebrow">{t("analyze.calibrate.compare")}</figcaption>
+            <dl className="mt-3 grid grid-cols-2 gap-4">
+              <SwatchPair
+                label={t("analyze.calibrate.paper")}
+                before={state.swatches.paperBefore}
+                after={state.swatches.paperAfter}
+              />
+              <SwatchPair
+                label={t("analyze.calibrate.skin")}
+                before={state.swatches.skinBefore}
+                after={state.swatches.skinAfter}
+              />
+            </dl>
+            <p className="mt-4 text-muted">{t("analyze.calibrate.result")}</p>
+            <button type="button" onClick={undo} className={`${BUTTON_TEXT} mt-2`}>
+              {t("analyze.calibrate.undo")}
+            </button>
+          </figure>
         )}
-        {state.name === "measured" && <p className="sr-only">{t("analyze.calibrate.corrected")}</p>}
-      </div>
 
-      {state.name === "measured" && (
-        <figure className="mt-2">
-          <figcaption className="eyebrow text-accent">{t("analyze.calibrate.compare")}</figcaption>
-          <dl className="mt-3 grid grid-cols-[auto_1fr] items-center gap-x-6 gap-y-4">
-            <SwatchRow
-              label={t("analyze.calibrate.paper")}
-              before={state.swatches.paperBefore}
-              after={state.swatches.paperAfter}
-            />
-            <SwatchRow
-              label={t("analyze.calibrate.skin")}
-              before={state.swatches.skinBefore}
-              after={state.swatches.skinAfter}
-            />
-          </dl>
-          <p className="mt-4 text-muted">{t("analyze.calibrate.result")}</p>
-          <button type="button" onClick={undo} className={`${BUTTON_TEXT} mt-2`}>
-            {t("analyze.calibrate.undo")}
+        <div className="mt-5 grid grid-cols-2 items-stretch gap-3">
+          <button type="button" onClick={onSkip} className={`${BUTTON_OUTLINE} !px-3 text-center`}>
+            {t("analyze.calibrate.skip")}
           </button>
-        </figure>
-      )}
-
-      <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-        <button type="button" onClick={onSkip} className={BUTTON_OUTLINE}>
-          {t("analyze.calibrate.skip")}
-        </button>
-        <button
-          type="button"
-          disabled={state.name !== "measured"}
-          onClick={() => {
-            if (state.name === "measured") onUse(state.summary);
-          }}
-          className={BUTTON_PRIMARY}
-        >
-          {t("analyze.calibrate.use")}
-        </button>
-        <button type="button" onClick={onChooseAnother} className={BUTTON_TEXT}>
-          {t("analyze.another")}
-        </button>
+          <button
+            type="button"
+            disabled={state.name !== "measured"}
+            onClick={() => {
+              if (state.name === "measured") onUse(state.summary);
+            }}
+            className={`${BUTTON_PRIMARY} !px-3 text-center`}
+          >
+            {t("analyze.calibrate.use")}
+          </button>
+        </div>
       </div>
+      <button type="button" onClick={onChooseAnother} className={`${BUTTON_TEXT} mt-4`}>
+        {t("analyze.another")}
+      </button>
     </div>
   );
 }
 
-function SwatchRow({ label, before, after }: { label: string; before: string; after: string }) {
+function SwatchPair({ label, before, after }: { label: string; before: string; after: string }) {
   const t = useT();
   return (
-    <>
+    <div>
       <dt className="text-sm">{label}</dt>
-      <dd className="flex items-center gap-3 text-sm text-muted">
-        <span className="flex items-center gap-2">
-          <span
-            aria-hidden="true"
-            className="size-10 rounded-control border border-line"
-            style={{ background: before }}
-          />
-          {t("analyze.calibrate.before")}
-        </span>
-        <span aria-hidden="true">→</span>
-        <span className="flex items-center gap-2">
-          <span
-            aria-hidden="true"
-            className="size-10 rounded-control border border-line"
-            style={{ background: after }}
-          />
-          {t("analyze.calibrate.after")}
-        </span>
+      <dd className="mt-2 grid grid-cols-2 text-[0.8125rem] text-muted">
+        {(
+          [
+            ["before", before],
+            ["after", after],
+          ] as const
+        ).map(([when, colour]) => (
+          <span key={when} className="flex flex-col gap-1.5">
+            <span aria-hidden="true" className="block h-12" style={{ background: colour }} />
+            {t(`analyze.calibrate.${when}`)}
+          </span>
+        ))}
       </dd>
-    </>
+    </div>
   );
 }

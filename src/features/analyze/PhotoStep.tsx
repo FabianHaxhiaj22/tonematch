@@ -2,11 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { CONTAINER, CONTAINER_NARROW } from "@/components/layout/container";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FlowSteps } from "@/components/layout/FlowSteps";
 import { MotionRoot } from "@/components/motion/MotionRoot";
-import { Reveal } from "@/components/motion/Reveal";
 import { BUTTON_PRIMARY, BUTTON_TEXT } from "@/components/ui/buttons";
 import { CameraCapture } from "@/features/camera/CameraCapture";
 import { GuessCard } from "@/features/guess/GuessCard";
@@ -17,15 +15,17 @@ import { usePhotoIntake } from "@/features/photo/usePhotoIntake";
 import type { MessageKey } from "@/i18n/messages";
 import { useT } from "@/i18n/useT";
 import type { PhotoSummary } from "@/lib/analysis/score";
+import { contrastRatio, labToSrgb, rgbToHex } from "@/lib/color";
 import { useAnalysisStore, type AnalysisPhase } from "@/store/analysis";
 import { useFlowStore, type FlowPhoto } from "@/store/flow";
 import { useScanStore } from "@/store/scan";
-import { CalibrationStep } from "./CalibrationStep";
+import { CalibrationPanel, useCalibration } from "./CalibrationStep";
 import { OvalGuide } from "./OvalGuide";
 import { BlockedReport, CheckOutcome, DoneReport, WarningsReport } from "./QualityReport";
 import { finishPhotoStep, retryAnalysis, runAnalysis } from "./runAnalysis";
 import { ScanPanel } from "./scan/ScanPanel";
 import { ScanSummary } from "./scan/ScanReadings";
+import { Split } from "./Split";
 
 /** What /analyze shows, from the photo (if still held) and the analysis phase. */
 type View =
@@ -61,13 +61,6 @@ function viewFor(photo: FlowPhoto | null, phase: AnalysisPhase, played: boolean)
   }
 }
 
-/**
- * The views that keep the stage on the left: the picker, and everything that can go wrong before
- * the scan. The stage stays put and the message changes beside it, so an error never jumps to a
- * different layout.
- */
-const STAGE_VIEWS: readonly View["name"][] = ["pick", "loadFailed", "decodeFailed", "blocked"];
-
 const TITLES: Record<View["name"], MessageKey> = {
   pick: "analyze.emptyTitle",
   analysing: "analyze.scan.title",
@@ -80,11 +73,12 @@ const TITLES: Record<View["name"], MessageKey> = {
 };
 
 /**
- * /analyze, the photo step (M6b-1). With a photo it runs the analysis in the worker (status
- * messages), then shows the quality report: blocking issues → "Choose another photo"; warnings →
- * "Analyse anyway" or another photo; passed → on to the questions. The photo is released as soon
- * as it's analysed, so coming back here says it was analysed and removed. Without a photo or a
- * result it shows the picker.
+ * /analyze, the photo step (M6b-1). Every screen is the same split layout: a stage on the left,
+ * the words on the right. With a photo it runs the analysis in the worker (the scan), then shows
+ * the quality report: blocking issues → "Choose another photo"; warnings → "Analyse anyway" or
+ * another photo; passed → the optional white-paper step and on to the questions. The photo is
+ * released as soon as it has been used, so coming back here says it was analysed and removed.
+ * Without a photo or a result it shows the picker.
  */
 export function PhotoStep() {
   const t = useT();
@@ -98,10 +92,7 @@ export function PhotoStep() {
   const view = viewFor(photo, phase, played);
   const intake = usePhotoIntake();
   const dragging = useFileDrag(view.name === "pick", intake.take);
-  const withStage = STAGE_VIEWS.includes(view.name);
-  // The calibrated summary while the white-paper step shows its before/after (M7.5b).
-  // Tied to the photo it belongs to, so another photo never shows an earlier preview.
-  const [preview, setPreview] = useState<{ url: string; summary: PhotoSummary } | null>(null);
+  const calibration = useCalibration(photo, "summary" in phase ? phase.summary : null);
 
   // Start analysing a newly chosen photo (runAnalysis ignores repeats while one is running).
   useEffect(() => {
@@ -119,7 +110,8 @@ export function PhotoStep() {
       firstRender.current = false;
       return;
     }
-    headingRef.current?.focus();
+    headingRef.current?.focus({ preventScroll: true });
+    window.scrollTo?.({ top: 0, behavior: "instant" });
   }, [view.name]);
 
   // With the photo still held, "Analyse anyway" leads to the white-paper step; without it
@@ -134,149 +126,199 @@ export function PhotoStep() {
     router.push("/quiz");
   }
 
+  const header = (
+    <header key={`head-${view.name}`} className={`mb-6 ${appear ? "tm-enter" : ""}`}>
+      <p className="eyebrow text-muted">{t("analyze.eyebrow")}</p>
+      <h1
+        ref={headingRef}
+        tabIndex={-1}
+        className={`mt-3 font-normal focus:outline-none ${view.name === "calibrate" ? "display-section" : "display-headline"}`}
+      >
+        {t(TITLES[view.name])}
+      </h1>
+    </header>
+  );
+  const body = (children: ReactNode) => (
+    <div key={`body-${view.name}`} className={appear ? "tm-enter" : undefined}>
+      {children}
+    </div>
+  );
+
+  const report = view.name === "review" && (
+    <>
+      <div>
+        <WarningsReport
+          warnings={view.phase.warnings}
+          onAnalyseAnyway={analyseAnyway}
+          onChooseAnother={chooseAnother}
+          photoHeld={photo !== null}
+        />
+      </div>
+      {photo && (
+        <div className="mt-12">
+          <ScanSummary summary={view.phase.summary} readings={readings} />
+        </div>
+      )}
+    </>
+  );
+
+  let screen: ReactNode;
+  if (photo && (view.name === "analysing" || view.name === "review" || view.name === "calibrate")) {
+    // One element for the three, so the photo stays where it is from the scan to the paper.
+    screen = (
+      <ScanPanel
+        key={photo.url}
+        photo={photo}
+        playing={view.name === "analysing"}
+        slow={phase.status === "running" && phase.slow}
+        summary={"summary" in phase ? phase.summary : null}
+        header={header}
+        target={view.name === "calibrate" ? calibration.target : undefined}
+        targetRef={calibration.attach}
+      >
+        {view.name === "review" && body(report)}
+        {view.name === "calibrate" &&
+          body(
+            <>
+              <div className="mb-4">
+                <CheckOutcome accepted={view.phase.warnings.length > 0} />
+              </div>
+              <CalibrationPanel
+                calibration={calibration}
+                onUse={finish}
+                onSkip={() => finish()}
+                onChooseAnother={chooseAnother}
+              />
+              <div className="mt-12">
+                <ScanSummary
+                  summary={calibration.preview ?? view.phase.summary}
+                  readings={readings}
+                />
+              </div>
+            </>,
+          )}
+      </ScanPanel>
+    );
+  } else {
+    const summary = "summary" in phase ? phase.summary : null;
+    screen = (
+      <Split
+        {...(summary ? skinStage(summary) : {})}
+        stage={
+          summary ? (
+            <SkinField hex={hexOf(summary)} label={t("results.hero.sampled")} />
+          ) : (
+            <OvalGuide
+              state={dragging ? "drag" : view.name !== "pick" || intake.error ? "error" : "idle"}
+            />
+          )
+        }
+      >
+        {header}
+        {body(
+          <>
+            {view.name === "pick" && (
+              <>
+                <PhotoPicker intake={intake} dragging={dragging} />
+                <div className="mt-8">
+                  <CameraCapture />
+                </div>
+                <GuessCard className="mt-6" />
+                <PhotoTips className="mt-3" />
+              </>
+            )}
+
+            {view.name === "loadFailed" && (
+              <>
+                <p className="border-l-2 border-accent pl-4 text-lg">{t("analyze.failed.load")}</p>
+                <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+                  <button type="button" onClick={retryAnalysis} className={BUTTON_PRIMARY}>
+                    {t("analyze.failed.retry")}
+                  </button>
+                  <button type="button" onClick={chooseAnother} className={BUTTON_TEXT}>
+                    {t("analyze.another")}
+                  </button>
+                </div>
+              </>
+            )}
+
+            {view.name === "decodeFailed" && (
+              <>
+                <p className="border-l-2 border-accent pl-4 text-lg">
+                  {t("analyze.failed.decode")}
+                </p>
+                <div className="mt-8">
+                  <button type="button" onClick={chooseAnother} className={BUTTON_PRIMARY}>
+                    {t("analyze.another")}
+                  </button>
+                </div>
+              </>
+            )}
+
+            {view.name === "blocked" && (
+              <>
+                <BlockedReport reason={view.phase.reason} onChooseAnother={chooseAnother} />
+                <PhotoTips className="mt-10" />
+              </>
+            )}
+
+            {report}
+
+            {view.name === "done" && (
+              <>
+                <DoneReport
+                  accepted={view.phase.warnings.length > 0}
+                  calibrated={view.phase.summary.evidence.calibrated}
+                />
+                <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+                  <Link href="/quiz" className={BUTTON_PRIMARY}>
+                    {t("analyze.next")}
+                  </Link>
+                  <button type="button" onClick={chooseAnother} className={BUTTON_TEXT}>
+                    {t("analyze.another")}
+                  </button>
+                </div>
+              </>
+            )}
+          </>,
+        )}
+      </Split>
+    );
+  }
+
   return (
     <MotionRoot>
       <FlowSteps current="photo" />
       <div
-        className={`${view.name === "analysing" || withStage ? CONTAINER : CONTAINER_NARROW} py-12 md:py-20`}
         // The size the worker analysed (after EXIF orientation and downscaling), for e2e tests:
         // a sideways photo is still detected, so only the size shows orientation was applied.
         data-analysed-size={
           "size" in phase ? `${phase.size.width}x${phase.size.height}` : undefined
         }
       >
-        <div className={withStage ? "grid gap-x-20 lg:grid-cols-2" : undefined}>
-          {withStage && (
-            <OvalGuide
-              state={dragging ? "drag" : view.name !== "pick" || intake.error ? "error" : "idle"}
-            />
-          )}
-          <div className="min-w-0">
-            <p className="eyebrow text-accent">{t("analyze.eyebrow")}</p>
-            <h1
-              ref={headingRef}
-              tabIndex={-1}
-              className="mt-3 mb-8 font-display text-[clamp(2.5rem,6vw,4rem)] leading-none font-normal focus:outline-none"
-            >
-              {t(TITLES[view.name])}
-            </h1>
-
-            <Reveal key={view.name} appear={appear}>
-              {view.name === "pick" && (
-                <>
-                  <PhotoPicker intake={intake} dragging={dragging} />
-                  <div className="mt-3">
-                    <CameraCapture />
-                  </div>
-                  <GuessCard className="mt-6" />
-                  <PhotoTips className="mt-3" />
-                </>
-              )}
-
-              {view.name === "analysing" && (
-                <ScanPanel
-                  photo={view.photo}
-                  slow={view.phase.status === "running" && view.phase.slow}
-                  summary={"summary" in view.phase ? view.phase.summary : null}
-                />
-              )}
-
-              {view.name === "loadFailed" && (
-                <>
-                  <p className="border-l-2 border-accent pl-4 text-lg">
-                    {t("analyze.failed.load")}
-                  </p>
-                  <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-                    <button type="button" onClick={retryAnalysis} className={BUTTON_PRIMARY}>
-                      {t("analyze.failed.retry")}
-                    </button>
-                    <button type="button" onClick={chooseAnother} className={BUTTON_TEXT}>
-                      {t("analyze.another")}
-                    </button>
-                  </div>
-                </>
-              )}
-
-              {view.name === "decodeFailed" && (
-                <>
-                  <p className="border-l-2 border-accent pl-4 text-lg">
-                    {t("analyze.failed.decode")}
-                  </p>
-                  <div className="mt-8">
-                    <button type="button" onClick={chooseAnother} className={BUTTON_PRIMARY}>
-                      {t("analyze.another")}
-                    </button>
-                  </div>
-                </>
-              )}
-
-              {view.name === "blocked" && (
-                <>
-                  <BlockedReport reason={view.phase.reason} onChooseAnother={chooseAnother} />
-                  <PhotoTips className="mt-10" />
-                </>
-              )}
-
-              {view.name === "review" && photo && (
-                <div className="mb-8">
-                  <ScanSummary summary={view.phase.summary} readings={readings} />
-                </div>
-              )}
-              {view.name === "review" && (
-                <WarningsReport
-                  warnings={view.phase.warnings}
-                  onAnalyseAnyway={analyseAnyway}
-                  onChooseAnother={chooseAnother}
-                  photoHeld={photo !== null}
-                />
-              )}
-
-              {view.name === "calibrate" && (
-                <>
-                  <CheckOutcome accepted={view.phase.warnings.length > 0} />
-                  <div className="mt-8">
-                    <ScanSummary
-                      summary={
-                        preview?.url === view.photo.url ? preview.summary : view.phase.summary
-                      }
-                      readings={readings}
-                    />
-                  </div>
-                  <div className="mt-8">
-                    <CalibrationStep
-                      photo={view.photo}
-                      summary={view.phase.summary}
-                      onUse={finish}
-                      onSkip={() => finish()}
-                      onChooseAnother={chooseAnother}
-                      onPreview={(summary) =>
-                        setPreview(summary ? { url: view.photo.url, summary } : null)
-                      }
-                    />
-                  </div>
-                </>
-              )}
-
-              {view.name === "done" && (
-                <>
-                  <DoneReport
-                    accepted={view.phase.warnings.length > 0}
-                    calibrated={view.phase.summary.evidence.calibrated}
-                  />
-                  <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-                    <Link href="/quiz" className={BUTTON_PRIMARY}>
-                      {t("analyze.next")}
-                    </Link>
-                    <button type="button" onClick={chooseAnother} className={BUTTON_TEXT}>
-                      {t("analyze.another")}
-                    </button>
-                  </div>
-                </>
-              )}
-            </Reveal>
-          </div>
-        </div>
+        {screen}
       </div>
     </MotionRoot>
+  );
+}
+
+const hexOf = (summary: PhotoSummary) => rgbToHex(labToSrgb(summary.skin));
+
+/** The stage in the sampled colour, with whichever of black and white reads better on it. */
+function skinStage(summary: PhotoSummary) {
+  const hex = hexOf(summary);
+  const ink = contrastRatio("#ffffff", hex) > contrastRatio("#000000", hex) ? "#fff" : "#000";
+  return { stageStyle: { background: hex, color: ink } };
+}
+
+/** The sampled colour and its hex code, as the result page's left half shows them. */
+function SkinField({ hex, label }: { hex: string; label: string }) {
+  return (
+    <div className="flex min-h-[30svh] flex-1 flex-col justify-between gap-8 px-6 py-8 md:px-12 lg:py-14">
+      <p className="eyebrow">{label}</p>
+      <p className="font-display text-[clamp(3rem,7vw,7rem)] leading-none tracking-[-0.03em] tabular-nums">
+        {hex.toUpperCase()}
+      </p>
+    </div>
   );
 }
