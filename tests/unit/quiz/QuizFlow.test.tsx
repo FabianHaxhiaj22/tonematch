@@ -225,7 +225,7 @@ describe("QuizFlow", () => {
   it("fills one pearl per answered question ('Not sure' included) and rings the current one", () => {
     render(<QuizFlow />);
     const chain = screen.getByTestId("pearl-chain");
-    expect(chain).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getAllByRole("button", { name: /^Go to question \d$/ })).toHaveLength(4);
     expect(chain.querySelectorAll("[data-done]")).toHaveLength(0);
     fireEvent.click(screen.getByRole("radio", { name: "Not sure / doesn't apply" }));
     expect(chain.querySelectorAll("[data-done]")).toHaveLength(1);
@@ -233,6 +233,14 @@ describe("QuizFlow", () => {
     const pearls = screen.getByTestId("pearl-chain").querySelectorAll(":scope > span[style]");
     expect(pearls).toHaveLength(4);
     expect(pearls[1]).toHaveAttribute("data-current", "true");
+  });
+
+  it("goes to any question from its pearl, and never moves on by itself", () => {
+    render(<QuizFlow />);
+    fireEvent.click(screen.getByRole("button", { name: "Go to question 3" }));
+    expect(screen.getByRole("group", { name: /Question 3 of 4/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "Silver" }));
+    expect(useQuizStore.getState().step).toBe(2);
   });
 
   it("draws the answer cards with the sampled skin once there is an analysis", () => {
