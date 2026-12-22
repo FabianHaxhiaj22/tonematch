@@ -15,6 +15,8 @@ describe("OvalGuide", () => {
       screen.getByText("Face the window and look straight at the camera."),
     ).toBeInTheDocument();
     act(() => useLocaleStore.getState().setLocale("sq"));
-    expect(screen.getByText("Përballu me dritaren dhe shiko drejt kamerës.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Qëndro përballë dritares dhe shiko drejt kamerës."),
+    ).toBeInTheDocument();
   });
 });
