@@ -728,13 +728,15 @@
         "name": "Fabian Haxhiaj",
         "photo": "⟦Photo of Fabian⟧",
         "bio": "⟦Fabian: a short bio (studies, interests, part in ToneMatch)⟧",
-        "links": "⟦Fabian: other links, e.g. LinkedIn or a portfolio⟧"
+        "links": "⟦Fabian: other links, e.g. LinkedIn or a portfolio⟧",
+        "role": "⟦Fabian: role in ToneMatch⟧"
       },
       "erdiona": {
         "name": "Erdiona Tola",
         "photo": "⟦Photo of Erdiona⟧",
         "bio": "⟦Erdiona: a short bio (studies, interests, part in ToneMatch)⟧",
-        "links": "⟦Erdiona: other links, e.g. LinkedIn or a portfolio⟧"
+        "links": "⟦Erdiona: other links, e.g. LinkedIn or a portfolio⟧",
+        "role": "⟦Erdiona: role in ToneMatch⟧"
       }
     },
     "why": {
@@ -744,7 +746,8 @@
     },
     "how": {
       "title": "How it works",
-      "link": "Read the full guide"
+      "link": "Read the full guide",
+      "cardsLabel": "The three steps"
     },
     "privacy": {
       "title": "Privacy first",
@@ -766,6 +769,13 @@
     },
     "cta": {
       "title": "Try it with your own photo"
+    },
+    "figures": {
+      "metals": "metals compared",
+      "gemstones": "gemstones suggested",
+      "questions": "quick questions, each skippable",
+      "uploads": "photos uploaded",
+      "label": "ToneMatch in numbers"
     }
   },
   "guide": {
@@ -838,6 +848,20 @@
     },
     "cta": {
       "title": "See what suits you"
+    },
+    "grid": {
+      "title": "Undertone and depth, side by side",
+      "hint": "Point at a cell, or move between them with the arrow keys."
+    },
+    "ring": {
+      "title": "How the best metals change with your undertone"
+    },
+    "bars": {
+      "title": "How well each metal matches each undertone",
+      "label": "{metal}: {value} out of 100"
+    },
+    "mix": {
+      "title": "Mixing gold and silver"
     }
   },
   "faq": {
@@ -914,6 +938,10 @@
       "many": "{n} answers for “{q}”",
       "none": "No answers match. Try another word.",
       "ask": "Ask us"
+    },
+    "filter": {
+      "label": "Filter by topic",
+      "all": "All"
     }
   },
   "contact": {

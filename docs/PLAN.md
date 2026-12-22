@@ -14,6 +14,19 @@ Each PR is based on the one before it. Merge them in order.
 | 3 | `feat/redesign-3-photo-result` | The photo step (oval guide), the new upload flow (drag, drop, errors, hand-off into the scan), and the result page. |
 | 4 | `feat/redesign-4-guide-faq-about` | Guide, FAQ, About, My results alignment, and the end-to-end page checks (360 px fit, axe). |
 
+## Redesign review pass (2026-12-21)
+
+Fixed after the first review of the wide-screen (2560 px) screenshots:
+
+- PR 1: the root font now grows from 2048 px wide (20 px at 2560 px), so rem-sized text and spacing grow with the screen and nothing looks shrunk.
+- PR 2: the landing hero, the pinned scan and the gallery grow on very wide screens, and the scan's right column is centred.
+- PR 3: on wide screens the share panel puts the preview beside the controls instead of leaving the right half empty.
+- PR 4: the About statement band runs edge to edge, and the My results list starts on the same left edge as the rest of the page.
+
+No new strings were added in this pass. Not a bug: in the automated test browser the Albanian date on My results shows in English order, because that browser has no Albanian date data. Real browsers have it.
+
+Open item: the Contact page still shows the placeholder `[project email]`. The real address is the owners' to give.
+
 ## Later work, in order
 
 | ID | Milestone | Done when | Details |

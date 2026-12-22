@@ -19,6 +19,7 @@ export default function Page() {
     <AboutPage
       sample={pipelineSample(data)}
       metalCount={data.metals.length}
+      gemCount={data.gemstones.length}
       versions={{ next: major(pkg.dependencies.next), react: major(pkg.dependencies.react) }}
     />
   );

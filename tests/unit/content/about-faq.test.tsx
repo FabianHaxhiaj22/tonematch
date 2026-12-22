@@ -138,6 +138,7 @@ describe("/about (M7.5e)", () => {
       <AboutPage
         sample={sample}
         metalCount={data.metals.length}
+        gemCount={data.gemstones.length}
         versions={{ next: "16", react: "19" }}
       />,
     );

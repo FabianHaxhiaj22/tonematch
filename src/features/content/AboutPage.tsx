@@ -3,6 +3,11 @@
 import Link from "next/link";
 import { BUTTON_PRIMARY } from "@/components/ui/buttons";
 import { InViewReveal } from "@/components/motion/InViewReveal";
+import { CountUp } from "@/features/about/CountUp";
+import { Manifesto } from "@/features/about/Manifesto";
+import { StackCards } from "@/features/about/StackCards";
+import { TeamRows } from "@/features/about/TeamRows";
+import { QUIZ_QUESTIONS } from "@/lib/analysis/undertone";
 import type { MessageKey } from "@/i18n/messages";
 import { useT } from "@/i18n/useT";
 import type { PipelineSample } from "@/lib/pipeline/sample";
@@ -24,10 +29,12 @@ const CARD_TITLE = "font-display text-[1.875rem] leading-tight font-medium";
 export function AboutPage({
   sample,
   metalCount,
+  gemCount,
   versions,
 }: {
   sample: PipelineSample;
   metalCount: number;
+  gemCount: number;
   versions: StackVersions;
 }) {
   const t = useT();
@@ -37,40 +44,37 @@ export function AboutPage({
       eyebrow={t("about.eyebrow")}
       title={t("about.title")}
       lede={<p>{t("about.lede")}</p>}
+      letters
     >
       <ContentSection id="who" title={t("about.who.title")}>
         <p className={PROSE}>{t("about.who.body")}</p>
-        <ul aria-label={t("about.people.label")} className="mt-8 grid gap-4 md:grid-cols-2">
-          {PEOPLE.map((person) => {
-            const k = (field: string) => `about.people.${person.id}.${field}` as MessageKey;
-            const name = t(k("name"));
-            return (
-              <li key={person.id} className="tm-card flex flex-col gap-5 p-6 sm:flex-row">
-                {/* Photo placeholder: a framed circle until the owners add their photos. */}
-                <div
-                  data-placeholder
-                  className="grid size-20 shrink-0 place-items-center rounded-full bg-sunken p-3 text-center text-[0.6875rem] leading-tight text-muted"
-                >
-                  {t(k("photo"))}
-                </div>
-                <div className="min-w-0">
-                  <h3 className="font-display text-[1.625rem] font-medium">{name}</h3>
-                  <p className="mt-2 text-[0.9375rem] text-muted">{t(k("bio"))}</p>
-                  <p className="mt-3 flex flex-wrap items-center gap-x-5 text-sm">
-                    <a
-                      href={person.github}
-                      className="inline-flex min-h-11 items-center text-accent underline underline-offset-4"
-                    >
-                      {t("about.people.github")}
-                      <span className="sr-only">: {name}</span>
-                    </a>
-                    <span className="text-muted">{t(k("links"))}</span>
-                  </p>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+        <TeamRows people={PEOPLE} />
+      </ContentSection>
+
+      <section aria-label={t("about.figures.label")} className="border-t border-line py-12">
+        <dl className="grid grid-cols-2 gap-8 md:grid-cols-4">
+          {(
+            [
+              ["metals", metalCount],
+              ["gemstones", gemCount],
+              ["questions", QUIZ_QUESTIONS.length],
+              ["uploads", 0],
+            ] as const
+          ).map(([key, n]) => (
+            <div key={key}>
+              <dt className="order-2 mt-2 text-[0.9375rem] text-muted">
+                {t(`about.figures.${key}`)}
+              </dt>
+              <dd className="font-display text-[clamp(3rem,8vw,6rem)] leading-none">
+                <CountUp end={n} />
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <ContentSection id="steps" title={t("landing.how.title")}>
+        <StackCards />
       </ContentSection>
 
       <ContentSection id="how" eyebrow={t("about.how.title")} title={t("pipeline.title")}>
@@ -83,37 +87,23 @@ export function AboutPage({
         </p>
       </ContentSection>
 
-      <InViewReveal className="grid gap-4 border-t border-line py-12 md:grid-cols-2 md:py-16">
-        <section id="why" aria-labelledby="why-title" className="tm-card scroll-mt-8 p-6 md:p-7">
-          <h2 id="why-title" className={CARD_TITLE}>
-            {t("about.why.title")}
-          </h2>
-          <div className="mt-3 grid gap-3 text-[0.9375rem] leading-relaxed text-muted">
-            <p>{t("about.why.body")}</p>
-            <p>{t("about.why.personal")}</p>
-          </div>
-        </section>
-        <section
-          id="build"
-          aria-labelledby="build-title"
-          className="tm-card scroll-mt-8 p-6 md:p-7"
-        >
-          <h2 id="build-title" className={CARD_TITLE}>
-            {t("about.ai.title")}
-          </h2>
-          <p className="mt-3 text-[0.9375rem] leading-relaxed text-muted">{t("about.ai.body")}</p>
-          <ul aria-label={t("about.ai.stack.label")} className="mt-5 flex flex-wrap gap-2">
-            {BUILD_STACK.map((item) => (
-              <li
-                key={item}
-                className="rounded-full border border-line bg-surface px-3 py-1.5 text-[0.8125rem]"
-              >
-                {t(`about.ai.stack.${item}` as MessageKey, versions)}
-              </li>
-            ))}
-          </ul>
-        </section>
-      </InViewReveal>
+      <Manifesto id="why" title={t("about.why.title")} text={t("about.why.body")}>
+        <p className="max-w-[42rem] text-[0.9375rem] opacity-80">{t("about.why.personal")}</p>
+      </Manifesto>
+
+      <section id="build" aria-labelledby="build-title" className="border-t border-line py-12">
+        <h2 id="build-title" className={CARD_TITLE}>
+          {t("about.ai.title")}
+        </h2>
+        <p className="mt-3 max-w-[42rem] text-muted">{t("about.ai.body")}</p>
+        <ul aria-label={t("about.ai.stack.label")} className="mt-5 flex flex-wrap gap-2">
+          {BUILD_STACK.map((item) => (
+            <li key={item} className="border border-ink px-3 py-1.5 text-[0.8125rem]">
+              {t(`about.ai.stack.${item}` as MessageKey, versions)}
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <InViewReveal>
         <section

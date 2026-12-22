@@ -289,6 +289,27 @@
   animation-timing-function: var(--tm-ease-in-out);
 }
 
+/* FAQ side panel: the answer being replaced fades out under the new one. */
+.tm-leave {
+  animation: tm-leave var(--tm-dur-fast) var(--tm-ease-out) forwards;
+}
+@keyframes tm-leave {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tm-leave {
+    display: none;
+  }
+}
+
+/* The transition picture never swallows a click made while it plays. */
+::view-transition {
+  pointer-events: none;
+}
+
 /* Page transition curtain (PageCurtain.tsx): rises from the bottom, leaves through the top. */
 .tm-curtain {
   position: fixed;
@@ -358,6 +379,11 @@
     /* 16 px up to 2048 px wide, then in proportion (20 px at 2560), so rem-sized type, spacing
        and the 75rem container grow with a very wide screen instead of sitting small in it. */
     font-size: max(16px, 0.78125vw);
+  }
+
+  /* Full-width bands (the About statement) are 100vw, which counts a scrollbar: clip, never scroll. */
+  body {
+    overflow-x: clip;
   }
 
   body {
@@ -624,5 +650,74 @@
   }
   .tm-stage {
     transition: none;
+  }
+}
+
+/* Guide title: the six skin bars rise in. */
+@keyframes tm-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: none;
+  }
+}
+.tm-bars i {
+  animation: tm-grow 1000ms var(--tm-ease-out) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tm-bars i {
+    animation: none;
+  }
+}
+
+/* FAQ drawings: strokes draw in, fills fade in (reduced motion: shown at once). */
+@keyframes tm-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes tm-fade-in {
+  to {
+    opacity: 1;
+  }
+}
+.tm-draw .d {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: tm-draw 1200ms var(--tm-ease-out) forwards;
+}
+.tm-draw .f {
+  opacity: 0;
+  animation: tm-fade-in 600ms var(--tm-ease-out) 500ms forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tm-draw .d {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+  .tm-draw .f {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+/* About title: each letter rises in. */
+@keyframes tm-letter-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.tm-letter {
+  animation: tm-letter-in 700ms var(--tm-ease-out) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tm-letter {
+    animation: none;
   }
 }
