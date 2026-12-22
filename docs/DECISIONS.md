@@ -427,6 +427,12 @@ The owners' request (2026-12-01): the app felt static, so M7.5 gives it a strong
 - **Later candidates, not in M7.5** (SPEC §14): the AI stylist note (`claude-haiku-5-5`, numbers only, opt-in, rate-limited Vercel route, about $2–3 per 10,000 notes at 2026-12-01 prices) and AR earring try-on (on device, labelled as a preview). Plans and costs: `PLAN-optional-features.md` beside the prototypes.
 - **Alternatives considered:** one prototype unchanged (each had a weak screen); Motion `layout` animations for the ranking (needs the larger `domMax` feature set; a 20-line FLIP with WAAPI does it); running `recommend()` in the browser on the landing (would ship Zod and all data files to the first page); naming the six-metal neutral result in the sentence (too long, and it reads like a list, not advice).
 
+### D-053 · 2026-12-22 · The owners' photos on /about
+- **Decision:** `/about` shows a photo of each author. This is an **exception to the "no real faces" rule** for exactly these two files, `public/team/fabian.webp` and `public/team/erdiona.webp`. Both authors agreed to their photo being public on the site and in the repo (recorded from the owners' request of 2026-12-22).
+- **How:** cropped to a square and resized to 480 px, all metadata (EXIF including GPS, XMP, ICC) stripped. The originals are not in the repo.
+- **Unchanged:** any other real face still needs a recorded licence or consent. The consent covers showing the two people as the authors: not test fixtures, and never an analysis result about them.
+- **Alternatives:** initials (the earlier tile); illustrations.
+
 ### D-052 · The analyse loop as one split layout, and a longer first scan · 2026-12-22
 **Decision (owner's request):** the photo step, scan, warnings, white-paper step and refine step share the result page's split layout: a full-height stage on the left (the upload frame, then the user's photo on ink, then the sampled skin colour) and the words and controls on the right. The photo stays beside the warnings and the white-paper step instead of leaving the screen; when it is released is unchanged (D-042). The first scan of a visit holds 7.4 s in all, later ones 3 s; with reduced motion always 3 s; "Skip animation" is always offered. "First" means since the page loaded: nothing is stored. The pearls on the refine step are buttons to their question; answers still never advance on their own.
 **Why:** the old screens were a narrow column with a dark box in it, and the scan went by too fast to read.

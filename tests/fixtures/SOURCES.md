@@ -12,6 +12,10 @@ Every image in `tests/fixtures/` must be listed here (SPEC §11).
 - Don't use them in a way that suggests the person or their employer endorses the project (NASA media guidelines: https://www.nasa.gov/nasa-brand-center/images-and-media/).
 - We still need more openly licensed portraits across the full range of skin depths (see `docs/DECISIONS.md` R-006).
 
+## Outside this folder
+
+`public/team/fabian.webp` and `public/team/erdiona.webp` are the authors' own photos for `/about`, public with their consent (`docs/DECISIONS.md` D-053). They are not test fixtures.
+
 ## Files
 
 | File | Kind | Source | Author | Licence or consent | SHA-256 | Added |

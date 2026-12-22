@@ -23,8 +23,8 @@ const CARD_TITLE = "font-display text-[1.875rem] leading-tight font-medium";
 /**
  * /about (M6d; reworked in M7.5e, D-044): who we are, then "How it works" as the six-step
  * pipeline, why we built it and how we build it side by side, and privacy in two sentences (the
- * details live in the FAQ). Only facts from the repo (names and GitHub profiles, SPEC §18); bios,
- * photos and other links are placeholders the owners fill in (`pnpm content:check` lists them).
+ * details live in the FAQ). Roles, bios, links and photos are the owners' own (D-053); our reason
+ * for building it is still a placeholder (`pnpm content:check` lists it).
  */
 export function AboutPage({
   sample,

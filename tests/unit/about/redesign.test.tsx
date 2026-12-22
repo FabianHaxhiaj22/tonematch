@@ -29,12 +29,26 @@ describe("about sections (redesign milestone 8)", () => {
     expect(within(list).getAllByRole("listitem")).toHaveLength(3);
   });
 
-  it("team rows name both people, link their GitHub, and keep roles and bios as marked blanks", () => {
+  it("team rows show both people with their photo, role, bio and links", () => {
     const { container } = render(<TeamRows people={PEOPLE} />);
     const team = screen.getByRole("list", { name: "The team" });
     expect(within(team).getAllByRole("listitem")).toHaveLength(2);
-    expect(container).toHaveTextContent("⟦Fabian: role in ToneMatch⟧");
-    expect(container).toHaveTextContent("⟦Erdiona: a short bio");
+    expect(container).toHaveTextContent("Product, design direction and testing");
+    expect(container).toHaveTextContent("Co-developer, machine learning");
+    expect(container).not.toHaveTextContent("⟦");
+    for (const name of ["Fabian Haxhiaj", "Erdiona Tola"]) {
+      expect(within(team).getByRole("img", { name })).toBeInTheDocument();
+    }
+    expect(
+      within(team)
+        .getAllByRole("link")
+        .map((a) => a.getAttribute("href")),
+    ).toEqual([
+      "https://github.com/FabianHaxhiaj22",
+      "https://github.com/tolaerdiona-commits",
+      "https://huggingface.co/erdionatola",
+      "https://www.kaggle.com/erdiona",
+    ]);
     fireEvent.pointerMove(within(team).getAllByRole("listitem")[0]!, {
       clientX: 10,
       clientY: 10,
