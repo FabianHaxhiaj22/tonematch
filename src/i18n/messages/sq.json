@@ -850,14 +850,14 @@
       "title": "Shiko çfarë të rri mirë"
     },
     "grid": {
-      "title": "Nënntoni dhe thellësia, krah për krah",
+      "title": "Nëntoni dhe thellësia, krah për krah",
       "hint": "Drejto kursorin te një qelizë, ose lëviz mes tyre me shigjetat."
     },
     "ring": {
-      "title": "Si ndryshojnë metalet më të mira me nënntonin"
+      "title": "Si ndryshojnë metalet më të mira sipas nëntonit"
     },
     "bars": {
-      "title": "Sa i përshtatet çdo metal secilit nënnton",
+      "title": "Sa i përshtatet çdo metal secilit nënton",
       "label": "{metal}: {value} nga 100"
     },
     "mix": {
