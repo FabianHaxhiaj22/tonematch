@@ -724,19 +724,17 @@
     "people": {
       "label": "Ekipi",
       "github": "GitHub",
+      "huggingface": "Hugging Face",
+      "kaggle": "Kaggle",
       "fabian": {
         "name": "Fabian Haxhiaj",
-        "photo": "⟦Foto e Fabianit⟧",
-        "bio": "⟦Fabiani: një biografi e shkurtër (studimet, interesat, roli në ToneMatch)⟧",
-        "links": "⟦Fabiani: lidhje të tjera, p.sh. LinkedIn ose portofoli⟧",
-        "role": "⟦Fabian: roli në ToneMatch⟧"
+        "role": "Produkti, drejtimi i dizajnit dhe testimi",
+        "bio": "Student i Shkencave Kompjuterike në Universitetin Polis në Tiranë, me fokus te inxhinieria cloud dhe rrjetat. Te ToneMatch planifikoj veçoritë, drejtoj dizajnin dhe testoj çdo version."
       },
       "erdiona": {
         "name": "Erdiona Tola",
-        "photo": "⟦Foto e Erdionës⟧",
-        "bio": "⟦Erdiona: një biografi e shkurtër (studimet, interesat, roli në ToneMatch)⟧",
-        "links": "⟦Erdiona: lidhje të tjera, p.sh. LinkedIn ose portofoli⟧",
-        "role": "⟦Erdiona: roli në ToneMatch⟧"
+        "role": "Bashkëzhvilluese, machine learning",
+        "bio": "Studente e Shkencave Kompjuterike në Tiranë. Përdor machine learning për probleme reale: leximin e fotove të retinës, dallimin e sëmundjeve të bimëve dhe përgjigjet për pyetje ligjore në shqip. Te ToneMatch ndërtoj dhe testoj veçori bashkë me Fabianin."
       }
     },
     "why": {

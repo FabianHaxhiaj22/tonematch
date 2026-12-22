@@ -724,19 +724,17 @@
     "people": {
       "label": "The team",
       "github": "GitHub",
+      "huggingface": "Hugging Face",
+      "kaggle": "Kaggle",
       "fabian": {
         "name": "Fabian Haxhiaj",
-        "photo": "⟦Photo of Fabian⟧",
-        "bio": "⟦Fabian: a short bio (studies, interests, part in ToneMatch)⟧",
-        "links": "⟦Fabian: other links, e.g. LinkedIn or a portfolio⟧",
-        "role": "⟦Fabian: role in ToneMatch⟧"
+        "role": "Product, design direction and testing",
+        "bio": "Computer Science student at Polis University in Tirana, focused on cloud engineering and networking. On ToneMatch I plan the features, direct the design and test every version."
       },
       "erdiona": {
         "name": "Erdiona Tola",
-        "photo": "⟦Photo of Erdiona⟧",
-        "bio": "⟦Erdiona: a short bio (studies, interests, part in ToneMatch)⟧",
-        "links": "⟦Erdiona: other links, e.g. LinkedIn or a portfolio⟧",
-        "role": "⟦Erdiona: role in ToneMatch⟧"
+        "role": "Co-developer, machine learning",
+        "bio": "Computer Science student in Tirana. I use machine learning on real problems: reading retina photos, spotting plant diseases and answering legal questions in Albanian. On ToneMatch I build and test features together with Fabian."
       }
     },
     "why": {

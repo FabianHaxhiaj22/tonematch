@@ -9,10 +9,25 @@
  */
 export const CONTACT_EMAIL = "⟦project email⟧";
 
-/** The authors on /about (SPEC §18). Names, bios and photos are in the message files. */
+/**
+ * The authors on /about (SPEC §18). Names, roles and bios are in the message files. The photos
+ * are in public/team (the owners' consent: D-053). Each link's label is `about.people.<site>`.
+ */
 export const PEOPLE = [
-  { id: "fabian", github: "https://github.com/FabianHaxhiaj22" },
-  { id: "erdiona", github: "https://github.com/tolaerdiona-commits" },
+  {
+    id: "fabian",
+    photo: "/team/fabian.webp",
+    links: [{ site: "github", href: "https://github.com/FabianHaxhiaj22" }],
+  },
+  {
+    id: "erdiona",
+    photo: "/team/erdiona.webp",
+    links: [
+      { site: "github", href: "https://github.com/tolaerdiona-commits" },
+      { site: "huggingface", href: "https://huggingface.co/erdionatola" },
+      { site: "kaggle", href: "https://www.kaggle.com/erdiona" },
+    ],
+  },
 ] as const;
 
 /**
