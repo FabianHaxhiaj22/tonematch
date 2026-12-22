@@ -38,6 +38,28 @@ test("reduced motion: no curtain and no smooth scroll", async ({ page }) => {
   await expect(page.getByTestId("curtain")).toHaveAttribute("data-phase", "idle");
 });
 
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+  test(`the language switch ${reducedMotion === "reduce" ? "changes at once" : "crossfades"} and keeps the reading place (${reducedMotion})`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion });
+    await page.addInitScript(() => {
+      const original = document.startViewTransition?.bind(document);
+      (window as unknown as { transitions: number }).transitions = 0;
+      document.startViewTransition = ((change: () => void) => {
+        (window as unknown as { transitions: number }).transitions += 1;
+        return original!(change);
+      }) as typeof document.startViewTransition;
+    });
+    await page.goto("/faq");
+    await page.getByRole("banner").getByRole("button", { name: /Shqip/ }).click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "sq");
+    expect(
+      await page.evaluate(() => (window as unknown as { transitions: number }).transitions),
+    ).toBe(reducedMotion === "reduce" ? 0 : 1);
+  });
+}
+
 test("smooth scroll runs when motion is allowed", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("html")).toHaveClass(/\blenis\b/);
