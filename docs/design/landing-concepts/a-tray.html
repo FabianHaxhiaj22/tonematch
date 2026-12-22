@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Libre+Caslon+Text&display=swap" /><link rel="stylesheet" href="shared.css" /><title>Concept A · The jeweller's tray</title>
+<style>
+  body { background: var(--skin, #c08a67); color: var(--on, #151413); transition: background 700ms var(--out), color 700ms var(--out); }
+  .hero { display: grid; grid-template-columns: 5fr 7fr; gap: var(--pad); padding: 0 var(--pad) var(--pad); min-height: calc(100svh - 4.5rem); align-items: center; }
+  h1 { font-size: clamp(2.75rem, 6vw, 6.5rem); }
+  .lede { font-size: 1.125rem; max-width: 26rem; margin: 1.5rem 0 2rem; }
+  .pick { margin-top: 2.5rem; }
+  .pick p { font-size: 0.875rem; margin-bottom: 0.5rem; }
+  .sw { display: flex; gap: 6px; flex-wrap: wrap; }
+  .sw button { width: 3rem; height: 3rem; border: 1px solid rgb(255 255 255 / 0.6); cursor: pointer; }
+  .sw button[aria-pressed="true"] { outline: 2px solid var(--on, #151413); outline-offset: 2px; }
+  .seg { display: flex; border: 1px solid currentColor; width: fit-content; margin-top: 12px; }
+  .seg button { min-height: 2.75rem; padding: 0 1.25rem; border: 0; background: none; color: inherit; font: 500 0.75rem var(--sans); letter-spacing: 0.13em; text-transform: uppercase; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--on, #151413); color: var(--skin, #c08a67); }
+  .tray { position: relative; height: min(70svh, 46rem); min-height: 26rem; }
+  .piece { position: absolute; left: 0; width: 100%; display: flex; align-items: center; gap: 4%; transition: top 900ms var(--out), opacity 600ms var(--out); height: 25%; }
+  .ring { width: clamp(4.5rem, 10vw, 9rem); aspect-ratio: 1; border-radius: 50%; flex: none; background: var(--m); -webkit-mask: radial-gradient(circle, transparent 56%, #000 57%); mask: radial-gradient(circle, transparent 56%, #000 57%); }
+  .chain { flex: 1; height: 14px; background: radial-gradient(circle, transparent 3px, var(--c) 4px, var(--c) 6px, transparent 7px) 0 0 / 14px 14px repeat-x; }
+  .piece span { font-family: var(--serif); font-size: clamp(1.25rem, 2vw, 2rem); width: 11rem; text-align: right; flex: none; }
+  section { background: var(--paper); color: var(--ink); padding: 6rem var(--pad); }
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 3rem; }
+  .three div { border-top: 1px solid var(--ink); padding-top: 1rem; }
+  h2 { font-size: clamp(2rem, 4vw, 4rem); }
+  @media (max-width: 800px) {
+    .hero { grid-template-columns: 1fr; padding-top: 2rem; }
+    .tray { height: 24rem; min-height: 0; }
+    .piece span { width: 7.5rem; white-space: nowrap; }
+    .three { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="bar"><b>ToneMatch</b><nav><a href="#how">How it works</a><a href="#privacy">Privacy</a><a href="#start" data-start>Analyse</a></nav></header>
+<main>
+  <div class="hero">
+    <div>
+      <h1>Which metal likes your skin?</h1>
+      <p class="lede">Try it on a colour close to yours. Then let a selfie find your own, in your browser.</p>
+      <a href="#start" class="btn solid" data-start>Analyse my colours</a>
+      <div class="pick">
+        <p id="dl">Skin depth</p>
+        <div class="sw" role="group" aria-labelledby="dl" id="depth"></div>
+        <div class="seg" role="group" aria-label="Undertone" id="tone">
+          <button aria-pressed="false" data-t="cool">Cool</button><button aria-pressed="false" data-t="neutral">Neutral</button><button aria-pressed="true" data-t="warm">Warm</button>
+        </div>
+      </div>
+    </div>
+    <div class="tray" id="tray" aria-live="polite"></div>
+  </div>
+  <section id="how">
+    <h2>A suggestion, with how sure it is</h2>
+    <div class="three">
+      <div><h3 class="serif">One selfie</h3><p>Daylight, no filter. It is read on your device.</p></div>
+      <div><h3 class="serif">Four questions</h3><p>Veins, daylight, metals, whites. Skip any.</p></div>
+      <div><h3 class="serif">Your metals and stones</h3><p>Ranked, with a confidence score. Style guidance, not a measurement.</p></div>
+    </div>
+  </section>
+  <section id="privacy" style="background: var(--stone)">
+    <h2>Your photo never leaves your device.</h2>
+    <p style="margin: 1.5rem 0 2rem; max-width: 34rem">No upload, no account. Close the tab and it is gone.</p>
+    <a href="#start" class="btn solid" data-start>Analyse my colours</a>
+  </section>
+</main>
+<script>
+  const DEPTHS = ["#f3d7c2", "#e3b796", "#c08a67", "#a06b4a", "#7a4a30", "#4a2c1c"];
+  const METALS = {
+    "Yellow gold": "linear-gradient(135deg,#8a6a24,#f6dc8a 45%,#b8902f 60%,#f9e9ad)",
+    "Rose gold": "linear-gradient(135deg,#8d5148,#f3c3b3 45%,#b8776a 60%,#f8d8cc)",
+    Silver: "linear-gradient(135deg,#70757b,#f4f6f8 45%,#9aa0a7 60%,#ffffff)",
+    Platinum: "linear-gradient(135deg,#5f6468,#d9dde0 45%,#878d92 60%,#eceef0)",
+  };
+  const DOT = { "Yellow gold": "#d9b55a", "Rose gold": "#d79a8b", Silver: "#e4e8ec", Platinum: "#c3c8cc" };
+  const ORDER = { warm: ["Yellow gold", "Rose gold", "Platinum", "Silver"], neutral: ["Rose gold", "Yellow gold", "Silver", "Platinum"], cool: ["Silver", "Platinum", "Rose gold", "Yellow gold"] };
+  const tray = document.getElementById("tray");
+  const pieces = Object.fromEntries(Object.keys(METALS).map((name) => {
+    const el = document.createElement("div");
+    el.className = "piece";
+    el.innerHTML = '<i class="ring" style="--m:' + METALS[name] + '"></i><i class="chain" style="--c:' + DOT[name] + '"></i><span>' + name + "</span>";
+    tray.append(el);
+    return [name, el];
+  }));
+  function rank(t) {
+    ORDER[t].forEach((name, i) => { pieces[name].style.top = i * 25 + "%"; pieces[name].style.opacity = i < 2 ? 1 : 0.55; });
+  }
+  const depth = document.getElementById("depth");
+  DEPTHS.forEach((hex, i) => {
+    const b = document.createElement("button");
+    b.style.background = hex;
+    b.setAttribute("aria-label", "Depth " + (i + 1) + " of 6");
+    b.setAttribute("aria-pressed", i === 2);
+    b.onclick = () => {
+      [...depth.children].forEach((c) => c.setAttribute("aria-pressed", c === b));
+      document.documentElement.style.setProperty("--skin", hex);
+      document.documentElement.style.setProperty("--on", i > 2 ? "#ffffff" : "#151413");
+    };
+    depth.append(b);
+  });
+  document.getElementById("tone").onclick = (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    [...b.parentNode.children].forEach((c) => c.setAttribute("aria-pressed", c === b));
+    rank(b.dataset.t);
+  };
+  rank("warm");
+</script>
+<script src="shared.js"></script>
+</body>
+</html>

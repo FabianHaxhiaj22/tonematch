@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Libre+Caslon+Text&display=swap" /><link rel="stylesheet" href="shared.css" /><title>Concept C · The reading</title>
+<style>
+  body { background: var(--ink); color: #f6f4f0; }
+  .hero { display: grid; grid-template-columns: 1fr minmax(0, 34rem); gap: var(--pad); align-items: center; padding: 2rem var(--pad) var(--pad); min-height: calc(100svh - 4.5rem); max-width: 100rem; margin: 0 auto; }
+  h1 { font-size: clamp(2.75rem, 6.4vw, 7rem); }
+  .lede { font-size: 1.125rem; max-width: 28rem; margin: 1.5rem 0 2rem; color: #bdb8b0; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .card { background: var(--paper); color: var(--ink); padding: clamp(1.25rem, 3vw, 2.5rem); }
+  .card h2 { font-size: 1.75rem; border-bottom: 1px solid var(--ink); padding-bottom: 0.75rem; }
+  dl > div { display: grid; grid-template-columns: 8rem 1fr; gap: 1rem; align-items: center; border-bottom: 1px solid var(--hair); min-height: 4.5rem; }
+  dt { font-size: 0.875rem; color: var(--muted); }
+  dd .v { display: block; opacity: 0; transform: translateY(12px); transition: opacity 600ms var(--out), transform 600ms var(--out); }
+  dd { font-family: var(--serif); font-size: 1.375rem; position: relative; }
+  .done dd .v { opacity: 1; transform: none; }
+  dd .v.chips { display: flex; gap: 6px; }
+  .chips i { width: 2.5rem; height: 2.5rem; }
+  .stone { width: 2rem; height: 2rem; transform: rotate(45deg); margin: 0 6px; }
+  .note { font-size: 0.8125rem; color: var(--muted); margin-top: 1rem; }
+  section { background: var(--paper); color: var(--ink); padding: 6rem var(--pad); }
+  section h2 { font-size: clamp(2rem, 4vw, 4rem); max-width: 40rem; }
+  ol { list-style: none; margin-top: 3rem; max-width: 60rem; }
+  li { display: grid; grid-template-columns: 4rem 1fr; border-top: 1px solid var(--hair); padding: 1.5rem 0; }
+  li b { font: 400 2rem var(--serif); }
+  @media (max-width: 900px) { .hero { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="bar"><b>ToneMatch</b><nav><a href="#how">How it works</a><a href="#privacy">Privacy</a><a href="#start" data-start>Analyse</a></nav></header>
+<main>
+  <div class="hero">
+    <div>
+      <h1>Your colours, written down.</h1>
+      <p class="lede">One selfie gives you a card: undertone, depth, the metals and stones to reach for, and how sure we are. Made on your device.</p>
+      <div class="row">
+        <button class="btn" id="run" style="background:#f6f4f0;color:#151413;border-color:#f6f4f0">Fill in a sample card</button>
+        <a href="#start" class="btn" data-start>Analyse my colours</a>
+      </div>
+    </div>
+    <article class="card" id="card" aria-live="polite">
+      <h2>Sample reading</h2>
+      <dl>
+        <div><dt>Sampled colour</dt><dd><span class="v chips"><i style="background:#c99a7c"></i><i style="background:#c08a6c"></i><i style="background:#c49274"></i></span></dd></div>
+        <div><dt>Undertone</dt><dd><span class="v">Neutral, leaning warm</span></dd></div>
+        <div><dt>Depth</dt><dd><span class="v">About 4 of 10 (Monk scale)</span></dd></div>
+        <div><dt>Metals</dt><dd><span class="v">Rose gold, then yellow gold</span></dd></div>
+        <div><dt>Stones</dt><dd><span class="v chips"><i class="stone" style="background:#1f7a5a"></i><i class="stone" style="background:#8c1c3a"></i><i class="stone" style="background:#3a6ea5"></i></span></dd></div>
+        <div><dt>Confidence</dt><dd><span class="v">64%</span></dd></div>
+      </dl>
+      <p class="note">Made-up sample values. A real card is style guidance, not a measurement.</p>
+    </article>
+  </div>
+  <section id="how">
+    <h2>Three minutes, start to card</h2>
+    <ol>
+      <li><b>1</b><div><h3 class="serif">Take or choose a selfie</h3><p>Daylight helps. So does a sheet of white paper in the frame.</p></div></li>
+      <li><b>2</b><div><h3 class="serif">Answer four questions</h3><p>“Not sure” is always fine.</p></div></li>
+      <li><b>3</b><div><h3 class="serif">Keep your card</h3><p>Save the numbers on your device, or share the picture.</p></div></li>
+    </ol>
+  </section>
+  <section id="privacy" style="background: var(--stone)">
+    <h2>The photo is read here and then forgotten.</h2>
+    <p style="margin: 1.5rem 0 2rem">No upload, no account, no tracking of your face.</p>
+    <a href="#start" class="btn solid" data-start>Analyse my colours</a>
+  </section>
+</main>
+<script>
+  const card = document.getElementById("card");
+  const rows = [...card.querySelectorAll("dl > div")];
+  let timers = [];
+  document.getElementById("run").onclick = (e) => {
+    timers.forEach(clearTimeout);
+    rows.forEach((r) => r.classList.remove("done"));
+    const quick = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    timers = rows.map((r, i) => setTimeout(() => r.classList.add("done"), quick ? 0 : 200 + i * 450));
+    e.target.textContent = "Fill it in again";
+    if (innerWidth <= 900) card.scrollIntoView({ behavior: quick ? "auto" : "smooth" });
+  };
+</script>
+<script src="shared.js"></script>
+</body>
+</html>

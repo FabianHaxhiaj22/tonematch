@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Libre+Caslon+Text&display=swap" /><link rel="stylesheet" href="shared.css" /><title>Concept B · The drape test</title>
+<style>
+  header.bar { position: absolute; inset: 0 0 auto; }
+  .drape { position: relative; height: 100svh; min-height: 36rem; overflow: hidden; --x: 50%; touch-action: pan-y; }
+  .side { position: absolute; inset: 0; }
+  .side svg { width: 100%; height: 100%; }
+  .cool { background: #2f4a6d; color: #fff; }
+  .warm { background: #a4482c; color: #fff; clip-path: inset(0 calc(100% - var(--x)) 0 0); }
+  .word { position: absolute; bottom: 24%; font-family: var(--serif); font-size: clamp(3.5rem, 11vw, 13rem); line-height: 1; }
+  .warm .word { left: var(--pad); }
+  .cool .word { right: var(--pad); }
+  .handle { position: absolute; top: 0; bottom: 0; left: var(--x); width: 2px; background: #fff; pointer-events: none; }
+  .handle::after { content: "\2194"; position: absolute; top: 46%; left: -1.5rem; width: 3rem; height: 3rem; display: grid; place-items: center; background: #fff; color: var(--ink); font-size: 1.25rem; }
+  input[type="range"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
+  input:focus-visible + .handle::after { outline: 3px solid #fff; outline-offset: 4px; }
+  .say { position: absolute; left: 50%; top: 6rem; transform: translateX(-50%); width: min(94vw, 60rem); text-align: center; color: #fff; pointer-events: none; }
+  h1 { font-size: clamp(2.25rem, 4.6vw, 5rem); }
+  .cta { position: absolute; left: 50%; bottom: 2rem; transform: translateX(-50%); background: var(--paper); color: var(--ink); white-space: nowrap; }
+  .strip { display: grid; grid-template-columns: 1fr 1fr; }
+  .strip > div { padding: 5rem var(--pad); }
+  .strip h2 { font-size: clamp(2rem, 3.6vw, 3.5rem); margin-bottom: 1rem; }
+  #privacy { background: var(--ink); color: #fff; }
+  @media (max-width: 700px) { .strip { grid-template-columns: 1fr; } .word { bottom: 30%; } header.bar { color: #fff; } }
+</style>
+</head>
+<body>
+<header class="bar" style="color:#fff"><b>ToneMatch</b><nav><a href="#how">How it works</a><a href="#privacy">Privacy</a><a href="#start" data-start>Analyse</a></nav></header>
+<main>
+  <div class="drape" id="drape">
+    <div class="side cool"><svg class="art" data-metal="silver" aria-hidden="true"></svg><span class="word">Silver</span></div>
+    <div class="side warm"><svg class="art" data-metal="gold" aria-hidden="true"></svg><span class="word">Gold</span></div>
+    <input type="range" min="4" max="96" value="50" id="x" aria-label="Compare gold with silver" />
+    <div class="handle" aria-hidden="true"></div>
+    <div class="say"><h1>Some colours lift you. Find which.</h1></div>
+    <a href="#start" class="btn cta" data-start>Analyse my colours</a>
+  </div>
+  <div class="strip">
+    <div id="how">
+      <h2>The old drape test, on your screen</h2>
+      <p>Stylists hold warm and cool fabric by your face. ToneMatch reads your skin from a selfie, asks four short questions, and tells you which side suits you, with how sure it is. It may well say both.</p>
+    </div>
+    <div id="privacy">
+      <h2>Nothing is uploaded</h2>
+      <p style="margin-bottom: 2rem">Your photo stays on your device. No account.</p>
+      <a href="#start" class="btn" data-start>Analyse my colours</a>
+    </div>
+  </div>
+</main>
+<script>
+  // A drop earring, a chain and two rings, drawn in the metal of each side.
+  const STOPS = { gold: ["#8a6a24", "#f9e3a0", "#b8902f"], silver: ["#6f757c", "#ffffff", "#9aa0a7"] };
+  document.querySelectorAll(".art").forEach((svg) => {
+    const m = svg.dataset.metal, s = STOPS[m];
+    svg.setAttribute("viewBox", "0 0 1200 800");
+    svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
+    svg.innerHTML = '<defs><linearGradient id="' + m + '" x1="0" y1="0" x2="1" y2="1"><stop stop-color="' + s[0] + '"/><stop offset=".5" stop-color="' + s[1] + '"/><stop offset="1" stop-color="' + s[2] + '"/></linearGradient></defs>' +
+      '<g fill="none" stroke="url(#' + m + ')"><path d="M300 -20C330 420 870 420 900 -20" stroke-width="10" stroke-dasharray="2 20" stroke-linecap="round"/>' +
+      '<circle cx="600" cy="360" r="44" stroke-width="18"/><circle cx="470" cy="455" r="70" stroke-width="22"/><circle cx="740" cy="470" r="52" stroke-width="12"/></g>';
+  });
+  const drape = document.getElementById("drape"), x = document.getElementById("x");
+  x.addEventListener("input", () => drape.style.setProperty("--x", x.value + "%"));
+</script>
+<script src="shared.js"></script>
+</body>
+</html>
