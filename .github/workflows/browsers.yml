@@ -42,11 +42,7 @@ jobs:
       - name: Install Playwright browsers
         run: pnpm exec playwright install --with-deps chromium firefox webkit
 
-      - name: TEMPORARY control without the policy
-        continue-on-error: true
-        run: pnpm e2e:browsers --project=firefox --project=webkit -g "upload"
-        env:
-          HEADERS_BYPASS: "1"
-
       - name: Header flow in three browsers
-        run: pnpm e2e:browsers
+        # Headed, on a virtual display: headless runners give Firefox and WebKit no WebGL 2,
+        # which MediaPipe needs even on the CPU.
+        run: xvfb-run -a pnpm e2e:browsers --headed

@@ -21,7 +21,7 @@ import * as photos from "./support/photos";
 
 test.describe.configure({ timeout: 180_000 });
 // The rest of the suite bypasses the policy (playwright.config.ts); these tests are about it.
-test.use({ bypassCSP: process.env.HEADERS_BYPASS === "1" });
+test.use({ bypassCSP: false });
 
 // TEMPORARY diagnosis: say why the worker failed.
 test.beforeEach(async ({ page }) => {
@@ -48,7 +48,12 @@ async function watchPolicy(page: Page) {
   page.on("console", (m) => {
     if (/content.security.policy/i.test(m.text())) problems.push(m.text());
   });
-  page.on("pageerror", (e) => problems.push(e.message));
+  page.on("pageerror", (e) => {
+    // WebKit's wording for a Next prefetch cancelled by leaving the page; it happens without the
+    // policy too. A request the policy blocks raises a violation event, collected below.
+    if (/\?_rsc=\S+ due to access control checks/.test(e.message)) return;
+    problems.push(e.message);
+  });
   await page.exposeFunction("reportViolation", (v: string) => problems.push(v));
   await page.addInitScript(() => {
     document.addEventListener("securitypolicyviolation", (e) => {
