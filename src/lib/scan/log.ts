@@ -11,6 +11,8 @@ export type LogLine = {
   step: ScanStep;
   key: string;
   params?: Record<string, string | number>;
+  /** Params that are message keys: the panel translates them first. */
+  keyParams?: Record<string, string>;
 };
 
 export type LogInput = {
@@ -63,11 +65,16 @@ export function logLines({ reached, geometry, readings, skin }: LogInput): LogLi
   }
   if (reached.has("sample") && readings) {
     for (const region of ["forehead", "rightCheek", "leftCheek"] as const) {
-      lines.push({
-        step: "sample",
-        key: `analyze.scan.log.${region}`,
-        params: { count: readings.regions[region].kept },
-      });
+      const r = readings.regions[region];
+      lines.push(
+        r.covered
+          ? {
+              step: "sample",
+              key: "analyze.scan.log.coveredRegion",
+              keyParams: { region: `analyze.scan.regions.${region}` },
+            }
+          : { step: "sample", key: `analyze.scan.log.${region}`, params: { count: r.kept } },
+      );
     }
   }
   if (reached.has("read") && skin) {

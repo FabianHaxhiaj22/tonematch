@@ -154,6 +154,8 @@ Return `{ ok: boolean, issues: QualityIssue[] }` (plus the raw metrics, for the 
 - `BLURRY` (variance of Laplacian of the central face area, resampled to a fixed width, below threshold)
 - `HEAD_TILTED` (from the face transformation matrix: yaw beyond ±15°, pitch beyond ±20°; yaw was tightened from ±20° because turning shrinks the far cheek fast, D-023)
 
+- `FOREHEAD_COVERED` / `CHEEK_COVERED`, added after sampling (`covered.ts`): a region that doesn't look like the same skin as the others (much darker, or far off in colour, or mostly non-skin pixels) is left out of the reading and reported. Regions are compared with each other, so the check doesn't depend on skin depth. A cheek redder than the forehead is never counted as covered. Limit: a bare hand of nearly the same colour can't be told apart (D-051).
+
 Warnings can be overridden by the user ("analyse anyway"), and that lowers confidence.
 
 Not detected, because there is no reliable signal: beauty filters, skin smoothing, sunglasses/tinted glasses. The guide screen covers these, and the UI must not claim to detect them.

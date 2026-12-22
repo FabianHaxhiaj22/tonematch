@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { LOCALES, type MessageKey } from "@/i18n/messages";
+import { switchLanguage } from "@/i18n/switchLanguage";
 import { useT } from "@/i18n/useT";
 import { useLocaleStore } from "@/store/locale";
 
@@ -32,7 +33,7 @@ export function LanguageSwitch() {
           type="button"
           lang={l}
           aria-pressed={locale === l}
-          onClick={() => setLocale(l)}
+          onClick={() => l !== locale && switchLanguage(() => setLocale(l))}
           className="min-h-11 min-w-11 px-2.5 aria-pressed:bg-ink aria-pressed:text-on-ink"
         >
           {t(`layout.languageShort.${l}` as MessageKey)}

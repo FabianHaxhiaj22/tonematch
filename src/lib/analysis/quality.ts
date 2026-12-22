@@ -48,7 +48,10 @@ export type QualityCode =
   | "TOO_BRIGHT"
   | "COLOR_CAST"
   | "BLURRY"
-  | "HEAD_TILTED";
+  | "HEAD_TILTED"
+  // Added after sampling (pipeline.ts), not by the gate.
+  | "FOREHEAD_COVERED"
+  | "CHEEK_COVERED";
 
 /**
  * `blocking` issues stop the analysis; `warning`s can be overridden ("analyse anyway"), which

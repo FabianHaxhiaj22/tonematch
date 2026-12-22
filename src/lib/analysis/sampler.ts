@@ -13,6 +13,7 @@ import {
   OUTLIER_DELTA_E,
   type RegionName,
 } from "./config";
+import { coveredRegions } from "./covered";
 import { SRGB_TO_LINEAR_LUT, rasterizePolygon, type RgbaImage } from "./image";
 import { REGION_NAMES, buildSampledRegions, type Point, type SampledRegions } from "./regions";
 import { deltaE76, median, weightedMedian } from "./stats";
@@ -47,7 +48,9 @@ export type SkinSample = {
   geometry: SampledRegions;
   /** Weighted median over the valid pixels of regions with enough pixels; null if none. */
   overall: Lab | null;
-  /** Regions below the minimum pixel count (lowers confidence). */
+  /** Regions something is in front of (./covered): left out of everything below. */
+  coveredRegions: RegionName[];
+  /** Uncovered regions below the minimum pixel count (lowers confidence). */
   lowPixelRegions: RegionName[];
   /**
    * Set when one cheek has fewer than CHEEK_MIN_PIXEL_RATIO × the other cheek's valid pixels
@@ -140,11 +143,20 @@ export function sampleSkin(
 ): SkinSample {
   const geometry = buildSampledRegions(landmarksPx);
   const regions = {} as Record<RegionName, RegionSample>;
+  const all = {} as Record<RegionName, Lab[]>;
   for (const name of REGION_NAMES) {
     const pixels = rasterizePolygon(geometry.regions[name], img.width, img.height);
     regions[name] = sampleRegionPixels(img, pixels, opts);
+    all[name] = Array.from(pixels, (i) => pixelLab(img, i, opts.gains));
   }
-  const lowPixelRegions = REGION_NAMES.filter((n) => !regions[n].enough);
+  const found = coveredRegions({
+    medians: {
+      rightCheek: regions.rightCheek.median,
+      leftCheek: regions.leftCheek.median,
+      forehead: regions.forehead.median,
+    },
+    pixels: all,
+  });
 
   const left = regions.leftCheek;
   const right = regions.rightCheek;
@@ -158,9 +170,17 @@ export function sampleSkin(
             "leftCheek" | "rightCheek",
         }
       : null;
-  const usable = REGION_NAMES.filter((n) => regions[n].enough && n !== cheekImbalance?.smaller);
+  // A turned head's far cheek is already left out as an imbalance; it isn't a covering as well.
+  const covered = found.filter((n) => n !== cheekImbalance?.smaller);
+  const bare = (n: RegionName) => !covered.includes(n);
+  const lowPixelRegions = REGION_NAMES.filter((n) => !regions[n].enough && bare(n));
 
-  const both = left.enough && right.enough && left.median && right.median && !cheekImbalance;
+  const usable = REGION_NAMES.filter(
+    (n) => regions[n].enough && bare(n) && n !== cheekImbalance?.smaller,
+  );
+
+  const both =
+    usable.includes("leftCheek") && usable.includes("rightCheek") && left.median && right.median;
   const cheekDeltaE = both ? deltaE76(left.median!, right.median!) : null;
   const cheekDifference = both
     ? {
@@ -205,6 +225,7 @@ export function sampleSkin(
     regions,
     geometry,
     overall,
+    coveredRegions: covered,
     lowPixelRegions,
     cheekImbalance,
     usedRegions: usable,

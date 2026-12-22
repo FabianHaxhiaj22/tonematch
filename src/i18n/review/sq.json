@@ -656,7 +656,7 @@
     "results.hero.sampled": "needs-native-review",
     "results.metals.onSkin": "needs-native-review",
     "results.quote.label": "needs-native-review",
-    "analyze.stage.caption": "needs-native-review",
+    "analyze.stage.caption": "reviewed",
     "photo.dropHere": "needs-native-review",
     "guide.grid.title": "needs-native-review",
     "guide.grid.hint": "needs-native-review",
@@ -673,6 +673,14 @@
     "about.figures.questions": "needs-native-review",
     "about.figures.uploads": "needs-native-review",
     "about.figures.label": "needs-native-review",
-    "about.how.cardsLabel": "needs-native-review"
+    "about.how.cardsLabel": "needs-native-review",
+    "analyze.report.issues.FOREHEAD_COVERED.title": "needs-native-review",
+    "analyze.report.issues.FOREHEAD_COVERED.tip": "needs-native-review",
+    "analyze.report.issues.CHEEK_COVERED.title": "needs-native-review",
+    "analyze.report.issues.CHEEK_COVERED.tip": "needs-native-review",
+    "analyze.scan.factors.FOREHEAD_COVERED": "needs-native-review",
+    "analyze.scan.factors.CHEEK_COVERED": "needs-native-review",
+    "analyze.scan.covered": "needs-native-review",
+    "analyze.scan.log.coveredRegion": "needs-native-review"
   }
 }
