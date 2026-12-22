@@ -233,7 +233,10 @@ function Question({
               {t(promptKey(q))}
             </span>
           </legend>
-          <div className="tm-enter mt-4 grid grid-cols-2 gap-3 sm:gap-4">
+          {/* The cards arrive one by one on a new question, never on the first paint. */}
+          <div
+            className={`mt-4 grid grid-cols-2 gap-3 sm:gap-4 ${direction !== 0 ? "tm-enter" : ""}`}
+          >
             {QUIZ_ANSWERS.map((a) => (
               <label
                 key={a}
