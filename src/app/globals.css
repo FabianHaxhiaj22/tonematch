@@ -282,6 +282,13 @@
   }
 }
 
+/* Language switch (src/i18n/switchLanguage.ts): the whole page crossfades. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 320ms;
+  animation-timing-function: var(--tm-ease-in-out);
+}
+
 /* Page transition curtain (PageCurtain.tsx): rises from the bottom, leaves through the top. */
 .tm-curtain {
   position: fixed;
