@@ -949,5 +949,60 @@
       "reading": "{tone} · about MST {mst}",
       "picks": "Best first"
     }
+  },
+  "home": {
+    "hero": {
+      "example": "Example reading",
+      "meshLabel": "A face mesh with skin samples on the forehead and both cheeks",
+      "cta": "Start your scan",
+      "scroll": "Scroll"
+    },
+    "readout": {
+      "undertone": "Undertone",
+      "depth": "Depth",
+      "metal": "Best metal"
+    },
+    "shift": {
+      "lede": "Every skin has a colour, from very light to very deep. ToneMatch reads yours from one photo.",
+      "note": "Illustrative tones, not a measurement."
+    },
+    "scan": {
+      "label": "Reading your skin",
+      "reading": "Reading {n} of {total}",
+      "example": "Example colour, not from a photo",
+      "forehead": {
+        "title": "Forehead",
+        "body": "A broad, even patch that is rarely flushed."
+      },
+      "leftCheek": {
+        "title": "Left cheek",
+        "body": "Cheeks show your undertone most clearly."
+      },
+      "rightCheek": {
+        "title": "Right cheek",
+        "body": "Reading both sides evens out light that comes from one side."
+      }
+    },
+    "gallery": {
+      "eyebrow": "Seven metals",
+      "title": "Every metal, ranked for you.",
+      "hint": "Keep scrolling",
+      "example": "Ranked for the example reading above."
+    },
+    "compare": {
+      "eyebrow": "Compare",
+      "title": "Same skin, two metals.",
+      "body": "Drag the line. A common styling rule: warm skin tends to suit gold, cool skin silver.",
+      "slider": "Compare silver and gold on the same skin"
+    },
+    "marquee": {
+      "line": "Matched to your skin."
+    },
+    "cta": {
+      "eyebrow": "Ready?",
+      "line1": "Your metals are",
+      "line2": "one photo away.",
+      "privacy": "Your photo never leaves your device."
+    }
   }
 }

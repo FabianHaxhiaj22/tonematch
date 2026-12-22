@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { BUTTON_PRIMARY } from "@/components/ui/buttons";
 import gemstonesFile from "@/data/gemstones.json";
 import metalsFile from "@/data/metals.json";
@@ -48,7 +48,7 @@ const SUBHEADING = "font-display text-[1.625rem] font-medium";
  * scale, every metal and gemstone in the data with its swatch, how to read a result, and the
  * photo tips. Style guidance, never a measurement (SPEC §1).
  */
-export function GuidePage() {
+export function GuidePage({ extra }: { extra?: ReactNode }) {
   const t = useT();
   const toc = (
     <nav aria-label={t("guide.toc")} className="mb-10 lg:mb-0 lg:pt-12">
@@ -210,6 +210,8 @@ export function GuidePage() {
         <p className={PROSE}>{t("guide.tips.intro")}</p>
         <PhotoTipsList className="mt-6 grid max-w-[42rem] gap-3 border-l border-line pl-4 text-[0.9375rem] text-muted" />
       </ContentSection>
+
+      {extra}
 
       <ContentSection id="try" title={t("guide.cta.title")}>
         <Link href="/" className={BUTTON_PRIMARY}>

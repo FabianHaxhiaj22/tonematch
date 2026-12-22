@@ -1,30 +1,36 @@
-import { CONTAINER } from "@/components/layout/container";
 import { MotionRoot } from "@/components/motion/MotionRoot";
-import { Hero } from "@/features/landing/Hero";
-import { HowItWorks } from "@/features/landing/HowItWorks";
-import { LightTable } from "@/features/landing/LightTable";
-import { MeshScan } from "@/features/landing/MeshScan";
+import { Compare } from "@/features/landing/Compare";
+import { ColourShift } from "@/features/landing/ColourShift";
+import { CtaSection } from "@/features/landing/CtaSection";
+import { InkGallery } from "@/features/landing/InkGallery";
+import { LandingHero } from "@/features/landing/LandingHero";
+import { Marquee } from "@/features/landing/Marquee";
+import { PinnedScan } from "@/features/landing/PinnedScan";
 import { PrivacyPromise } from "@/features/landing/PrivacyPromise";
 import { rankingsByUndertone } from "@/lib/landing/rankings";
 import { loadRecommendData } from "@/lib/recommend";
 
 /**
- * Landing page (SPEC §3, §13; M7.5): promise + upload with the face card, the light table, how
- * it works, the privacy promise. The engine's metal rankings and the metal colours for the light
- * table are computed here on the server, so the data schemas never ship to the browser.
+ * Landing page (redesign milestone 3): the hero with the face mesh, the colour shift, the pinned
+ * scan, the ink gallery of rings, the before/after, the marquee and the closing call to action,
+ * with the privacy promise kept before it. The engine's metal rankings are computed here on the
+ * server so the data schemas never ship to the browser.
  */
 export default function Home() {
-  const data = loadRecommendData();
-  const rankings = rankingsByUndertone(data);
-  const swatches = Object.fromEntries(data.metals.map((m) => [m.id, m.swatch]));
+  const rankings = rankingsByUndertone(loadRecommendData());
   return (
     <MotionRoot>
-      <div className={CONTAINER}>
-        <Hero art={<MeshScan />} />
-        <LightTable rankings={rankings} swatches={swatches} />
-        <HowItWorks />
+      {/* The hero runs under the fixed header, so it cancels the layout's top padding. */}
+      <div className="-mt-18">
+        <LandingHero rankings={rankings} />
       </div>
+      <ColourShift />
+      <PinnedScan />
+      <InkGallery rankings={rankings} />
+      <Compare rankings={rankings} />
+      <Marquee />
       <PrivacyPromise />
+      <CtaSection />
     </MotionRoot>
   );
 }

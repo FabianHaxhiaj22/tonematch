@@ -4,4 +4,5 @@
  */
 export * from "./config";
 export * from "./rankings";
+export * from "./shift";
 export * from "./tone";
