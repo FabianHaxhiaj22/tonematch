@@ -21,18 +21,17 @@ export const CARD_FILE_NAMES: Record<CardSize, string> = {
 };
 
 /**
- * The light Atelier palette (DESIGN.md), copied from the light tokens in src/app/globals.css
- * (a unit test checks they still match). The card is light-themed only (owners, M6c plan), so it
- * looks the same whichever theme it was made in.
+ * The card's colours, copied from the page tokens in src/app/globals.css (a unit test checks
+ * they still match), because a canvas can't read CSS variables.
  */
 export const CARD_PALETTE = {
-  bg: "#f8f4ee",
-  ink: "#1e1a17",
-  muted: "#5f554c",
-  line: "#dccfbd",
-  accent: "#7e5f26",
-  goldA: "#b8924a",
-  goldB: "#ecd9a8",
+  bg: "#ffffff",
+  ink: "#151413",
+  muted: "#6b6862",
+  line: "#e3e0da",
+  accent: "#151413",
+  goldA: "#c9c4ba",
+  goldB: "#e3e0da",
 } as const;
 
 export type CardColor = keyof typeof CARD_PALETTE;
@@ -41,12 +40,12 @@ export type CardColor = keyof typeof CARD_PALETTE;
 export const CARD_MAX_METALS = 3;
 export const CARD_MAX_GEMS = 6;
 
-/** Letter spacing of eyebrows, as a fraction of the font size (DESIGN.md: 0.22 em). */
-export const EYEBROW_TRACKING_EM = 0.22;
+/** Letter spacing of eyebrows, as a fraction of the font size (the `eyebrow` utility: 0.13 em). */
+export const EYEBROW_TRACKING_EM = 0.13;
 
 /**
  * Text boxes for overlap checks: the line's top is this fraction of the font size above the
- * baseline, its bottom this fraction below (covers Cormorant's and Jost's ascenders and
+ * baseline, its bottom this fraction below (covers Libre Caslon's and Hanken Grotesk's ascenders and
  * descenders, accents on capitals included).
  */
 export const TEXT_ASCENT_EM = 0.95;
@@ -207,7 +206,7 @@ export const CARD_LAYOUTS: Record<CardSize, CardLayoutConfig> = {
     frameWidth: 2,
     pairRing: 4,
     gemNameGap: 10,
-    gemCellPad: 6,
+    gemCellPad: 4,
     barGap: 16,
     ruleWidth: 2,
   },

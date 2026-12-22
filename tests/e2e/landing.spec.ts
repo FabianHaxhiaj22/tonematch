@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { showHeader } from "./support/header";
 
 const A11Y_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const HEIC_HEAD = Buffer.concat([
@@ -23,16 +24,14 @@ const picker = (page: Page, label = "Choose a photo") =>
 const photoError = (page: Page) => page.getByRole("main").getByRole("alert");
 
 test.describe("landing page", () => {
-  test("has no axe violations in light mode, dark mode and Albanian", async ({ page }) => {
+  test("has no axe violations in English and Albanian", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "Find the metals that love your skin",
     );
     await axe(page);
 
-    await page.emulateMedia({ colorScheme: "dark" });
-    await axe(page);
-
+    await showHeader(page);
     await page.getByRole("button", { name: /Shqip/ }).click();
     await expect(page.locator("html")).toHaveAttribute("lang", "sq");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
@@ -84,6 +83,7 @@ test.describe("landing demos (M7.5)", () => {
     await page.goto("/");
     await expect(page.getByText("478 points map your face")).toBeVisible();
     await expect.poll(() => counterValue(page), { timeout: 8000 }).toBe("478");
+    await showHeader(page);
     await page.getByRole("button", { name: /Shqip/ }).click();
     await expect(page.getByText("478 pika ndjekin tiparet e fytyrës sate")).toBeVisible();
     await expect(page.getByTestId("mesh-scan")).toContainText("pika");
@@ -116,6 +116,7 @@ test.describe("landing demos (M7.5)", () => {
       "Cool undertone · Very deep skin → silver, white gold & platinum suit you best",
     );
 
+    await showHeader(page);
     await page.getByRole("button", { name: /Shqip/ }).click();
     await expect(tableCaption(page)).toHaveText(
       "Nënton i ftohtë · Lëkurë shumë e zeshkët → argjend, ar i bardhë dhe platin të rrinë më mirë",

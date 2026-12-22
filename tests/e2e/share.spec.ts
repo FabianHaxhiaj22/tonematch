@@ -5,6 +5,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { reachResults } from "./support/flow";
+import { showHeader } from "./support/header";
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
@@ -93,6 +94,7 @@ test("Share is shown when it can, sends the PNG, and a cancelled sheet is ignore
 
 test("the card follows the page language", async ({ page }) => {
   await reachResults(page);
+  await showHeader(page);
   await page.getByRole("button", { name: /Shqip/ }).click();
   const section = page.getByRole("region", { name: "Ndaje rezultatin" });
   await expect(

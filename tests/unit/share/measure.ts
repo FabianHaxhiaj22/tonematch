@@ -1,11 +1,12 @@
 /**
  * A conservative stand-in for canvas text measurement: per-character widths a little above
- * Cormorant Garamond's and Jost's real ones, so text that fits here fits on the real card.
+ * Libre Caslon Text's and Hanken Grotesk's real
+ * ones (measured in Chromium), so text that fits here fits on the real card.
  */
 import type { FontSpec, Measure } from "@/lib/share";
 
 const WIDTHS = {
-  display: { upper: 0.7, lower: 0.5, digit: 0.52, space: 0.26, other: 0.55 },
+  display: { upper: 0.77, lower: 0.56, digit: 0.58, space: 0.28, other: 0.55 },
   body: { upper: 0.7, lower: 0.57, digit: 0.58, space: 0.28, other: 0.6 },
 } as const;
 

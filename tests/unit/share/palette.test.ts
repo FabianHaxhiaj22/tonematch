@@ -4,16 +4,16 @@ import { describe, expect, it } from "vitest";
 import { CARD_PALETTE } from "@/lib/share";
 
 /**
- * The share card is light-themed only (M6c) and copies the light Atelier tokens, because a canvas
- * can't read CSS variables reliably across themes. This keeps the copy in step with globals.css.
+ * The share card is drawn on a canvas and copies the page tokens, because a canvas
+ * can't read CSS variables. This keeps the copy in step with globals.css.
  */
 const css = readFileSync(resolve(process.cwd(), "src/app/globals.css"), "utf8");
+const root = css.slice(css.indexOf(":root {"), css.indexOf("@theme"));
 const light = Object.fromEntries(
-  [
-    ...css
-      .slice(0, css.indexOf("@media (prefers-color-scheme: dark)"))
-      .matchAll(/--tm-([a-z-]+):\s*(#[0-9a-f]{6});/gi),
-  ].map((m) => [m[1]!, m[2]!.toLowerCase()]),
+  [...root.matchAll(/--tm-([a-z-]+):\s*(#[0-9a-f]{6});/gi)].map((m) => [
+    m[1]!,
+    m[2]!.toLowerCase(),
+  ]),
 );
 
 describe("CARD_PALETTE", () => {

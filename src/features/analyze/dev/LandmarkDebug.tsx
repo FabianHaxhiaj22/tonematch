@@ -129,7 +129,7 @@ export function LandmarkDebug() {
   return (
     <main className="mx-auto w-full max-w-4xl p-6">
       <h1 className="text-2xl font-semibold">Landmarks (dev)</h1>
-      <p className="mt-1 text-sm text-neutral-700 dark:text-neutral-300">
+      <p className="mt-1 text-sm text-neutral-700">
         Dev-only. The photo stays in this tab. Regions use the cited mesh indices in
         src/lib/analysis/config.ts; tinted pixels are the ones kept after filtering.
       </p>

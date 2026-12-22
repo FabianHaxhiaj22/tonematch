@@ -4,6 +4,7 @@
  */
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { showHeader } from "./support/header";
 
 const A11Y_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const axe = async (page: Page) =>
@@ -11,6 +12,7 @@ const axe = async (page: Page) =>
 const noHorizontalScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 const toAlbanian = async (page: Page) => {
+  await showHeader(page);
   await page.getByRole("button", { name: /Shqip/ }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "sq");
 };
@@ -66,14 +68,13 @@ test.describe("About pipeline", () => {
     await expect(hood).toContainText("Face Landmarker");
     await expect(hood.locator("code")).toHaveText("src/workers/landmarker.worker.ts");
     await axe(page);
-    await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.getByRole("tab", { name: "Recommendations" }).click();
     await axe(page);
   });
 
-  test("fits 360 px in Albanian, dark", async ({ page }) => {
+  test("fits 360 px in Albanian", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 780 });
-    await page.emulateMedia({ colorScheme: "dark" });
     await page.goto("/about");
     await toAlbanian(page);
     await expect(page.getByRole("tabpanel")).toContainText("Hapi 1 nga 6");
@@ -108,9 +109,8 @@ test.describe("FAQ search", () => {
     await expect(page.locator("details[open]")).toHaveCount(0);
   });
 
-  test("ignores accents in Albanian; fits 360 px in dark; no axe violations", async ({ page }) => {
+  test("ignores accents in Albanian; fits 360 px; no axe violations", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 780 });
-    await page.emulateMedia({ colorScheme: "dark" });
     await page.goto("/faq");
     await toAlbanian(page);
     await page.getByRole("searchbox", { name: "Kërko te pyetjet" }).fill("cfare");

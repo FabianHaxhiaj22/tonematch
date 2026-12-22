@@ -94,7 +94,7 @@ export function MeshScan() {
         <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 h-full w-full" />
         <div
           aria-hidden="true"
-          className="absolute inset-x-4 bottom-4 rounded-[14px] bg-[color-mix(in_srgb,var(--tm-surface)_90%,transparent)] px-4 py-3.5 backdrop-blur-[8px]"
+          className="absolute inset-x-4 bottom-4 rounded-card bg-[color-mix(in_srgb,var(--tm-surface)_90%,transparent)] px-4 py-3.5 backdrop-blur-[8px]"
         >
           <span
             ref={countEl}

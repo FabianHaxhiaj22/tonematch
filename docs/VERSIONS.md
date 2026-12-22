@@ -111,3 +111,11 @@ Served from `/models/<tasks-vision version>-<first 8 hex of the model SHA-256>/`
 | shadcn (CLI) | 4.23.0 | M6 |
 | next-intl | 4.15.1 (checked 2026-11-18) | M8 |
 | @anthropic-ai/sdk | 1.6.0 | Phase 2 |
+
+## Installed in redesign milestone 2
+
+Checked with `npm view lenis version time` on 2026-12-20.
+
+| Package | Pinned | Latest on 2026-12-20 | Notes |
+|---|---|---|---|
+| lenis | 1.3.28 | 1.3.32 (released 2026-12-18) | Smooth scroll (redesign). Pinned to the version the approved prototype used rather than the two-day-old latest. MIT, no runtime dependencies here. |

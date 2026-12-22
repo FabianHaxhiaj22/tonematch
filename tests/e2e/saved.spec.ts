@@ -5,6 +5,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { h1, reachResults } from "./support/flow";
+import { showHeader } from "./support/header";
 
 const A11Y_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const ALLOWED_KEYS = [
@@ -27,13 +28,6 @@ async function axe(page: Page) {
 
 const noHorizontalScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
-
-async function chooseTheme(page: Page, name: string, group = "Theme") {
-  await page.getByRole("button", { name: new RegExp(`^${group}:`) }).click();
-  await page.getByRole("group", { name: group }).getByText(name, { exact: true }).click();
-  await expect(page.getByRole("radio", { name })).toBeChecked();
-  await page.keyboard.press("Escape");
-}
 
 const storage = (page: Page) => page.evaluate(() => ({ ...localStorage }));
 const remember = (page: Page) => page.getByRole("button", { name: "Remember this result" });
@@ -139,24 +133,23 @@ test("localStorage holds only tm-results, with the allowed keys and no image dat
 });
 
 test.describe("accessibility and phone width", () => {
-  test("results with the share section: no axe violations in light, dark and Albanian", async ({
+  test("results with the share section: no axe violations in English and Albanian", async ({
     page,
   }) => {
-    await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await reachResults(page);
     await expect(page.getByRole("link", { name: "Download" })).toBeVisible({ timeout: 15_000 });
-    await chooseTheme(page, "Light");
     await axe(page);
     await remember(page).click();
     await expect(page.getByText("Saved in this browser")).toBeVisible();
-    await chooseTheme(page, "Dark");
     await axe(page);
+    await showHeader(page);
     await page.getByRole("button", { name: /Shqip/ }).click();
     await expect(page.getByRole("heading", { name: "Ndaje rezultatin" })).toBeVisible();
     await axe(page);
   });
 
-  test("/my-results empty, list and opened: no axe violations in light, dark and Albanian", async ({
+  test("/my-results empty, list and opened: no axe violations in English and Albanian", async ({
     page,
   }) => {
     await page.goto("/my-results");
@@ -166,10 +159,8 @@ test.describe("accessibility and phone width", () => {
     await saveTwo(page);
     await page.getByRole("contentinfo").getByRole("link", { name: "My results" }).click();
     await expect(rows(page)).toHaveCount(2);
-    await chooseTheme(page, "Light");
     await axe(page);
-    await chooseTheme(page, "Dark");
-    await axe(page);
+    await showHeader(page);
     await page.getByRole("button", { name: /Shqip/ }).click();
     await expect(h1(page)).toHaveText("Rezultatet e mia");
     await axe(page);
@@ -185,8 +176,6 @@ test.describe("accessibility and phone width", () => {
       .click();
     await expect(page.getByText(/^Ruajtur më /)).toBeVisible();
     await axe(page);
-    await chooseTheme(page, "E çelët", "Tema");
-    await axe(page);
   });
 
   test("results, /my-results and an opened result fit 360 px without horizontal scrolling", async ({
@@ -199,6 +188,7 @@ test.describe("accessibility and phone width", () => {
     await page.getByRole("contentinfo").getByRole("link", { name: "My results" }).click();
     await expect(rows(page)).toHaveCount(2);
     expect(await noHorizontalScroll(page)).toBe(true);
+    await showHeader(page);
     await page.getByRole("button", { name: /Shqip/ }).click();
     expect(await noHorizontalScroll(page)).toBe(true);
     await rows(page).first().getByRole("link", { name: /^Hap / }).click();

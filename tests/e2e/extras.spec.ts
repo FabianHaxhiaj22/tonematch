@@ -7,6 +7,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { answerQuiz, reachCalibration, reachResults, WARM } from "./support/flow";
 import * as photos from "./support/photos";
+import { showHeader } from "./support/header";
 
 const A11Y_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -90,8 +91,8 @@ test("the try-on board compares up to three pieces on the skin colour", async ({
   await axe(page);
 });
 
-test("dark theme and Albanian pass axe; no horizontal scroll at 360 px", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+test("English and Albanian pass axe; no horizontal scroll at 360 px", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto("/analyze");
   await expect(page.getByTestId("guess-card")).toBeVisible();
@@ -111,6 +112,7 @@ test("dark theme and Albanian pass axe; no horizontal scroll at 360 px", async (
   ).toBe(true);
   await axe(page);
 
+  await showHeader(page);
   await page.getByRole("button", { name: /Shqip/ }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "sq");
   await expect(page.getByRole("heading", { name: "Krahasoji mbi ngjyrën tënde" })).toBeVisible();

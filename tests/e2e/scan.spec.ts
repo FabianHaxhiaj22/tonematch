@@ -7,8 +7,8 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type ConsoleMessage, type Page } from "@playwright/test";
 import { answerQuiz, CALIBRATE_TITLE, h1, WARM } from "./support/flow";
 import * as photos from "./support/photos";
-import { useDarkScheme } from "./support/theme";
 import { ANALYSIS_DONE_TIMEOUT_MS } from "./support/timeouts";
+import { showHeader } from "./support/header";
 
 const ANALYSIS_DONE = { timeout: ANALYSIS_DONE_TIMEOUT_MS };
 const A11Y_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
@@ -215,7 +215,7 @@ test.describe("privacy", () => {
     await expect(page.locator('img[src^="blob:"]')).toHaveCount(0);
 
     const stored = await browserStorage(page);
-    for (const k of Object.keys(stored.local)) expect(["tm-results", "tm-theme"]).toContain(k);
+    for (const k of Object.keys(stored.local)) expect(["tm-results"]).toContain(k);
     expect(stored.local["tm-results"]).toBeUndefined();
     expect(stored.session).toBe(0);
     expect(stored.indexedDb).toEqual([]);
@@ -283,27 +283,25 @@ test.describe("privacy", () => {
 });
 
 test.describe("accessibility and layout", () => {
-  for (const scheme of ["light", "dark"] as const) {
-    test(`the panel while loading, and the readings card: axe in ${scheme}`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
-      const release = await holdModels(page);
-      await page.goto("/analyze");
-      if (scheme === "dark") await useDarkScheme(page);
-      await choose(page, photos.closeUp());
-      await expect(panel(page)).toBeVisible();
-      await expect(page.getByRole("main").getByRole("status")).toContainText(
-        "Loading the analysis tool",
-      );
-      await axe(page);
-      release();
-      await expect(h1(page)).toHaveText(CALIBRATE_TITLE, ANALYSIS_DONE);
-      await expect(page.getByTestId("scan-summary")).toBeVisible();
-      await axe(page);
-    });
-  }
+  test("the panel while loading, and the readings card: axe", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const release = await holdModels(page);
+    await page.goto("/analyze");
+    await choose(page, photos.closeUp());
+    await expect(panel(page)).toBeVisible();
+    await expect(page.getByRole("main").getByRole("status")).toContainText(
+      "Loading the analysis tool",
+    );
+    await axe(page);
+    release();
+    await expect(h1(page)).toHaveText(CALIBRATE_TITLE, ANALYSIS_DONE);
+    await expect(page.getByTestId("scan-summary")).toBeVisible();
+    await axe(page);
+  });
 
   test("in Albanian", async ({ page }) => {
     await page.goto("/");
+    await showHeader(page);
     await page.getByRole("button", { name: /Shqip/ }).click();
     const release = await holdModels(page);
     await choose(page, photos.closeUp(), "Zgjidh një foto");

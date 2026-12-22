@@ -29,9 +29,10 @@ describe("mobile menu", () => {
     expect(panel()).toBeVisible();
     const links = within(panel()).getAllByRole("link");
     expect(links.map((l) => [l.textContent, l.getAttribute("href")])).toEqual([
+      ["Analyse", "/analyze"],
       ["Guide", "/guide"],
-      ["About", "/about"],
       ["FAQ", "/faq"],
+      ["About", "/about"],
     ]);
     fireEvent.click(menuButton());
     expect(menuButton()).toHaveAttribute("aria-expanded", "false");

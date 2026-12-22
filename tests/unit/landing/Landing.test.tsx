@@ -117,9 +117,10 @@ describe("site header and footer", () => {
         .getAllByRole("link")
         .map((l) => [l.textContent, l.getAttribute("href")]),
     ).toEqual([
+      ["Analyse", "/analyze"],
       ["Guide", "/guide"],
-      ["About", "/about"],
       ["FAQ", "/faq"],
+      ["About", "/about"],
     ]);
     expect(screen.getByRole("group", { name: "Language" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Menu" })).toHaveAttribute("aria-expanded", "false");

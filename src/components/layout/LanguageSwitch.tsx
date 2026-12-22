@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { LOCALES, type MessageKey } from "@/i18n/messages";
+import { switchLanguage } from "@/i18n/switchLanguage";
 import { useT } from "@/i18n/useT";
 import { useLocaleStore } from "@/store/locale";
 
@@ -24,7 +25,7 @@ export function LanguageSwitch() {
     <div
       role="group"
       aria-label={t("common.language")}
-      className="flex rounded-full border border-muted text-xs font-medium tracking-[0.12em]"
+      className="flex border border-line text-xs font-medium tracking-[0.12em]"
     >
       {LOCALES.map((l) => (
         <button
@@ -32,8 +33,8 @@ export function LanguageSwitch() {
           type="button"
           lang={l}
           aria-pressed={locale === l}
-          onClick={() => setLocale(l)}
-          className="min-h-8 min-w-10 rounded-full px-2.5 aria-pressed:bg-ink aria-pressed:text-on-ink sm:min-w-11 sm:px-3"
+          onClick={() => l !== locale && switchLanguage(() => setLocale(l))}
+          className="min-h-11 min-w-11 px-2.5 aria-pressed:bg-ink aria-pressed:text-on-ink"
         >
           {t(`layout.languageShort.${l}` as MessageKey)}
           {/* A separate text node: a leading space inside the span is trimmed in name computation. */}{" "}
