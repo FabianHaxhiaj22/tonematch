@@ -16,7 +16,7 @@
  * its own line as `--tm-<name>: #rrggbb;`.
  */
 :root {
-  color-scheme: light;
+  color-scheme: only light;
   /* Page background ("paper"). */
   --tm-bg: #ffffff;
   /* Cards and panels on the page. */

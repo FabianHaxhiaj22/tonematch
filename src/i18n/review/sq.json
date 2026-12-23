@@ -684,6 +684,8 @@
     "analyze.scan.covered": "reviewed",
     "analyze.scan.log.coveredRegion": "reviewed",
     "analyze.calibrate.banner": "reviewed",
-    "quiz.goTo": "reviewed"
+    "quiz.goTo": "reviewed",
+    "notFound.title": "needs-native-review",
+    "notFound.home": "needs-native-review"
   }
 }
