@@ -1061,5 +1061,9 @@
       "line2": "one photo away.",
       "privacy": "Your photo never leaves your device."
     }
+  },
+  "notFound": {
+    "title": "This page doesn't exist",
+    "home": "Go to the home page"
   }
 }

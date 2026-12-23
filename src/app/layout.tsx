@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { FlowLifecycle } from "@/components/layout/FlowLifecycle";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -14,6 +14,10 @@ export const metadata: Metadata = {
   description:
     "Find the jewellery metals that suit your skin. The photo is analysed on your device and never uploaded.",
 };
+
+// Light only (D-048): `only` also tells browsers not to darken the page themselves. The theme colour
+// is the page background (--tm-bg), for the browser's own bar.
+export const viewport: Viewport = { colorScheme: "only light", themeColor: "#ffffff" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

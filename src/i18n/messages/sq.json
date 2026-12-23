@@ -1061,5 +1061,9 @@
       "line2": "vetëm një foto larg.",
       "privacy": "Fotoja jote nuk del nga pajisja jote."
     }
+  },
+  "notFound": {
+    "title": "Kjo faqe nuk ekziston",
+    "home": "Shko te faqja kryesore"
   }
 }

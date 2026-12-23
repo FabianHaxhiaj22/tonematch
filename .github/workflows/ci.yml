@@ -74,7 +74,9 @@ jobs:
         run: pnpm build
 
       - name: Install Playwright Chromium
-        run: pnpm exec playwright install --with-deps chromium
+        # No --with-deps: the runner image already has Chromium's libraries, and the extra fonts
+        # come from Ubuntu's mirror, which once took 10 minutes.
+        run: pnpm exec playwright install chromium
 
       - name: E2E tests
         run: pnpm e2e

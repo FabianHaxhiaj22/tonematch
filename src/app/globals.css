@@ -1,4 +1,8 @@
 @import "tailwindcss";
+
+/* A phone held sideways: too short for the full-screen pinned sections' normal layout. The width
+   limit keeps a short desktop window as it is. */
+@custom-variant short (@media (max-height: 500px) and (max-width: 1023px));
 /* Static design prototypes are not app code: keep their class names out of the CSS build. */
 @source not "../../docs/design";
 @source not "../../docs/redesign";
@@ -12,7 +16,7 @@
  * its own line as `--tm-<name>: #rrggbb;`.
  */
 :root {
-  color-scheme: light;
+  color-scheme: only light;
   /* Page background ("paper"). */
   --tm-bg: #ffffff;
   /* Cards and panels on the page. */

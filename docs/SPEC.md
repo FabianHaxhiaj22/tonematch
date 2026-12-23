@@ -603,6 +603,7 @@ NEXT_PUBLIC_ANALYTICS_PROVIDER=none  # none | vercel | plausible
 | `test` / `test:watch` / `test:coverage` | Vitest |
 | `e2e` | Playwright |
 | `e2e:browsers` | The security-header flows in Chromium, Firefox and WebKit (`playwright.browsers.config.ts`, D-057); run `build` first |
+| `e2e:dark` | Every page and the analyse flow in normal, dark and forced dark mode, pixel for pixel (`playwright.dark.config.ts`, D-060); run `build` first. `e2e` runs a short version |
 | `perf:scan` | Report-only frame times on `/analyze` during the scan panel, 4× CPU throttling (`playwright.perf.config.ts`, `tests/perf/`; local only, never in CI) |
 | `validate:data` | Zod-validate `src/data/*.json` |
 | `content:check` | List every unfinished-copy placeholder (`⟦…⟧`) under `src/`: message files by key, other files by line. `--strict` exits 1 while any remain (M9 release checklist, D-041) |
