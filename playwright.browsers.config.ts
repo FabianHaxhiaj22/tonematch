@@ -8,14 +8,7 @@ export default defineConfig({
   workers: 1,
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
-    {
-      name: "firefox",
-      use: {
-        ...devices["Desktop Firefox"],
-        // Allow software WebGL on machines without a graphics card (CI).
-        launchOptions: { firefoxUserPrefs: { "webgl.force-enabled": true } },
-      },
-    },
+    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
     { name: "webkit", use: { ...devices["Desktop Safari"] } },
   ],
 });

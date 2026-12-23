@@ -1,5 +1,4 @@
-# The security-header flow in Chromium, Firefox and WebKit (D-057). Playwright's WebKit on Windows
-# can't run the analysis (no OffscreenCanvas), so it runs on Linux here. Not a required check.
+# The security headers in Chromium, Firefox and WebKit (D-057). Not a required check.
 name: Browsers
 
 on:
@@ -42,7 +41,11 @@ jobs:
       - name: Install Playwright browsers
         run: pnpm exec playwright install --with-deps chromium firefox webkit
 
-      - name: Header flow in three browsers
-        # Headed, on a virtual display: headless runners give Firefox and WebKit no WebGL 2,
-        # which MediaPipe needs even on the CPU.
-        run: xvfb-run -a pnpm e2e:browsers --headed
+      - name: All header flows, Chromium
+        run: pnpm e2e:browsers --project=chromium
+
+      # No photo scan here: MediaPipe needs WebGL 2 even on the CPU, and these runners give
+      # Firefox and WebKit none, with or without the policy (D-057). The scan is checked by hand
+      # (docs/DEPLOY.md).
+      - name: Headers and every page, Firefox and WebKit
+        run: pnpm e2e:browsers --project=firefox --project=webkit -g "every response|policy stops|every page"

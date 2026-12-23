@@ -46,7 +46,11 @@ for it before changing anything in the repo.
   `permissions-policy`, `referrer-policy`, `x-content-type-options`,
   `strict-transport-security` and `x-robots-tag: noindex, nofollow`.
 - Open the browser console and run a whole analysis: no red Content Security Policy messages.
-- Test on real phones (SPEC §14 checklist), including Safari. Preview deployments may ask you to
+- **On a real iPhone (Safari)**, which no automated test has covered: upload a photo, use the
+  camera, finish the white-paper step, open the result, save and share the card, switch language.
+  Connect the phone to a Mac's Web Inspector, or at least watch for "The analysis couldn't start".
+- **In real Firefox** (desktop): the same run, with the console open.
+- Test on real phones (SPEC §14 checklist). Preview deployments may ask you to
   sign in to Vercel first.
 - Preview deployments for commits by someone other than the project owner may be blocked on Hobby.
 
