@@ -17,7 +17,7 @@ import { useAnalysisStore } from "@/store/analysis";
 import { useFlowStore, type FlowPhoto } from "@/store/flow";
 import { useScanStore } from "@/store/scan";
 import type { AnalysisStage } from "@/workers/landmarker.protocol";
-import { SLOW_LOAD_MS } from "./config";
+import { SCAN_STALLED_MS, SLOW_LOAD_MS } from "./config";
 import { LandmarkerClient, LandmarkerError, type AnalysisResult } from "./landmarkerClient";
 
 /** What the photo step needs from the worker client (a fake in unit tests). */
@@ -31,6 +31,8 @@ export type Analyser = {
   preview: (frame: ImageBitmap) => Promise<PreviewCheck>;
   /** White-paper calibration of the held photo at a tapped point (M7). */
   calibrate: (photo: Blob, point: CalibrationPoint) => Promise<CalibrationOutcome>;
+  /** Stop the worker; the next request starts a fresh one. */
+  dispose?: () => void;
 };
 
 let client: Analyser | null = null;
@@ -62,6 +64,10 @@ export async function runAnalysis(photo: FlowPhoto): Promise<void> {
 
   analysis.start();
   useScanStore.getState().start(performance.now());
+  const stallTimer = setTimeout(
+    () => current() && useAnalysisStore.getState().markStalled(),
+    SCAN_STALLED_MS,
+  );
   try {
     const onScan = (geometry: ScanGeometry) => {
       if (current()) useScanStore.getState().setGeometry(geometry);
@@ -97,6 +103,7 @@ export async function runAnalysis(photo: FlowPhoto): Promise<void> {
     if (decode) useFlowStore.getState().clearPhoto();
   } finally {
     clearTimeout(slowTimer);
+    clearTimeout(stallTimer);
   }
 }
 
@@ -109,11 +116,21 @@ export function finishPhotoStep(calibrated?: PhotoSummary): void {
   useFlowStore.getState().clearPhoto();
 }
 
-/** "Try again" after a failed load: back to idle, then analyse the kept photo. */
+/**
+ * "Try again" after a failed load or on a scan that is taking too long: a fresh worker, back to
+ * idle, then analyse the kept photo.
+ */
 export function retryAnalysis(): void {
   const photo = useFlowStore.getState().photo;
   if (!photo) return;
+  getAnalyser().dispose?.();
   useScanStore.getState().clear();
   useAnalysisStore.getState().reset();
   void runAnalysis(photo);
+}
+
+/** "Choose another photo" while a scan is still running: stop its worker, then forget the photo. */
+export function abandonAnalysis(): void {
+  getAnalyser().dispose?.();
+  useFlowStore.getState().chooseAnother();
 }

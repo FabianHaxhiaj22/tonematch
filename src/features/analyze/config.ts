@@ -10,6 +10,12 @@
 export const SLOW_LOAD_MS = 8_000;
 
 /**
+ * After this long, a scan that is still running also offers "Try again" and "Choose another photo".
+ * It keeps running: a first visit on a very slow connection can need longer for the download.
+ */
+export const SCAN_STALLED_MS = 60_000;
+
+/**
  * Give up on one analysis after this long and offer "Try again". Generous because the first
  * visit downloads ~8 MB: at 0.5 Mbit/s that alone takes ~130 s. Detection itself takes well
  * under a second once loaded.

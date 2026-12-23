@@ -542,6 +542,7 @@
       "checking": "Po kontrollojmë foton",
       "download": "Shkarkohet vetëm një herë, rreth {size} MB. Shfletuesi e ruan për herë tjetër.",
       "slow": "Po zgjat më shumë se zakonisht. Me lidhje të ngadaltë, shkarkimi i parë mund të zgjasë një ose dy minuta.",
+      "stalled": "Po zgjat shumë më tepër se ç'duhet. Mund të presësh, të provosh përsëri ose të zgjedhësh një foto tjetër.",
       "onDevice": "E gjithë kjo ndodh në pajisjen tënde.",
       "sampling": "Po marrim mostra nga faqet dhe balli",
       "reading": "Po lexojmë nëntonin dhe thellësinë"

@@ -138,6 +138,7 @@
     "analyze.status.reading": "reviewed",
     "analyze.status.sampling": "reviewed",
     "analyze.status.slow": "reviewed",
+    "analyze.status.stalled": "needs-native-review",
     "analyze.stays": "reviewed",
     "analyze.title": "reviewed",
     "camera.capture": "reviewed",

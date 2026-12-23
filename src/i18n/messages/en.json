@@ -542,6 +542,7 @@
       "checking": "Checking the photo",
       "download": "A one-time download of about {size} MB. Your browser keeps it for next time.",
       "slow": "This is taking a while. On a slow connection the first download can take a minute or two.",
+      "stalled": "This is taking much longer than it should. You can keep waiting, try again, or choose another photo.",
       "onDevice": "All of this happens on your device.",
       "sampling": "Sampling your cheeks and forehead",
       "reading": "Reading undertone and depth"

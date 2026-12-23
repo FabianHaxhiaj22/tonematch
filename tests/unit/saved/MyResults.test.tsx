@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { formatSavedAt } from "@/features/saved/config";
 import { MyResultsPage } from "@/features/saved/MyResultsPage";
 import { resetSavedStoreForTests } from "@/features/saved/savedStore";
@@ -62,7 +62,7 @@ describe("/my-results list", () => {
     expect(second).toHaveTextContent("Cool · Deep · Confidence 42%");
     expect(within(first!).getByRole("link", { name: /^Open result from / })).toHaveAttribute(
       "href",
-      `/my-results?id=${ENTRY.id}`,
+      `/my-results#id=${ENTRY.id}`,
     );
     expect(first!.querySelector("time")).toHaveAttribute("dateTime", ENTRY.savedAt);
     expect(screen.getByText(/Stored only in this browser on this device\./)).toHaveTextContent(
@@ -165,7 +165,28 @@ describe("/my-results list", () => {
   });
 });
 
-describe("/my-results?id=… (a saved result opened)", () => {
+describe("/my-results#id=… (a saved result opened)", () => {
+  afterEach(() => window.history.replaceState(null, "", "/"));
+
+  it("opens the result named after #, and keeps it open on the skip link's anchor", async () => {
+    store([ENTRY]);
+    window.history.replaceState(null, "", `/my-results#id=${ENTRY.id}`);
+    render(<MyResultsPage />);
+    expect(screen.getByRole("link", { name: "Back to my results" })).toBeInTheDocument();
+    await act(async () => window.history.pushState(null, "", "#main"));
+    expect(screen.getByRole("link", { name: "Back to my results" })).toBeInTheDocument();
+    await act(async () => window.history.pushState(null, "", "/my-results"));
+    expect(rows()).toHaveLength(1);
+  });
+
+  it("moves an old ?id= link behind #", () => {
+    store([ENTRY]);
+    search = new URLSearchParams({ id: ENTRY.id });
+    render(<MyResultsPage />);
+    expect(window.location.search).toBe("");
+    expect(window.location.hash).toBe(`#id=${ENTRY.id}`);
+  });
+
   it("shows the same results view with 'Saved on …' and 'Back to my results'", () => {
     store([ENTRY]);
     search = new URLSearchParams({ id: ENTRY.id });
