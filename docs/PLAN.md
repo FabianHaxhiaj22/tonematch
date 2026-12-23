@@ -7,13 +7,13 @@ Status as of 2026-12-23. The site is live at <https://tonematch-alpha.vercel.app
 
 - Redesign, README, security audit fixes and Vercel deploy. The photo scan works on an iPhone in Safari.
 - PR #78: phones no longer have pinned panels over content; forced dark mode no longer recolours the app (D-058, D-060).
-- Second PR of 2026-12-23 (`feat/private-links-hosting-scan-timeout`): saved-result ids after `#`, the 60-second way out of a scan, the photo released on leaving `/analyze` (D-059, D-061), Vercel hosting text in [PRIVACY.md](PRIVACY.md), faster CI.
+- PR #79 (open until the owner approves): saved-result ids after `#`, the 60-second way out of a scan, the photo released on leaving `/analyze` (D-059, D-061), Vercel hosting text in [PRIVACY.md](PRIVACY.md), faster CI.
 
 ## Next
 
-1. **PR 3: the privacy page and the README.** The owner will send the details. Source text: [PRIVACY.md](PRIVACY.md).
+1. **PR 3: the privacy page and the README.** The owner will send the details. Source text: [PRIVACY.md](PRIVACY.md). The site stays `noindex` until that page is live (`ALLOW_INDEXING`, D-057).
 2. Open questions for someone qualified before the privacy page is published: Vercel's role on the Hobby plan (no data processing agreement), the legal basis, and transfers under Albanian Law No. 124/2024.
-3. Not yet tested on a real phone: the changes in PR #78 and the second PR.
+3. Not yet tested on a real phone: the changes in PR #78 and PR #79.
 
 ## Later work, in order
 
