@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.5.0](https://github.com/FabianHaxhiaj22/tonematch/compare/v0.4.0...v0.5.0) (2026-12-23)
+
+
+### Features
+
+* about page pipeline and faq search (M7.5e) ([#58](https://github.com/FabianHaxhiaj22/tonematch/issues/58)) ([e0c4175](https://github.com/FabianHaxhiaj22/tonematch/commit/e0c4175fda8d605dfb6ce8987fc2293b6d716ef8))
+* design tokens and the interactive landing for M7.5 ([#51](https://github.com/FabianHaxhiaj22/tonematch/issues/51)) ([6dee2a3](https://github.com/FabianHaxhiaj22/tonematch/commit/6dee2a3580cee4ad08b932570f7a7ae9db8e239f))
+* fill in the About page with our roles, bios, links and photos ([#71](https://github.com/FabianHaxhiaj22/tonematch/issues/71)) ([ccb7acd](https://github.com/FabianHaxhiaj22/tonematch/commit/ccb7acd6b7e6192a532277f983e78896a4090ffc))
+* live scan panel on the analysis screen (M7.5b) ([#55](https://github.com/FabianHaxhiaj22/tonematch/issues/55)) ([b3ebad4](https://github.com/FabianHaxhiaj22/tonematch/commit/b3ebad433449f01de7f99a0134bb3643e2fa5a5f))
+* redesign foundation (tokens, fonts, light theme, header, footer, shell) ([#65](https://github.com/FabianHaxhiaj22/tonematch/issues/65)) ([6a405b8](https://github.com/FabianHaxhiaj22/tonematch/commit/6a405b8f5fa0a4fe647db3591eebef5592ad6826))
+* redesign the guide, FAQ and about pages ([#70](https://github.com/FabianHaxhiaj22/tonematch/issues/70)) ([fa3c83c](https://github.com/FabianHaxhiaj22/tonematch/commit/fa3c83ca180b195751cbd956354049b843f30799))
+* redesign the landing page ([#67](https://github.com/FabianHaxhiaj22/tonematch/issues/67)) ([d1f34e8](https://github.com/FabianHaxhiaj22/tonematch/commit/d1f34e8037e4ff5669ad360588f0fe12cb25ecb7))
+* redesign the result page and the analyse loop ([#69](https://github.com/FabianHaxhiaj22/tonematch/issues/69)) ([45f6108](https://github.com/FabianHaxhiaj22/tonematch/commit/45f6108e7eca130016d7c1be51c9ebb01c317319))
+* refine screen and results page for M7.5 ([#53](https://github.com/FabianHaxhiaj22/tonematch/issues/53)) ([99f030e](https://github.com/FabianHaxhiaj22/tonematch/commit/99f030e232da40816d2c42b0aaf498e4501c0d07))
+* undertone guess and try-on board (M7.5d) ([#57](https://github.com/FabianHaxhiaj22/tonematch/issues/57)) ([07b05ae](https://github.com/FabianHaxhiaj22/tonematch/commit/07b05aeb63c10b8aa3d44b8619217b328c1143b8))
+
+
+### Bug Fixes
+
+* keep Skip in place on the white-paper step and refuse the wall ([#64](https://github.com/FabianHaxhiaj22/tonematch/issues/64)) ([dbc3a50](https://github.com/FabianHaxhiaj22/tonematch/commit/dbc3a50f89abb5ce09d2ff6f8994c03b02b59a60))
+* one open FAQ answer, contact details and footer on short pages ([#72](https://github.com/FabianHaxhiaj22/tonematch/issues/72)) ([64a96a0](https://github.com/FabianHaxhiaj22/tonematch/commit/64a96a0e74af776d7ac9b35fccae960638e4eb87))
+* photo pixel limit, security policy and dependency patch ([#75](https://github.com/FabianHaxhiaj22/tonematch/issues/75)) ([967e9a1](https://github.com/FabianHaxhiaj22/tonematch/commit/967e9a1e1a734aaf63ab82211d8e66890f93e783))
+* pinned sections on phones and forced dark mode ([#78](https://github.com/FabianHaxhiaj22/tonematch/issues/78)) ([87854e6](https://github.com/FabianHaxhiaj22/tonematch/commit/87854e6456a36934dd5a39a28563b518224e99c6))
+* plainer wording for what "Remember this result" keeps ([#56](https://github.com/FabianHaxhiaj22/tonematch/issues/56)) ([8a7971d](https://github.com/FabianHaxhiaj22/tonematch/commit/8a7971d745a54fa5ac9b9c67fe696e2b634854cb))
+* private saved-result links, photo release and a way out of a long scan ([#79](https://github.com/FabianHaxhiaj22/tonematch/issues/79)) ([0b31b54](https://github.com/FabianHaxhiaj22/tonematch/commit/0b31b546a61cb8c47da162a80a06d1c13339bef6))
+* **test:** keep FAQ answers open while axe checks them ([#74](https://github.com/FabianHaxhiaj22/tonematch/issues/74)) ([2b222af](https://github.com/FabianHaxhiaj22/tonematch/commit/2b222af5f664d2a4fb0871ae2305166bf163b221))
+* **test:** scan for accessibility only after sections are still ([#77](https://github.com/FabianHaxhiaj22/tonematch/issues/77)) ([efb5254](https://github.com/FabianHaxhiaj22/tonematch/commit/efb5254bfa86d5081995dc92d0e0c980a50b82b0))
+
 ## [0.4.0](https://github.com/FabianHaxhiaj22/tonematch/compare/v0.3.0...v0.4.0) (2026-12-01)
 
 
