@@ -32,7 +32,7 @@ export function QuoteBand({ text }: { text: string }) {
       className={`bg-sunken ${reduced ? "" : "h-[170svh]"}`}
     >
       <div
-        className={`mx-auto grid w-full max-w-[75rem] content-center gap-8 px-4 py-20 md:px-12 ${reduced ? "" : "sticky top-0 h-svh"}`}
+        className={`mx-auto grid w-full max-w-[75rem] content-center gap-8 px-4 py-20 short:gap-3 short:pt-[72px] short:pb-4 md:px-12 ${reduced ? "" : "sticky top-0 h-svh"}`}
       >
         <h2 id="results-quote" className="eyebrow text-muted">
           {t("results.quote.label")}
@@ -40,7 +40,7 @@ export function QuoteBand({ text }: { text: string }) {
         <p className="sr-only">{text}</p>
         <p
           aria-hidden="true"
-          className="font-display text-[clamp(1.75rem,4.4vw,4rem)] leading-[1.15] tracking-[-0.01em]"
+          className="font-display text-[clamp(1.75rem,4.4vw,4rem)] leading-[1.15] tracking-[-0.01em] short:text-[1.75rem]"
         >
           {words.map((w, i) => (
             <span

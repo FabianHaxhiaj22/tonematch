@@ -41,7 +41,7 @@ export function ColourShift() {
       <div
         ref={screen}
         style={{ background: DEPTH_TONES[0].hex, color: "#000" }}
-        className="sticky top-0 grid h-svh place-content-center justify-items-center gap-5 px-4 pt-[72px] text-center"
+        className="sticky top-0 grid h-svh place-content-center justify-items-center gap-5 px-4 pt-[72px] text-center short:gap-2"
       >
         <h2 id="shift-title" className="eyebrow">
           {t(`depth.${tone.depth}` as MessageKey)}
@@ -50,14 +50,14 @@ export function ColourShift() {
           ref={hex}
           data-testid="shift-hex"
           aria-hidden="true"
-          className="font-display text-[clamp(3.5rem,16vw,15.5rem)] leading-none tracking-[-0.03em] tabular-nums"
+          className="font-display text-[clamp(3.5rem,16vw,15.5rem)] leading-none tracking-[-0.03em] tabular-nums short:text-[4.5rem]"
         >
           {DEPTH_TONES[0].hex.toUpperCase()}
         </p>
         <p className="max-w-[26em] text-[1.0625rem]">{t("home.shift.lede")}</p>
         <div
           aria-hidden="true"
-          className="relative mt-4 grid grid-cols-6 outline outline-1 outline-current"
+          className="relative mt-4 grid grid-cols-6 outline outline-1 outline-current short:mt-2"
         >
           {DEPTH_TONES.map((d) => (
             <i key={d.depth} className="block h-3 w-9 sm:w-12" style={{ background: d.hex }} />

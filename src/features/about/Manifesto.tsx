@@ -29,7 +29,7 @@ export function Manifesto({ id, title, text }: { id: string; title: string; text
       className={`tm-night scroll-mt-0 w-screen [margin-inline:calc(50%-50vw)] ${reduced ? "" : "h-[170svh] md:h-[220svh]"}`}
     >
       <div
-        className={`${CONTAINER} grid content-center gap-8 py-24 ${reduced ? "" : "sticky top-0 h-svh"}`}
+        className={`${CONTAINER} grid content-center gap-8 py-24 short:gap-3 short:pt-[72px] short:pb-4 ${reduced ? "" : "sticky top-0 h-svh"}`}
       >
         <h2 id={`${id}-title`} className="eyebrow opacity-80">
           {title}
@@ -37,7 +37,7 @@ export function Manifesto({ id, title, text }: { id: string; title: string; text
         <p className="sr-only">{text}</p>
         <p
           aria-hidden="true"
-          className="font-display text-[clamp(1.75rem,4.6vw,4.25rem)] leading-[1.15] tracking-[-0.01em]"
+          className="font-display text-[clamp(1.75rem,4.6vw,4.25rem)] leading-[1.15] tracking-[-0.01em] short:text-[1.75rem]"
         >
           {words.map((w, i) => (
             <span

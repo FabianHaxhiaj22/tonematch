@@ -41,7 +41,7 @@ export function PinnedScan() {
     toneHex(toneLab(SCAN_SKIN.depth + SHADE[id], SCAN_SKIN.undertone));
   return (
     <section ref={track} aria-labelledby="scan-title" className="relative h-[340svh] lg:h-[420svh]">
-      <div className="sticky top-0 grid h-svh grid-rows-[42svh_1fr] pt-[72px] lg:grid-cols-2 lg:grid-rows-1">
+      <div className="sticky top-0 grid h-svh grid-rows-[42svh_1fr] pt-[72px] lg:grid-cols-2 lg:grid-rows-1 short:grid-cols-2 short:grid-rows-1">
         <div className="relative grid place-items-center overflow-hidden bg-sunken">
           <p className="eyebrow absolute top-6 left-6">{t("home.scan.label")}</p>
           <svg
@@ -78,7 +78,7 @@ export function PinnedScan() {
             />
           </svg>
         </div>
-        <div className="relative px-6 py-6 lg:grid lg:content-center lg:p-[clamp(1.5rem,5vw,5rem)]">
+        <div className="relative px-6 py-6 short:py-3 lg:grid lg:content-center lg:p-[clamp(1.5rem,5vw,5rem)]">
           <h2 id="scan-title" className="sr-only">
             {t("home.scan.label")}
           </h2>
