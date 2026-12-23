@@ -123,12 +123,15 @@ export function CameraCapture() {
     canvas.height = size.height;
     canvas.getContext("2d")?.drawImage(video, 0, 0, size.width, size.height);
     stopTracks(); // the frame is drawn: the camera goes off now, before encoding
+    const request = requestRef.current;
     setState({ name: "idle" });
     const blob = await new Promise<Blob | null>((resolve) =>
       canvas.toBlob(resolve, "image/jpeg", CAPTURE_JPEG_QUALITY),
     );
     canvas.width = 0; // drop the canvas's copy of the frame
     canvas.height = 0;
+    // Left the page while the frame was being encoded: throw it away.
+    if (request !== requestRef.current) return;
     if (!blob) {
       setState({ name: "error", problem: "unknown" });
       return;
@@ -151,6 +154,7 @@ export function CameraCapture() {
       document.removeEventListener("visibilitychange", onHidden);
       window.removeEventListener("pagehide", onPageHide);
       stopTracks();
+      setState({ name: "idle" }); // coming back shows the starting view, not an empty camera
     };
   }, []);
 
@@ -173,6 +177,7 @@ export function CameraCapture() {
       const started = performance.now();
       try {
         const frame = await createImageBitmap(canvas);
+        if (cancelled) return frame.close();
         const check = await getAnalyser().preview(frame);
         if (!cancelled) setHint((s) => nextHintState(s, hintFor(check)));
       } catch {

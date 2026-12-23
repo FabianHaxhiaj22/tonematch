@@ -3,7 +3,7 @@
  * after use). The chosen File and one object URL for its preview live in memory only, never in
  * storage. The photo is released, and its object URL revoked, as soon as it has been analysed
  * (M6b-1: only the numbers in ./analysis remain), and also when the user chooses another photo,
- * starts over, or leaves the flow (FlowLifecycle in src/components/layout). The scan panel's data
+ * starts over, or leaves /analyze (FlowLifecycle in src/components/layout). The scan panel's data
  * (./scan, M7.5b) is cleared at the same moment.
  */
 import { create } from "zustand";
@@ -11,21 +11,15 @@ import { useAnalysisStore } from "./analysis";
 import { useQuizStore } from "./quiz";
 import { useScanStore } from "./scan";
 
-/**
- * Routes that belong to the flow: the photo is kept while the user moves between them and
- * cleared on any other route. `/results` arrives in M6b-2.
- */
-export const FLOW_ROUTES = ["/analyze", "/quiz", "/results"] as const;
-
-/** True for a flow route or a sub-path of one (`/quiz`, `/quiz/…`), not for look-alikes (`/quizzes`). */
-export function isFlowRoute(pathname: string): boolean {
-  return FLOW_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));
-}
-
 export type FlowPhoto = { file: File; url: string };
 
 type FlowState = {
   photo: FlowPhoto | null;
+  /**
+   * How many times the photo page has been left. Work that was started there and finishes later
+   * compares it, and throws its result away if it changed.
+   */
+  departures: number;
   /** Keep this file as the flow's photo (replacing and releasing any earlier one and its result). */
   setPhoto: (file: File) => void;
   /**
@@ -42,6 +36,7 @@ type FlowState = {
 
 export const useFlowStore = create<FlowState>()((set, get) => ({
   photo: null,
+  departures: 0,
   setPhoto: (file) => {
     const previous = get().photo;
     if (previous) URL.revokeObjectURL(previous.url);

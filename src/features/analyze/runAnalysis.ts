@@ -134,3 +134,18 @@ export function abandonAnalysis(): void {
   getAnalyser().dispose?.();
   useFlowStore.getState().chooseAnother();
 }
+
+/**
+ * The user has left /analyze: cancel whatever is running and release the photo and the scan data at
+ * once. A finished result (numbers only) is kept; an unfinished one is forgotten. Anything still on
+ * its way (a file being checked, a camera frame being encoded, a worker reply) is thrown away.
+ */
+export function leavePhotoPage(): void {
+  const flow = useFlowStore.getState();
+  useFlowStore.setState({ departures: flow.departures + 1 });
+  if (!flow.photo) return;
+  getAnalyser().dispose?.(); // the worker may be holding the photo
+  const { status } = useAnalysisStore.getState().phase;
+  if (status === "done" || status === "review") flow.clearPhoto();
+  else flow.chooseAnother();
+}

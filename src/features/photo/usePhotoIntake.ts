@@ -23,6 +23,7 @@ export function usePhotoIntake(onPicked?: () => void) {
   const take = useCallback(
     async (file: File | undefined) => {
       if (!file) return;
+      const { departures } = useFlowStore.getState();
       const read = async (start: number, length: number) =>
         new Uint8Array(await file.slice(start, start + length).arrayBuffer());
       let check: ReturnType<typeof checkPhotoFile>;
@@ -41,6 +42,8 @@ export function usePhotoIntake(onPicked?: () => void) {
         setError(check.ok ? "tooManyPixels" : check.reason);
         return;
       }
+      // The user left the page while the file was being checked: don't keep it.
+      if (useFlowStore.getState().departures !== departures) return;
       setError(null);
       setPhoto(file);
       onPicked?.();
