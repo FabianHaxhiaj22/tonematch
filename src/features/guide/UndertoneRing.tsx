@@ -35,7 +35,7 @@ export function UndertoneRing() {
   const ink = contrastRatio("#ffffff", skin) > contrastRatio("#000000", skin) ? "#fff" : "#000";
   return (
     <div ref={track} className="relative mt-16 h-[260svh]" data-testid="undertone-ring">
-      <div className="sticky top-20 grid h-[calc(100svh-6rem)] gap-6 lg:grid-cols-2 lg:items-stretch">
+      <div className="sticky top-20 grid h-[calc(100svh-6rem)] gap-6 lg:grid-cols-2 lg:items-stretch short:grid-cols-2">
         <div
           aria-hidden="true"
           style={{ background: skin, color: ink }}
@@ -47,18 +47,20 @@ export function UndertoneRing() {
           />
         </div>
         <div className="relative min-h-0">
-          <h3 className="font-display text-[1.625rem] font-medium">{t("guide.ring.title")}</h3>
-          <ol className="relative mt-6">
+          <h3 className="font-display text-[1.625rem] font-medium short:text-[1.25rem]">
+            {t("guide.ring.title")}
+          </h3>
+          <ol className="relative mt-6 short:mt-3">
             {UNDERTONE_COLUMNS.map((u, i) => (
               <li
                 key={u}
                 aria-current={i === step || undefined}
                 className={`absolute inset-x-0 top-0 transition-[opacity,transform] duration-700 ease-out ${i === step ? "opacity-100" : "pointer-events-none translate-y-3 opacity-0"}`}
               >
-                <p className="font-display text-[clamp(2.5rem,5vw,4.5rem)] leading-none">
+                <p className="font-display text-[clamp(2.5rem,5vw,4.5rem)] leading-none short:text-[2.25rem]">
                   {t(`undertone.${u}` as MessageKey)}
                 </p>
-                <p className="mt-4 max-w-[26em] text-lg text-muted">
+                <p className="mt-4 max-w-[26em] text-lg text-muted short:mt-2 short:text-base">
                   {bestLine(
                     t,
                     locale,

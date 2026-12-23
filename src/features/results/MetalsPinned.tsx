@@ -10,15 +10,15 @@ import type { ResultsView } from "@/lib/results";
 const key = (k: string) => k as MessageKey;
 
 /** Where on the screen the active row is picked (share of the viewport height). */
-const ANCHOR_DESKTOP = 0.5;
-const ANCHOR_PHONE = 0.68;
+const ANCHOR = 0.5;
 const DESKTOP_QUERY = "(min-width: 1024px)";
 
 /**
  * Result section 2: a ring on the user's skin colour whose metal changes (the gradient stops
- * transition) as the ranked list scrolls past. The stage is `sticky` (tall on desktop, a strip
- * on phones); the list is ordinary content with the three tier headings, so nothing depends on
- * the effect. The stage is decorative: everything it shows is in the list.
+ * transition) as the ranked list scrolls past. From two columns (1024 px) the stage is `sticky`.
+ * Below that it would cover the list, so it stays in place showing the top metal, and each row
+ * has its own small ring on the skin colour. The list is ordinary content with the three tier
+ * headings; the stage and the rings are decorative.
  */
 export function MetalsPinned({ view }: { view: ResultsView }) {
   const t = useT();
@@ -31,7 +31,11 @@ export function MetalsPinned({ view }: { view: ResultsView }) {
     const pick = () => {
       frame = 0;
       const wide = window.matchMedia?.(DESKTOP_QUERY).matches ?? true;
-      const anchor = window.innerHeight * (wide ? ANCHOR_DESKTOP : ANCHOR_PHONE);
+      if (!wide) {
+        setActive(0);
+        return;
+      }
+      const anchor = window.innerHeight * ANCHOR;
       let best = 0;
       let bestDistance = Infinity;
       rows.current.forEach((el, i) => {
@@ -73,7 +77,7 @@ export function MetalsPinned({ view }: { view: ResultsView }) {
         aria-hidden="true"
         data-testid="metal-stage"
         style={{ background: view.skinHex, color: onSkin }}
-        className="sticky top-20 z-10 mb-8 grid h-[32svh] place-items-center overflow-hidden lg:mb-0 lg:h-[calc(100svh-7rem)]"
+        className="relative mb-8 grid h-[32svh] place-items-center overflow-hidden lg:sticky lg:top-20 lg:z-10 lg:mb-0 lg:h-[calc(100svh-7rem)]"
       >
         <p className="eyebrow absolute top-5 left-5">{t("results.metals.onSkin")}</p>
         <Ring
@@ -107,16 +111,26 @@ export function MetalsPinned({ view }: { view: ResultsView }) {
                     data-metal={m.id}
                     data-tier={tier}
                     data-active={i === active || undefined}
-                    className="grid grid-cols-[2.5rem_1fr] gap-x-4 border-l-2 border-l-transparent border-t border-t-line py-7 pl-4 transition-[border-color] duration-500 data-[active]:border-l-ink lg:py-12"
+                    className="grid grid-cols-[2.5rem_1fr] gap-x-4 border-l-2 border-l-transparent border-t border-t-line py-7 pl-4 transition-[border-color] duration-500 lg:py-12 lg:data-[active]:border-l-ink"
                   >
                     <span aria-hidden="true" className="eyebrow pt-2 text-muted">
                       {String(i + 1).padStart(2, "0")}
                     </span>
-                    <div>
+                    <div className="grid grid-cols-[1fr_auto] items-start gap-x-4 lg:block">
                       <p className="font-display text-[clamp(1.75rem,2.6vw,2.5rem)] leading-tight">
                         {t(key(m.nameKey))}
                       </p>
-                      <p className="mt-2 max-w-[30em] text-muted">{t(key(m.reasonKey))}</p>
+                      <p className="col-span-2 mt-2 max-w-[30em] text-muted">
+                        {t(key(m.reasonKey))}
+                      </p>
+                      <span
+                        aria-hidden="true"
+                        data-testid="row-ring"
+                        style={{ background: view.skinHex }}
+                        className="col-start-2 row-start-1 block size-20 lg:hidden"
+                      >
+                        <Ring metal={m.id as RingMetal} className="size-full" />
+                      </span>
                     </div>
                   </li>
                 );
