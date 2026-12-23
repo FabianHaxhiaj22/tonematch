@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { LockIcon } from "@/components/icons";
-import { BUTTON_OUTLINE } from "@/components/ui/buttons";
+import { BUTTON_OUTLINE, BUTTON_PRIMARY, BUTTON_TEXT } from "@/components/ui/buttons";
 import type { MessageKey } from "@/i18n/messages";
 import { useT } from "@/i18n/useT";
 import { HUE_NEUTRAL_CENTRE_DEG, type RegionName } from "@/lib/analysis/config";
@@ -39,6 +39,9 @@ export type PhotoTarget = {
   onKeyDown: React.KeyboardEventHandler<HTMLButtonElement>;
 };
 
+/** The ways out of a scan that is taking too long. */
+export type Stalled = { onRetry: () => void; onChooseAnother: () => void };
+
 /**
  * The screens that hold the photo, as one split layout so the photo never leaves its place: the
  * scan, then the warnings and the white-paper step. The stage on the left shows the user's own
@@ -51,6 +54,7 @@ export type PhotoTarget = {
 export function ScanPanel({
   photo,
   slow,
+  stalled,
   summary,
   playing = true,
   header,
@@ -61,6 +65,8 @@ export function ScanPanel({
   photo: FlowPhoto;
   /** The slow-download note (loading-model stage taking long). */
   slow: boolean;
+  /** Set once the scan has run for too long. */
+  stalled?: Stalled;
   /** The photo summary once the result is in (null while running or when blocked). */
   summary: PhotoSummary | null;
   /** False once the scan has played and `children` take over the right side. */
@@ -214,7 +220,12 @@ export function ScanPanel({
     >
       {header}
       {playing ? (
-        <Progress slow={slow} summary={summary} sequence={{ timeline, progressOf, reached }} />
+        <Progress
+          slow={slow}
+          stalled={stalled}
+          summary={summary}
+          sequence={{ timeline, progressOf, reached }}
+        />
       ) : (
         children
       )}
@@ -225,10 +236,12 @@ export function ScanPanel({
 /** The right side while the scan plays: the step, the bar, then the colours and the reading. */
 function Progress({
   slow,
+  stalled,
   summary,
   sequence: { timeline, progressOf, reached },
 }: {
   slow: boolean;
+  stalled?: Stalled;
   summary: PhotoSummary | null;
   sequence: ReturnType<typeof useScanSequence>;
 }) {
@@ -248,6 +261,21 @@ function Progress({
 
   return (
     <div>
+      {stalled && (
+        <div className="mb-6 border-l-2 border-accent pl-4" data-testid="scan-stalled">
+          <p role="alert" className="text-lg">
+            {t("analyze.status.stalled")}
+          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <button type="button" onClick={stalled.onRetry} className={BUTTON_PRIMARY}>
+              {t("analyze.failed.retry")}
+            </button>
+            <button type="button" onClick={stalled.onChooseAnother} className={BUTTON_TEXT}>
+              {t("analyze.another")}
+            </button>
+          </div>
+        </div>
+      )}
       <p
         aria-hidden="true"
         key={active}
@@ -304,7 +332,7 @@ function Progress({
             {t("analyze.status.download", { size: MODEL_DOWNLOAD_MB })}
           </p>
         )}
-        {slow && (
+        {slow && !stalled && (
           <p className="mt-3 border-l-2 border-accent pl-3 text-sm">{t("analyze.status.slow")}</p>
         )}
       </div>

@@ -12,7 +12,7 @@ import {
   type CalibrationSwatches,
 } from "@/lib/analysis/calibration";
 import type { PhotoSummary } from "@/lib/analysis/score";
-import type { FlowPhoto } from "@/store/flow";
+import { useFlowStore, type FlowPhoto } from "@/store/flow";
 import { getAnalyser } from "./runAnalysis";
 import type { PhotoTarget } from "./scan/ScanPanel";
 
@@ -81,6 +81,8 @@ export function useCalibration(photo: FlowPhoto | null, summary: PhotoSummary | 
     set({ name: "checking" }, point);
     try {
       const result = await getAnalyser().calibrate(photo.file, point);
+      // The photo was released while it was being measured: throw the measurement away.
+      if (useFlowStore.getState().photo !== photo) return;
       if (!result.ok) {
         set({ name: "rejected", message: REJECTION[result.reason] }, point);
         return;
@@ -99,6 +101,7 @@ export function useCalibration(photo: FlowPhoto | null, summary: PhotoSummary | 
         point,
       );
     } catch {
+      if (useFlowStore.getState().photo !== photo) return;
       set({ name: "rejected", message: REJECTION.failed }, point);
     }
   }

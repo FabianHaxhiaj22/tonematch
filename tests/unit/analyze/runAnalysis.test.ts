@@ -1,8 +1,9 @@
 import { act } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SLOW_LOAD_MS } from "@/features/analyze/config";
+import { SCAN_STALLED_MS, SLOW_LOAD_MS } from "@/features/analyze/config";
 import { LandmarkerError } from "@/features/analyze/landmarkerClient";
 import {
+  abandonAnalysis,
   finishPhotoStep,
   getAnalyser,
   retryAnalysis,
@@ -43,6 +44,44 @@ afterEach(() => {
   setAnalyserForTests(null);
   vi.useRealTimers();
   vi.restoreAllMocks();
+});
+
+describe("a scan that is taking too long", () => {
+  it("is marked after SCAN_STALLED_MS and keeps running through later stages", async () => {
+    vi.useFakeTimers();
+    const run = runAnalysis(choose());
+    vi.advanceTimersByTime(SCAN_STALLED_MS - 1);
+    expect(phase()).not.toHaveProperty("stalled");
+    vi.advanceTimersByTime(1);
+    calls[0]!.progress("finding-face");
+    expect(phase()).toMatchObject({ status: "running", stalled: true });
+    calls[0]!.resolve(PASSED);
+    await run;
+    expect(phase()).toMatchObject({ status: "done" });
+  });
+
+  it("Try again stops the worker and analyses the same photo afresh", () => {
+    const dispose = vi.fn();
+    getAnalyser().dispose = dispose;
+    const p = choose();
+    void runAnalysis(p);
+    retryAnalysis();
+    expect(dispose).toHaveBeenCalledOnce();
+    expect(calls).toHaveLength(2);
+    expect(calls[1]!.photo).toBe(p.file);
+  });
+
+  it("Choose another photo stops the worker and forgets the photo", async () => {
+    const dispose = vi.fn();
+    getAnalyser().dispose = dispose;
+    const run = runAnalysis(choose());
+    abandonAnalysis();
+    expect(dispose).toHaveBeenCalledOnce();
+    expect(flowPhoto()).toBeNull();
+    calls[0]!.reject(new LandmarkerError("disposed", "stopped"));
+    await run;
+    expect(phase()).toEqual({ status: "idle" });
+  });
 });
 
 describe("runAnalysis", () => {

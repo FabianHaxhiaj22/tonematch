@@ -1,14 +1,19 @@
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FlowLifecycle } from "@/components/layout/FlowLifecycle";
+import { setAnalyserForTests } from "@/features/analyze/runAnalysis";
 import { useAnalysisStore } from "@/store/analysis";
 import { useFlowStore } from "@/store/flow";
-import { SUMMARY } from "../analyze/fakes";
+import { fakeAnalyser, SUMMARY } from "../analyze/fakes";
 
 const nav = vi.hoisted(() => ({ pathname: "/" }));
 vi.mock("next/navigation", () => ({ usePathname: () => nav.pathname }));
 
+const dispose = vi.fn();
+
 beforeEach(() => {
+  dispose.mockClear();
+  setAnalyserForTests({ ...fakeAnalyser().analyser, dispose });
   vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:photo");
   vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
   act(() => {
@@ -18,30 +23,35 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  setAnalyserForTests(null);
   vi.restoreAllMocks();
 });
 
 const choosePhoto = () =>
   act(() => useFlowStore.getState().setPhoto(new File(["x"], "me.jpg", { type: "image/jpeg" })));
 
-describe("FlowLifecycle: the photo is cleared when the user leaves the flow", () => {
-  it("keeps the photo while moving between flow pages", () => {
+describe("FlowLifecycle: the photo is cleared when the user leaves /analyze", () => {
+  it.each(["/", "/quiz", "/results", "/about"])("releases the photo on %s", (to) => {
     nav.pathname = "/analyze";
     const { rerender } = render(<FlowLifecycle />);
     choosePhoto();
-    nav.pathname = "/quiz";
-    rerender(<FlowLifecycle />);
-    expect(useFlowStore.getState().photo).not.toBeNull();
-  });
-
-  it("clears the photo and revokes its URL on a page outside the flow", () => {
-    nav.pathname = "/quiz";
-    const { rerender } = render(<FlowLifecycle />);
-    choosePhoto();
-    nav.pathname = "/";
+    nav.pathname = to;
     rerender(<FlowLifecycle />);
     expect(useFlowStore.getState().photo).toBeNull();
     expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:photo");
+    expect(dispose).toHaveBeenCalledOnce();
+  });
+
+  it("cancels a running scan and forgets it", () => {
+    nav.pathname = "/analyze";
+    const { rerender } = render(<FlowLifecycle />);
+    choosePhoto();
+    act(() => useAnalysisStore.getState().start());
+    nav.pathname = "/quiz";
+    rerender(<FlowLifecycle />);
+    expect(dispose).toHaveBeenCalledOnce();
+    expect(useFlowStore.getState().photo).toBeNull();
+    expect(useAnalysisStore.getState().phase).toEqual({ status: "idle" });
   });
 
   it.each(["done", "review"] as const)(

@@ -22,7 +22,7 @@ import { useScanStore } from "@/store/scan";
 import { CalibrationPanel, useCalibration } from "./CalibrationStep";
 import { OvalGuide } from "./OvalGuide";
 import { BlockedReport, CheckOutcome, DoneReport, WarningsReport } from "./QualityReport";
-import { finishPhotoStep, retryAnalysis, runAnalysis } from "./runAnalysis";
+import { abandonAnalysis, finishPhotoStep, retryAnalysis, runAnalysis } from "./runAnalysis";
 import { ScanPanel } from "./scan/ScanPanel";
 import { ScanSummary } from "./scan/ScanReadings";
 import { Split } from "./Split";
@@ -171,6 +171,11 @@ export function PhotoStep() {
         photo={photo}
         playing={view.name === "analysing"}
         slow={phase.status === "running" && phase.slow}
+        stalled={
+          phase.status === "running" && phase.stalled
+            ? { onRetry: retryAnalysis, onChooseAnother: abandonAnalysis }
+            : undefined
+        }
         summary={"summary" in phase ? phase.summary : null}
         header={header}
         target={view.name === "calibrate" ? calibration.target : undefined}

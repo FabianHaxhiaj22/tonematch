@@ -427,11 +427,23 @@ The owners' request (2026-12-01): the app felt static, so M7.5 gives it a strong
 - **Later candidates, not in M7.5** (SPEC §14): the AI stylist note (`claude-haiku-5-5`, numbers only, opt-in, rate-limited Vercel route, about $2–3 per 10,000 notes at 2026-12-01 prices) and AR earring try-on (on device, labelled as a preview). Plans and costs: `PLAN-optional-features.md` beside the prototypes.
 - **Alternatives considered:** one prototype unchanged (each had a weak screen); Motion `layout` animations for the ranking (needs the larger `domMax` feature set; a 20-line FLIP with WAAPI does it); running `recommend()` in the browser on the landing (would ship Zod and all data files to the first page); naming the six-metal neutral result in the sentence (too long, and it reads like a list, not advice).
 
+### D-061 · 2026-12-23 · Leaving /analyze releases the photo, whatever is running
+**Decision.** On any other page a running scan is cancelled and the photo and scan data are released at once. Late results are thrown away. A finished result (numbers) is kept. Replaces the older rule that kept the photo across the flow's pages during a scan.
+**Why.** A scan that finished after Back had moved to the quiz kept the photo in memory until the next page change.
+**How.** One function, `leavePhotoPage`, also stops the worker. Work that can't be cancelled (checking a chosen file, encoding a camera frame) compares a departure count before storing anything.
+**Alternatives.** Releasing when the scan finishes (keeps the photo longer, and covers only this path).
+
 ### D-060 · 2026-12-23 · Light only, also against forced dark
 **Decision.** `color-scheme: only light` on `:root`, the matching meta tag and a white `theme-color`; `.tm-night` stays `color-scheme: dark`. The app has its own not-found page.
 **Why.** Chrome's forced dark recoloured every page, including skin and metal colours, which must not change. Next's built-in 404 has its own dark style.
 **Limits.** A page can't stop colour changes made after it is drawn, such as browser extensions (e.g. Dark Reader), system colour inversion or night-light filters, and it can't rely on browsers that ignore `color-scheme` (some in-app and Android browsers).
 **Alternatives.** Designing a dark theme (rejected in D-048).
+
+### D-059 · 2026-12-23 · Saved-result ids after `#`; a way out of a long scan
+**Decision.** (1) A saved result opens at `/my-results#id=…`. Old `?id=` links still open and are rewritten in the address bar. (2) After 60 s a running scan also offers "Try again" and "Choose another photo". It is not cancelled.
+**Why.** Browsers don't send the `#` part, so the host never receives the id. A first visit on a slow connection can honestly need more than 60 s, so the app offers the choice and keeps going; the 180 s limit still applies. Either button stops the worker, so a stuck one can't block the next try.
+**How.** Next's router changes the address without firing an event, so `src/features/saved/openedId.ts` wraps `history.pushState` and `replaceState` once.
+**Alternatives.** Cancelling at 60 s (would fail slow first visits); keeping the id in memory (an opened result couldn't be reloaded or bookmarked).
 
 ### D-058 · 2026-12-23 · Pinned sections on phones
 **Decision.** (1) The result page's "On your skin" panel is `sticky` only from 1024 px. Below that it stays in place and each metal row has its own small ring on the skin colour. (2) A `short:` variant (height up to 500 px **and** width below 1024 px: a phone held sideways) tightens the other pinned sections so their text fits under the header.

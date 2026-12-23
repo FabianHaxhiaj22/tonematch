@@ -78,7 +78,7 @@ test("save → /my-results → open → delete one → delete all", async ({ pag
     .first()
     .getByRole("link", { name: /^Open result from / })
     .click();
-  await expect(page).toHaveURL(/\/my-results\?id=[0-9a-f]{32}$/);
+  await expect(page).toHaveURL(/\/my-results#id=[0-9a-f]{32}$/);
   await expect(page.getByText(/^Saved on \d{1,2} \w+ \d{4}/)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Metals for you" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Share your result" })).toBeVisible();
@@ -130,6 +130,43 @@ test("localStorage holds only tm-results, with the allowed keys and no image dat
   // The saved results survive a reload (the live result doesn't).
   await page.goto("/my-results");
   await expect(rows(page)).toHaveCount(2);
+});
+
+test("the saved result's id never reaches the server; old ?id= links still open", async ({
+  page,
+}) => {
+  await saveTwo(page);
+  const sent: string[] = [];
+  page.on("request", (r) => sent.push(r.url() + JSON.stringify(r.headers())));
+  await page.getByRole("contentinfo").getByRole("link", { name: "My results" }).click();
+  await rows(page)
+    .first()
+    .getByRole("link", { name: /^Open result from / })
+    .click();
+  const back = page.getByRole("link", { name: "Back to my results" });
+  await expect(back).toBeVisible();
+  const id = new URL(page.url()).hash.slice("#id=".length);
+  expect(id).toMatch(/^[0-9a-f]{32}$/);
+
+  // The browser's back and forward, and the footer link while a result is open.
+  await page.goBack();
+  await expect(rows(page)).toHaveCount(2);
+  await page.goForward();
+  await expect(back).toBeVisible();
+  await page.getByRole("contentinfo").getByRole("link", { name: "My results" }).click();
+  await expect(rows(page)).toHaveCount(2);
+
+  // A reload of an opened result.
+  await page.goto(`/my-results#id=${id}`);
+  await page.reload();
+  await expect(back).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  expect(sent.filter((s) => s.includes(id))).toEqual([]);
+
+  // An old link opens, and the address is rewritten.
+  await page.goto(`/my-results?id=${id}`);
+  await expect(back).toBeVisible();
+  await expect(page).toHaveURL(`/my-results#id=${id}`);
 });
 
 test.describe("accessibility and phone width", () => {

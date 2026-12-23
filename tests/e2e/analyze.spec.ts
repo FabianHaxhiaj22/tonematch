@@ -6,7 +6,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page, type Request } from "@playwright/test";
 import { MODEL_PATHS } from "../../src/lib/models/paths";
-import { CALIBRATE_TITLE, calibrationPhoto, tapPhoto } from "./support/flow";
+import { CALIBRATE_TITLE, calibrationPhoto, reachCalibration, tapPhoto } from "./support/flow";
 import * as photos from "./support/photos";
 import { ANALYSIS_DONE_TIMEOUT_MS } from "./support/timeouts";
 import { showHeader } from "./support/header";
@@ -354,4 +354,26 @@ test.describe("the upload frame reacts", () => {
     await expect(stage).toHaveAttribute("data-state", "error");
     expect(await stage.boundingBox()).toEqual(before);
   });
+});
+
+test("a scan still running after 60 seconds offers Try again, which restarts it", async ({
+  page,
+}) => {
+  await page.clock.install();
+  // The first try never gets its model files; the second one does.
+  let held = true;
+  await page.context().route("**/models/**", (route) => (held ? undefined : route.continue()));
+  await page.goto("/analyze");
+  await page.getByLabel("Choose a photo").filter({ visible: true }).setInputFiles(photos.closeUp());
+  const stalled = page.getByTestId("scan-stalled").filter({ visible: true });
+  await expect(page.getByTestId("scan-panel").filter({ visible: true })).toBeVisible();
+  await expect(stalled).toHaveCount(0);
+
+  await page.clock.fastForward(61_000);
+  await expect(stalled).toContainText("This is taking much longer than it should.");
+  await expect(stalled.getByRole("button", { name: "Choose another photo" })).toBeVisible();
+  held = false;
+  await stalled.getByRole("button", { name: "Try again" }).click();
+  await page.clock.resume();
+  await reachCalibration(page);
 });

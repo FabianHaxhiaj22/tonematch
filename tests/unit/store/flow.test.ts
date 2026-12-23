@@ -1,6 +1,6 @@
 import { act } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { FLOW_ROUTES, isFlowRoute, useFlowStore } from "@/store/flow";
+import { useFlowStore } from "@/store/flow";
 import { useQuizStore } from "@/store/quiz";
 
 const photo = (name = "me.jpg") => new File(["x"], name, { type: "image/jpeg" });
@@ -70,16 +70,5 @@ describe("flow store: the photo lives in memory and is released", () => {
       s.clearPhoto();
     });
     expect([...revoked].sort()).toEqual([...created].sort());
-  });
-});
-
-describe("isFlowRoute", () => {
-  it.each(FLOW_ROUTES.map((r) => [r]))("%s is in the flow", (route) => {
-    expect(isFlowRoute(route)).toBe(true);
-    expect(isFlowRoute(`${route}/step`)).toBe(true);
-  });
-
-  it.each(["/", "/privacy", "/about", "/quizzes", "/analyzer", ""])("%j is not", (route) => {
-    expect(isFlowRoute(route)).toBe(false);
   });
 });

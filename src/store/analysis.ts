@@ -18,7 +18,7 @@ export type AnalysisFailure = "decode" | "load";
 
 export type AnalysisPhase =
   | { status: "idle" }
-  | { status: "running"; stage: AnalysisStage; slow: boolean }
+  | { status: "running"; stage: AnalysisStage; slow: boolean; stalled?: true }
   | { status: "failed"; reason: AnalysisFailure }
   | { status: "blocked"; reason: BlockingReason; size: AnalysedSize }
   /** Warnings found: the user chooses "Analyse anyway" (→ done) or another photo. */
@@ -31,6 +31,8 @@ type AnalysisState = {
   start: () => void;
   setStage: (stage: AnalysisStage) => void;
   markSlow: () => void;
+  /** The scan has run for so long that the user is offered a way out. */
+  markStalled: () => void;
   /** Store the worker's result: blocked, review (warnings) or done (no warnings). */
   finish: (analysis: PhotoAnalysis, size: AnalysedSize) => void;
   fail: (reason: AnalysisFailure) => void;
@@ -50,13 +52,18 @@ export const useAnalysisStore = create<AnalysisState>()((set, get) => ({
     const { phase } = get();
     if (phase.status !== "running") return;
     // The slow note belongs to the download; it goes once the next stage starts.
-    set({ phase: { status: "running", stage, slow: stage === "loading-model" && phase.slow } });
+    const slow = stage === "loading-model" && phase.slow;
+    set({ phase: { ...phase, stage, slow } });
   },
   markSlow: () => {
     const { phase } = get();
     if (phase.status === "running" && phase.stage === "loading-model") {
       set({ phase: { ...phase, slow: true } });
     }
+  },
+  markStalled: () => {
+    const { phase } = get();
+    if (phase.status === "running") set({ phase: { ...phase, stalled: true } });
   },
   finish: (analysis, size) => {
     if (analysis.kind === "blocked") {
