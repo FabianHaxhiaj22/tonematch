@@ -18,6 +18,11 @@ export default defineConfig({
   use: {
     baseURL: BASE_URL,
     trace: "on-first-retry",
+    // These tests check what the app's code does, so they run without the Content Security
+    // Policy: under it, a request the code shouldn't make is blocked before a test can see it, and
+    // the checks that a photo was released (a fetch of its blob: URL) would pass whatever happened.
+    // headers.spec.ts turns the policy back on and runs the app under it (D-057).
+    bypassCSP: true,
   },
   // Chromium only for now; WebKit (mobile Safari) is added later (SPEC §9.5).
   projects: [

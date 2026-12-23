@@ -6,7 +6,7 @@
  * src/i18n/messages/{en,sq}.json (SPEC §13). Schemas are strict, so unknown fields (e.g. a
  * Phase 2 `faceShapes` rule) are rejected until they're designed.
  */
-import { z } from "zod";
+import { z } from "../zod";
 import type { DepthLabel } from "@/lib/analysis/config";
 import type { UndertoneLabel } from "@/lib/analysis/undertone";
 
