@@ -49,13 +49,13 @@ More detail: [docs/PRIVACY.md](docs/PRIVACY.md).
 
 | Part | Version |
 |---|---|
-| Next.js (App Router) · React | 16.5.0 · 19.3.1 |
+| Next.js (App Router) · React | 16.5.3 · 19.3.1 |
 | TypeScript (strict) | 5.9.3 |
 | Tailwind CSS | 4.3.5 |
 | MediaPipe Tasks Vision | 1.3.0 |
-| Motion · Lenis | 14.14.0 · 1.3.28 |
-| Zustand · Zod | 5.1.0 · 4.6.7 |
-| Vitest · Playwright | 5.1.2 · 1.65.2 |
+| Motion · Lenis | 14.14.0 · 1.3.32 |
+| Zustand · Zod | 5.1.1 · 4.6.7 |
+| Vitest · Playwright | 5.1.2 · 1.66.1 |
 | Node.js · pnpm | 24 · 12.18.0 |
 
 ## Run it locally

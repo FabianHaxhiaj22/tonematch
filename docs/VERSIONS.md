@@ -13,32 +13,32 @@ Checked with `npm view <package> version` on **2026-11-07**. All versions in `pa
 
 | Package | Pinned | Latest on 2026-11-07 | Notes |
 |---|---|---|---|
-| next | 16.5.0 | 16.4.5 | |
+| next | 16.5.3 | 16.4.5 | |
 | react / react-dom | 19.3.1 | 19.3.1 | |
 | typescript | 5.9.3 | **7.0.2** | Held back: typescript-eslint (8.74 since 2026-12-01) supports TS `<6.1`. TS 6.0.3 is possible; owner chose to stay on 5.9.3 for now. See DECISIONS.md D-012. |
 | tailwindcss / @tailwindcss/turbopack | 4.3.5 | 4.3.5 | Next 16's template uses the Turbopack loader, not PostCSS. |
 | eslint | 9.39.5 | **10.14.0** | Held back: eslint-plugin-jsx-a11y 6.10.2 supports ESLint ≤ 9. |
-| eslint-config-next | 16.5.0 | 16.4.5 | |
+| eslint-config-next | 16.5.3 | 16.4.5 | |
 | eslint-plugin-jsx-a11y | 6.10.2 | 6.10.2 | |
-| eslint-config-prettier | 10.1.9 | 10.1.8 | |
-| prettier | 3.10.2 | 3.9.10 | |
+| eslint-config-prettier | 10.2.0 | 10.1.8 | |
+| prettier | 3.10.3 | 3.9.10 | |
 | vitest / @vitest/coverage-v8 | 5.1.2 | 5.1.0 | |
-| vite | 8.4.1 | 8.3.6 | Peer of vitest and @vitejs/plugin-react. |
-| @vitejs/plugin-react | 6.3.1 | 6.2.1 | |
+| vite | 8.4.6 | 8.3.6 | Peer of vitest and @vitejs/plugin-react. |
+| @vitejs/plugin-react | 6.4.0 | 6.2.1 | |
 | @testing-library/react | 16.3.3 | 16.3.3 | |
 | @testing-library/dom | 10.4.2 | 10.4.2 | |
 | @testing-library/jest-dom | 8.0.0 | 7.0.1 | Major 8 only drops support for vitest < 5 (we use 5.1.x); setup: `import "@testing-library/jest-dom/vitest"` in `tests/setup.ts`. |
 | jsdom | 31.0.1 | 31.0.0 | |
-| @playwright/test | 1.65.2 | 1.65.0 | |
+| @playwright/test | 1.66.1 | 1.65.0 | |
 | @axe-core/playwright | 4.14.1 | 4.14.0 | |
 | husky | 9.1.7 | 9.1.7 | |
-| lint-staged | 17.6.3 | 17.6.0 | |
+| lint-staged | 17.7.1 | 17.6.0 | |
 | @commitlint/cli / config-conventional | 21.3.0 | 21.2.4 | |
 | zod | 4.6.7 | 4.6.7 | |
 | @mediapipe/tasks-vision | 1.3.0 | 1.2.2 | WASM checksums in `scripts/models.lock.json` (updated for 1.2.3 on 2026-11-22: on the NASA fixture its landmarks and matrix match 1.2.2 within 5e-7; updated for 1.3.0 on 2026-12-10: checksums match the npm tarball, and on the NASA fixture its landmarks and matrix are bit-identical to 1.2.3's, see Updates). |
-| tsx | 4.23.15 | 4.23.15 | Runs `scripts/*.ts`. |
-| @types/node | 24.19.4 | 26.6.6 | Matches the Node 24 runtime. |
-| @types/react / @types/react-dom | 19.3.3 / 19.3.0 | 19.3.0 | |
+| tsx | 4.23.16 | 4.23.15 | Runs `scripts/*.ts`. |
+| @types/node | 24.19.5 | 26.6.6 | Matches the Node 24 runtime. |
+| @types/react / @types/react-dom | 19.3.4 / 19.3.0 | 19.3.0 | |
 
 ## Installed in M1
 
@@ -61,7 +61,7 @@ Checked with `npm view zustand version` on 2026-11-18.
 
 | Package | Pinned | Latest on 2026-11-18 | Notes |
 |---|---|---|---|
-| zustand | 5.1.0 | 5.1.0 | Quiz state (memory only). |
+| zustand | 5.1.1 | 5.1.0 | Quiz state (memory only). |
 
 ## Installed in M6b-1
 
@@ -104,6 +104,7 @@ Served from `/models/<tasks-vision version>-<first 8 hex of the model SHA-256>/`
 | 2026-12-10 | GitHub Action `actions/setup-node` | v7.1.0 → v7.2.0 (pinned by commit SHA) | v7.2.0 | Dependabot #48 |
 | 2026-12-10 | `@mediapipe/tasks-vision`, `next`, `eslint-config-next`, `@playwright/test`, `@vitejs/plugin-react`, `prettier`, `vite` | 1.2.3 → 1.3.0, 16.4.6 → 16.5.0, 16.4.6 → 16.5.0, 1.65.1 → 1.65.2, 6.3.0 → 6.3.1, 3.10.1 → 3.10.2, 8.4.0 → 8.4.1 | 1.3.0, 16.5.1, 16.5.1, 1.66.0, 6.3.1, 3.10.2, 8.4.2 | Dependabot #49. MediaPipe upgraded before M7.5's scan panel (owner). WASM checksums re-recorded with `pnpm models:fetch --update`; all four match the files in the npm tarball, whose sha512 matches the registry's `dist.integrity`. The model is unchanged. On the NASA fixture (IMAGE mode, CPU, the worker's options, headless Chromium) 1.3.0's 478 landmarks and matrix are **bit-identical** to 1.2.3's, so the analysis result is identical. The typings only drop `forGenAiTasks` and `forLiteRtLmTextTasks` (unused). |
 | 2026-12-22 | `parse5` (transitive, dev; override in `pnpm-workspace.yaml`) | 8.1.0 → 8.1.1 | 8.1.1 | security audit (GHSA-wp8c-jm64-5g84). `jsdom` stays 31.0.1: with 31.3.0, Vitest 5.1.2 can no longer read jsdom blobs |
+| 2026-12-28 | `next`, `eslint-config-next`, `lenis`, `zustand`, `@playwright/test`, `@types/node`, `@types/react`, `@vitejs/plugin-react`, `eslint-config-prettier`, `lint-staged`, `prettier`, `tsx`, `vite` | 16.5.0 → 16.5.3, 16.5.0 → 16.5.3, 1.3.28 → 1.3.32, 5.1.0 → 5.1.1, 1.65.2 → 1.66.1, 24.19.4 → 24.19.5, 19.3.3 → 19.3.4, 6.3.1 → 6.4.0, 10.1.9 → 10.2.0, 17.6.3 → 17.7.1, 3.10.2 → 3.10.3, 4.23.15 → 4.23.16, 8.4.1 → 8.4.6 | all the same (`@types/node` 24.19.5 is the latest 24.x; 26.6.12 overall) | Replaces Dependabot #80, whose CI and Vercel builds failed because it also took MediaPipe to 1.5.0 without new checksums. **`@mediapipe/tasks-vision` stays 1.3.0:** on the NASA fixture (IMAGE mode, CPU, the worker's options, headless Chromium) 1.5.0's 478 landmarks are bit-identical to 1.3.0's, but the matrix differs by up to 6.5e-5, and the package adds `mask_tracker` WASM builds (≈ 37 MB) that `models:fetch` would copy into `public/models/`. It also falls back to a `www.gstatic.com` CDN when no WASM path is given (ours always is). It now gets its own Dependabot PR. `jsdom` stays 31.0.1 (see 2026-12-22). |
 
 ## Planned (installed in the milestone that needs them)
 
@@ -119,4 +120,4 @@ Checked with `npm view lenis version time` on 2026-12-20.
 
 | Package | Pinned | Latest on 2026-12-20 | Notes |
 |---|---|---|---|
-| lenis | 1.3.28 | 1.3.32 (released 2026-12-18) | Smooth scroll (redesign). Pinned to the version the approved prototype used rather than the two-day-old latest. MIT, no runtime dependencies here. |
+| lenis | 1.3.32 | 1.3.32 (released 2026-12-18) | Smooth scroll (redesign). First pinned to 1.3.28, the version the approved prototype used; 1.3.32 since 2026-12-28. MIT, no runtime dependencies here. |
