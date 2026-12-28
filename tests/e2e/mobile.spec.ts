@@ -202,3 +202,33 @@ test("the white-paper step says how a tap went right above the photo", async ({ 
   await expect(note).toHaveText("The colours are corrected. Compare them below.");
   await expect(note).toBeInViewport({ ratio: 1 });
 });
+
+test("the menu unrolls and rolls up smoothly, and at once with reduced motion", async ({
+  page,
+}) => {
+  await page.goto("/faq");
+  const button = page.getByRole("button", { name: "Menu" });
+  const panel = page.locator("header [id]:has(> nav)");
+  /** Tap the menu button and list the panel's clip on each frame until `ms` have passed. */
+  const clips = (ms: number) =>
+    button.evaluate(async (el, wait) => {
+      const target = document.getElementById(el.getAttribute("aria-controls")!)!;
+      (el as HTMLElement).click();
+      const seen = new Set<string>();
+      const end = performance.now() + wait;
+      while (performance.now() < end) {
+        await new Promise(requestAnimationFrame);
+        const style = getComputedStyle(target);
+        if (style.display !== "none") seen.add(style.clipPath);
+      }
+      return seen.size;
+    }, ms);
+  expect(await clips(700)).toBeGreaterThan(5);
+  await expect(panel).toBeVisible();
+  expect(await clips(700)).toBeGreaterThan(5);
+  await expect(panel).toBeHidden();
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(await clips(300)).toBeLessThanOrEqual(2);
+  await expect(panel).toBeVisible();
+});

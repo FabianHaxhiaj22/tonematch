@@ -189,6 +189,12 @@ test.describe("with the camera allowed", () => {
       await expect(video(page)).toBeInViewport({ ratio: 0.99 });
       await expect(page.getByTestId("face-oval")).toBeInViewport({ ratio: 1 });
       await expect(button(page, "Take the photo")).toBeInViewport({ ratio: 1 });
+      // Right under the oval, never on it.
+      const oval = (await page.getByTestId("face-oval").boundingBox())!;
+      const capture = (await button(page, "Take the photo").boundingBox())!;
+      const gap = capture.y - (oval.y + oval.height);
+      expect(gap).toBeGreaterThanOrEqual(0);
+      expect(gap).toBeLessThan(40);
     }
   });
 
