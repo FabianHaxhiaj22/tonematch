@@ -33,6 +33,20 @@ const REJECTION: Record<CalibrationFailure | "failed", MessageKey> = {
   failed: "analyze.calibrate.errors.failed",
 };
 
+/** The line above the photo: on a phone the panel that says it in full is off screen. */
+function noteFor(state: StepState): MessageKey {
+  switch (state.name) {
+    case "checking":
+      return "analyze.calibrate.checking";
+    case "rejected":
+      return state.message;
+    case "measured":
+      return "analyze.calibrate.corrected";
+    default:
+      return "analyze.calibrate.banner";
+  }
+}
+
 const CENTRE: CalibrationPoint = { x: 0.5, y: 0.5 };
 
 /**
@@ -129,7 +143,7 @@ export function useCalibration(photo: FlowPhoto | null, summary: PhotoSummary | 
     set(state.name === "checking" ? state : { name: "idle" }, next);
   }
 
-  const target: PhotoTarget = { marker, describedBy, onClick, onKeyDown };
+  const target: PhotoTarget = { note: noteFor(state), marker, describedBy, onClick, onKeyDown };
   return {
     state,
     target,

@@ -161,6 +161,7 @@ test.describe("with the camera allowed", () => {
 
   test("leaving the page turns the camera off", async () => {
     await openCamera(page);
+    await showHeader(page);
     await page.getByRole("link", { name: "ToneMatch" }).click();
     await expect(page).toHaveURL("/");
     await expect.poll(async () => (await cameraState(page)).live).toBe(0);
@@ -175,6 +176,20 @@ test.describe("with the camera allowed", () => {
       .filter({ visible: true })
       .setInputFiles(photos.closeUp());
     await reachCalibration(page);
+  });
+
+  test("on a phone the whole camera view, capture button included, opens on screen", async () => {
+    for (const size of [
+      { width: 390, height: 664 },
+      { width: 375, height: 553 },
+    ]) {
+      await page.setViewportSize(size);
+      await openCamera(page);
+      // Not exactly 1: the frame's size is a fraction of a pixel off.
+      await expect(video(page)).toBeInViewport({ ratio: 0.99 });
+      await expect(page.getByTestId("face-oval")).toBeInViewport({ ratio: 1 });
+      await expect(button(page, "Take the photo")).toBeInViewport({ ratio: 1 });
+    }
   });
 
   test("camera view: axe in English and Albanian; no horizontal scrolling at 360 px", async () => {

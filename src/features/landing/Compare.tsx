@@ -4,6 +4,7 @@ import { useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Ring } from "@/components/brand/Ring";
 import { useInView } from "@/components/motion/useInView";
+import { useSwipeSafeRange } from "@/components/ui/useSwipeSafeRange";
 import type { MessageKey } from "@/i18n/messages";
 import { useT } from "@/i18n/useT";
 import { SCAN_SKIN } from "@/lib/landing/config";
@@ -30,6 +31,7 @@ export function Compare({ rankings }: { rankings: Rankings }) {
   const [pos, setPos] = useState(50);
   // Set once the visitor takes the slider: the hint must never fight them.
   const touched = useRef(false);
+  const swipe = useSwipeSafeRange(setPos);
   const reading = readTone(toneLab(SCAN_SKIN.depth, SCAN_SKIN.undertone), rankings);
   const tier = (id: string) => reading.metals.find((m) => m.id === id)?.tier ?? "good";
 
@@ -110,9 +112,13 @@ export function Compare({ rankings }: { rankings: Rankings }) {
             touched.current = true;
             setPos(Number(e.target.value));
           }}
-          onPointerDown={() => (touched.current = true)}
+          onPointerDown={(e) => {
+            touched.current = true;
+            swipe.onPointerDown(e);
+          }}
+          onPointerCancel={swipe.onPointerCancel}
           onKeyDown={() => (touched.current = true)}
-          className="absolute inset-0 m-0 size-full cursor-ew-resize opacity-0"
+          className="absolute inset-0 m-0 size-full touch-pan-y cursor-ew-resize opacity-0"
         />
       </div>
     </section>

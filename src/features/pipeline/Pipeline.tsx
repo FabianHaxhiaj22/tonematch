@@ -118,13 +118,13 @@ export function Pipeline({
               {text(id, "title")}
             </h3>
             <p className="max-w-[34rem] text-muted">{text(id, "body")}</p>
-            <details className="group mt-4 rounded-control bg-sunken px-4 py-3 text-sm">
-              <summary className="flex min-h-6 cursor-pointer list-none items-center gap-2 font-medium [&::-webkit-details-marker]:hidden">
+            <details className="group mt-4 rounded-control bg-sunken px-4 py-1 text-sm">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-medium [&::-webkit-details-marker]:hidden">
                 <PlusIcon className="size-4 shrink-0 text-accent motion-safe:transition-transform group-open:rotate-45" />
                 {t("pipeline.hood")}
               </summary>
               <p className="mt-2">{text(id, "hood")}</p>
-              <p className="mt-2">
+              <p className="mt-2 pb-2">
                 <code className="text-xs break-all text-muted">{PIPELINE_SOURCES[id]}</code>
               </p>
             </details>

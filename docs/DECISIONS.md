@@ -427,6 +427,13 @@ The owners' request (2026-12-01): the app felt static, so M7.5 gives it a strong
 - **Later candidates, not in M7.5** (SPEC §14): the AI stylist note (`claude-haiku-5-5`, numbers only, opt-in, rate-limited Vercel route, about $2–3 per 10,000 notes at 2026-12-01 prices) and AR earring try-on (on device, labelled as a preview). Plans and costs: `PLAN-optional-features.md` beside the prototypes.
 - **Alternatives considered:** one prototype unchanged (each had a weak screen); Motion `layout` animations for the ranking (needs the larger `domMax` feature set; a 20-line FLIP with WAAPI does it); running `recommend()` in the browser on the landing (would ship Zod and all data files to the first page); naming the six-metal neutral result in the sentence (too long, and it reads like a list, not advice).
 
+### D-062 · 2026-12-28 · Phones: what must fit on the screen, and touch
+**Decision.** On phones these fit on one screen with the browser's bars showing: the landing page's button, the whole camera view with its capture button, and each quiz question with its answers. The camera view scrolls into place when it opens. The white-paper step says how a tap went above the photo as well as in the panel. A slider swiped past while scrolling keeps its value. The header stays for keyboard focus only, not after a tap.
+**Why.** On a 390 × 664 screen the capture button opened about 420 px below the bottom edge, and the answer to a tap on the paper was off screen too. Sliders jumped when a scroll started on them, and the header never hid again once the language had been tapped.
+**How.** Sizes are in `svh`. Full-screen colour is painted on the scrolling track, not only on the `svh`-tall sticky part, so no strip shows when the address bar leaves. `useSwipeSafeRange` puts a slider back on `pointercancel`. `low:` styles small upright phones. Tests: `mobile.spec.ts` (Chromium with touch).
+**Limits.** Not tested in real mobile Safari, or with a real address bar or phone camera.
+**Also.** A scan worker that was stopped can still report an error late; it no longer stops the scan started by "Try again" (D-059).
+
 ### D-061 · 2026-12-23 · Leaving /analyze releases the photo, whatever is running
 **Decision.** On any other page a running scan is cancelled and the photo and scan data are released at once. Late results are thrown away. A finished result (numbers) is kept. Replaces the older rule that kept the photo across the flow's pages during a scan.
 **Why.** A scan that finished after Back had moved to the quiz kept the photo in memory until the next page change.

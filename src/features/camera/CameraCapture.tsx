@@ -51,6 +51,7 @@ export function CameraCapture() {
   const streamRef = useRef<MediaStream | null>(null);
   /** Bumped on every start/stop, so a late getUserMedia result for an old request is dropped. */
   const requestRef = useRef(0);
+  const viewRef = useRef<HTMLDivElement>(null);
   const live = state.name === "live";
 
   function stopTracks() {
@@ -196,6 +197,11 @@ export function CameraCapture() {
 
   const showVideo = state.name === "starting" || state.name === "live";
 
+  // The view opens below the button: bring all of it, the capture button included, on screen.
+  useEffect(() => {
+    if (showVideo) viewRef.current?.scrollIntoView?.({ block: "nearest", behavior: "instant" });
+  }, [showVideo]);
+
   return (
     <section aria-labelledby="camera-title" className="border-t border-ink pt-5 pb-2">
       <h2 id="camera-title" className="font-display text-2xl">
@@ -229,8 +235,8 @@ export function CameraCapture() {
       )}
 
       {/* Always rendered while starting, so the stream has an element to play in. */}
-      <div hidden={!showVideo} className="mt-5">
-        <div className="relative mx-auto aspect-[3/4] max-h-[70vh] w-full max-w-md overflow-hidden rounded-card bg-ink">
+      <div ref={viewRef} hidden={!showVideo} data-testid="camera-view" className="mt-5 scroll-mb-2">
+        <div className="relative mx-auto aspect-[3/4] w-full max-w-[min(28rem,(100svh-18rem)*0.75)] overflow-hidden rounded-card bg-ink">
           <video
             ref={videoRef}
             playsInline
@@ -258,7 +264,7 @@ export function CameraCapture() {
               ? t(`camera.hints.${hint.shown}`)
               : t("camera.hintsLoading")}
         </p>
-        <div className="mx-auto mt-4 flex max-w-md flex-wrap items-center justify-center gap-x-6 gap-y-3">
+        <div className="mx-auto mt-2 flex max-w-md flex-wrap items-center justify-center gap-x-6 gap-y-2">
           <button
             type="button"
             onClick={() => void capture()}

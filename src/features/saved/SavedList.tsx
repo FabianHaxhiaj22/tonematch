@@ -140,7 +140,7 @@ export function SavedList({ entries }: { entries: SavedResult[] }) {
                         data-delete
                         aria-label={t("saved.page.deleteLabel", { date })}
                         onClick={() => remove(entry.id, index)}
-                        className={BUTTON_TEXT}
+                        className={`${BUTTON_TEXT} min-w-11`}
                       >
                         {t("saved.page.delete")}
                       </button>

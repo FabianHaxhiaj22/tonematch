@@ -64,7 +64,7 @@ export function PhotoPicker({
           <UploadIcon />
           {t("photo.choose")}
         </label>
-        <span className={dragging ? "font-medium text-ink" : "text-muted"}>
+        <span className={dragging ? "font-medium text-ink" : "text-muted pointer-coarse:hidden"}>
           {dragging ? t("photo.dropHere") : t("photo.drop")}
         </span>
       </div>

@@ -46,6 +46,9 @@ const DISABLED = "disabled:cursor-not-allowed disabled:opacity-40";
 /** How far a new question slides in from (px), towards the direction of travel. */
 const QUESTION_SLIDE_PX = 32;
 
+/** Below this the stage sits above the questions instead of beside them (Split). */
+const STACKED_QUERY = "(max-width: 1023px)";
+
 export function QuizFlow() {
   return (
     <MotionRoot>
@@ -76,7 +79,11 @@ function Refine() {
       firstRender.current = false;
       return;
     }
-    headingRef.current?.focus();
+    const heading = headingRef.current;
+    const stacked = window.matchMedia?.(STACKED_QUERY).matches ?? false;
+    heading?.focus({ preventScroll: stacked });
+    // On a phone, bring the question to the top so its answers and Next fit on the screen.
+    if (stacked) heading?.scrollIntoView?.({ block: "start", behavior: "instant" });
   }, [step]);
 
   const skin = artSkin(summary?.skin ?? null);

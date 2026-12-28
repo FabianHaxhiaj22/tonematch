@@ -49,17 +49,21 @@ export class LandmarkerClient {
 
   private getWorker(): Worker {
     if (!this.worker) {
-      this.worker = new Worker(new URL("../../workers/landmarker.worker.ts", import.meta.url), {
+      const worker = new Worker(new URL("../../workers/landmarker.worker.ts", import.meta.url), {
         type: "module",
         name: "landmarker",
       });
-      this.worker.onmessage = (event: MessageEvent<WorkerResponse>) => this.handle(event.data);
-      this.worker.onerror = (event) => {
+      this.worker = worker;
+      worker.onmessage = (event: MessageEvent<WorkerResponse>) => this.handle(event.data);
+      worker.onerror = (event) => {
+        // A worker stopped while its scripts were still downloading can report an error late, when
+        // a new one is already at work ("Try again" on a slow connection): that one isn't at fault.
+        if (this.worker !== worker) return;
         this.failAll(
           new LandmarkerError("worker", `Landmarker worker error: ${event.message || "unknown"}`),
         );
         // A crashed worker can't be trusted with the next request: start a fresh one then.
-        this.worker?.terminate();
+        worker.terminate();
         this.worker = null;
       };
     }

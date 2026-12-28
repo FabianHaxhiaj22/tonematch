@@ -4,6 +4,7 @@
  * With reduced motion, or without the API, the text changes at once.
  */
 import { flushSync } from "react-dom";
+import { ignoreSkipped } from "@/components/motion/viewTransition";
 
 /** Where on the screen the reader is taken to be, as a fraction of its height. */
 const READING_LINE = 1 / 3;
@@ -32,5 +33,5 @@ export function switchLanguage(apply: () => void): void {
   };
   const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   if (reduced || !document.startViewTransition) change();
-  else document.startViewTransition(change);
+  else ignoreSkipped(document.startViewTransition(change));
 }

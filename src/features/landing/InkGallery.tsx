@@ -54,11 +54,12 @@ export function InkGallery({ rankings }: { rankings: Rankings }) {
     window.dispatchEvent(new Event("scroll"));
   }, [travel]);
 
-  useScrollProgress(track, (p) => {
+  /** Turn, shrink and slide each ring by how far it is from the middle of the screen. */
+  function placeRings() {
     const el = row.current;
-    if (!el) return;
-    el.style.transform = travel ? `translateX(${-p * travel}px)` : "";
-    if (reduced) return;
+    if (!el || reduced) return;
+    const box = el.getBoundingClientRect();
+    if (box.bottom < 0 || box.top > window.innerHeight) return;
     for (const item of Array.from(el.children) as HTMLElement[]) {
       const r = item.getBoundingClientRect();
       const o = (r.left + r.width / 2 - window.innerWidth / 2) / window.innerWidth;
@@ -66,6 +67,11 @@ export function InkGallery({ rankings }: { rankings: Rankings }) {
       item.style.setProperty("--sc", (1 - Math.min(Math.abs(o), 1) * RING_SHRINK).toFixed(3));
       item.style.setProperty("--nx", `${(o * -NAME_SLIDE_PX).toFixed(1)}px`);
     }
+  }
+
+  useScrollProgress(track, (p) => {
+    if (row.current) row.current.style.transform = travel ? `translateX(${-p * travel}px)` : "";
+    placeRings();
   });
 
   return (
@@ -92,6 +98,7 @@ export function InkGallery({ rankings }: { rankings: Rankings }) {
         </div>
         <ul
           ref={row}
+          onScroll={placeRings}
           className="flex snap-x snap-mandatory overflow-x-auto pl-5 [scrollbar-width:none] lg:snap-none lg:overflow-visible lg:pl-[clamp(1rem,4.5vw,4rem)] lg:will-change-transform"
         >
           {metals.map((m, i) => (
