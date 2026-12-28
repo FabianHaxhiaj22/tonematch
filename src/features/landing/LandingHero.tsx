@@ -113,9 +113,9 @@ export function LandingHero({ rankings }: { rankings: Rankings }) {
           style={{ background: example.shade(id) }}
         />
         <span
-          className={`absolute top-0 flex -translate-y-1/2 items-center gap-1.5 bg-white py-1 pr-2 pl-1 text-[0.625rem] font-semibold tracking-[0.1em] whitespace-nowrap text-ink uppercase ${side === "left" ? "right-4 flex-row-reverse pr-1 pl-2" : "left-4"}`}
+          className={`absolute top-0 flex -translate-y-1/2 items-center gap-1.5 bg-white py-1 pr-2 pl-1 text-[0.625rem] font-semibold tracking-[0.1em] w-max max-w-[6.75rem] leading-tight text-ink uppercase sm:max-w-none ${side === "left" ? "right-4 flex-row-reverse pr-1 pl-2" : "left-4"}`}
         >
-          <i className="block size-3" style={{ background: example.shade(id) }} />
+          <i className="block size-3 shrink-0" style={{ background: example.shade(id) }} />
           {t(`home.scan.${id}.title` as MessageKey)}
         </span>
       </div>
@@ -134,7 +134,7 @@ export function LandingHero({ rankings }: { rankings: Rankings }) {
     >
       <h1
         id="hero-title"
-        className="display-hero relative z-10 text-[clamp(2.75rem,10.5vw,3.75rem)] leading-[0.98] tracking-[-0.025em] lg:pointer-events-none lg:absolute lg:inset-x-0 lg:top-[72px] lg:bottom-0 lg:text-[clamp(3rem,7.6vw,7.75rem)]"
+        className="display-hero relative z-10 text-[clamp(2rem,10.5vw,3.75rem)] leading-[0.98] tracking-[-0.025em] lg:pointer-events-none lg:absolute lg:inset-x-0 lg:top-[72px] lg:bottom-0 lg:text-[clamp(3rem,7.6vw,7.75rem)]"
       >
         <span className="block lg:absolute lg:top-[clamp(2rem,7vh,5.5rem)] lg:left-[clamp(1.25rem,4.5vw,4rem)] lg:translate-x-[var(--ax,0px)]">
           {t("landing.hero.titleStart")}
@@ -146,11 +146,16 @@ export function LandingHero({ rankings }: { rankings: Rankings }) {
 
       <div
         ref={mesh}
-        className="relative mx-auto my-6 flex h-[clamp(12rem,100svh-25rem,54svh)] w-full items-center justify-center [perspective:1100px] lg:absolute lg:inset-x-0 lg:top-10 lg:bottom-20 lg:my-0 lg:h-auto lg:translate-y-[var(--my,0px)] lg:opacity-[var(--mo,1)]"
+        className="relative mx-auto my-6 flex h-[clamp(10rem,100svh-22.5rem,15rem)] w-full md:h-[clamp(10rem,100svh-25rem,24rem)] items-center justify-center [perspective:1100px] lg:absolute lg:inset-x-0 lg:top-10 lg:bottom-20 lg:my-0 lg:h-auto lg:translate-y-[var(--my,0px)] lg:opacity-[var(--mo,1)]"
       >
-        <div className="relative aspect-[3/4] h-full max-h-[48.75rem] [transform:rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))] [transition:transform_700ms_var(--tm-ease-out)] lg:h-[min(86vh,48.75rem)]">
+        {/* The drawing has empty space above and below the face (54% of its height). On phones it is
+            drawn larger and moved up, so that the face alone fills the room there is. */}
+        <div className="absolute top-[-27.5%] aspect-[3/4] h-[185%] [transform:rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))] [transition:transform_700ms_var(--tm-ease-out)] lg:relative lg:top-0 lg:h-[min(86vh,48.75rem)]">
           <FaceMesh className="absolute inset-0 size-full overflow-visible" />
-          <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 top-[15%] bottom-[31%] overflow-hidden lg:inset-0"
+          >
             <div className="tm-scan-line absolute inset-0" />
           </div>
           <div aria-hidden="true" className="absolute inset-0">

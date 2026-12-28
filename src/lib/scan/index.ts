@@ -8,4 +8,5 @@ export * from "./plot";
 export * from "./reading";
 export * from "./readings";
 export * from "./steps";
+export * from "./tags";
 export * from "./timeline";

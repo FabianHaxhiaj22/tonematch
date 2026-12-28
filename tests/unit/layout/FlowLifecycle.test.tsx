@@ -72,6 +72,43 @@ describe("FlowLifecycle: the photo is cleared when the user leaves /analyze", ()
     },
   );
 
+  const analysed = () =>
+    act(() =>
+      useAnalysisStore.setState({
+        phase: {
+          status: "review",
+          warnings: [],
+          summary: SUMMARY,
+          size: { width: 1, height: 1 },
+        },
+      }),
+    );
+  const visit = (...paths: string[]) => {
+    nav.pathname = paths[0]!;
+    const { rerender } = render(<FlowLifecycle />);
+    return (then: () => void) => {
+      then();
+      for (const path of paths.slice(1)) {
+        nav.pathname = path;
+        rerender(<FlowLifecycle />);
+      }
+      return useAnalysisStore.getState().phase.status;
+    };
+  };
+
+  it("forgets what was read from the photo on the main screen (D-063)", () => {
+    expect(visit("/analyze", "/")(analysed)).toBe("idle");
+  });
+
+  it("keeps the numbers from the questions to the main screen and back", () => {
+    expect(visit("/quiz", "/", "/quiz")(analysed)).toBe("review");
+    expect(visit("/quiz", "/analyze")(analysed)).toBe("review");
+  });
+
+  it("starts with a new photo when the scan is started from the main screen", () => {
+    expect(visit("/results", "/", "/analyze")(analysed)).toBe("idle");
+  });
+
   it("doesn't clear a photo chosen on the landing page before navigating into the flow", () => {
     nav.pathname = "/";
     const { rerender } = render(<FlowLifecycle />);

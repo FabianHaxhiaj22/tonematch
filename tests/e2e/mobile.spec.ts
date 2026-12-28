@@ -9,6 +9,9 @@ import * as photos from "./support/photos";
 const PHONE = { width: 390, height: 664 };
 const SMALL_PHONE = { width: 375, height: 553 };
 const SMALLEST = { width: 320, height: 568 };
+/** A Galaxy S23 with Chrome's bars showing. */
+const S23 = { width: 360, height: 586 };
+const LARGE_PHONE = { width: 412, height: 770 };
 
 const { userAgent, deviceScaleFactor, isMobile, hasTouch } = devices["Pixel 7"];
 test.use({ userAgent, deviceScaleFactor, isMobile, hasTouch, viewport: PHONE });
@@ -81,6 +84,72 @@ for (const size of [PHONE, SMALL_PHONE]) {
     await expect(page.getByRole("link", { name: "Start your scan" }).first()).toBeInViewport({
       ratio: 1,
     });
+  });
+}
+
+/** Does every one of these stay inside the screen's sides, and apart from the others? */
+async function expectApart(page: Page, labels: Locator) {
+  const boxes = await labels.evaluateAll((els) =>
+    els.map((el) => {
+      const { left, right, top, bottom } = el.getBoundingClientRect();
+      return { left, right, top, bottom, name: el.textContent };
+    }),
+  );
+  expect(boxes).toHaveLength(3);
+  const width = page.viewportSize()!.width;
+  for (const [i, a] of boxes.entries()) {
+    expect(a.left, `${a.name} is cut off on the left`).toBeGreaterThanOrEqual(0);
+    expect(a.right, `${a.name} is cut off on the right`).toBeLessThanOrEqual(width);
+    for (const b of boxes.slice(i + 1)) {
+      const apart =
+        a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
+      expect(apart, `${a.name} and ${b.name} overlap`).toBe(true);
+    }
+  }
+}
+
+for (const size of [SMALLEST, SMALL_PHONE, S23, PHONE, LARGE_PHONE]) {
+  for (const lang of ["en", "sq"] as const) {
+    test(`the landing face fills its room at ${size.width} × ${size.height}, ${lang}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size);
+      await page.goto("/");
+      if (lang === "sq") {
+        await page.getByRole("button", { name: /Shqip/ }).tap();
+        await expect(page.locator("html")).toHaveAttribute("lang", "sq");
+      }
+      const hero = page.locator("section[aria-labelledby=hero-title]");
+      const box = async (el: Locator) => (await el.boundingBox())!;
+      const face = await box(hero.locator("svg g").first());
+      const title = await box(hero.getByRole("heading"));
+      const button = hero.getByRole("link");
+      await expect(button).toBeInViewport({ ratio: 1 });
+      // About a third of the screen, with little empty space around it and nothing covered.
+      expect(face.height / size.height).toBeGreaterThan(0.3);
+      const above = face.y - (title.y + title.height);
+      const below = (await box(button)).y - (face.y + face.height);
+      for (const gap of [above, below]) {
+        expect(gap).toBeGreaterThanOrEqual(8);
+        expect(gap).toBeLessThanOrEqual(40);
+      }
+      await expectApart(page, hero.locator(".tm-pop > span:last-child"));
+    });
+  }
+}
+
+for (const size of [SMALLEST, S23, LARGE_PHONE]) {
+  test(`the names on the scan stay apart and whole at ${size.width} × ${size.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    await page.goto("/analyze");
+    await page.getByRole("button", { name: /Shqip/ }).tap(); // the longer names
+    await expect(page.locator("html")).toHaveAttribute("lang", "sq");
+    await page.locator("input[type=file]").first().setInputFiles(photos.tall());
+    const names = page.getByTestId("region-tags").locator("span");
+    await expect(names.last()).toHaveCSS("opacity", "1", { timeout: 30_000 });
+    await expectApart(page, names);
   });
 }
 
