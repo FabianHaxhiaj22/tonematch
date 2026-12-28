@@ -203,6 +203,12 @@ test.describe("phone menu", () => {
   test("the open menu has no axe violations", async ({ page }) => {
     await page.goto("/about");
     await page.getByRole("button", { name: "Menu" }).click();
+    // Check the open menu, not a frame of its links fading in.
+    for (const row of await page
+      .getByRole("navigation", { name: "Main" })
+      .getByRole("listitem")
+      .all())
+      await expect(row).toHaveCSS("opacity", "1");
     await axe(page);
   });
 

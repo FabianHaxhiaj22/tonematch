@@ -51,6 +51,23 @@ async function swipe(
 
 const scrollY = (page: Page) => page.evaluate(() => window.scrollY);
 
+/** Wait until the page has stopped moving: a touch during a fling only stops the fling. */
+const scrollEnd = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>((done) => {
+        let last = window.scrollY;
+        let still = 0;
+        const frame = () => {
+          still = window.scrollY === last ? still + 1 : 0;
+          last = window.scrollY;
+          if (still >= 10) done();
+          else requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
+      }),
+  );
+
 /** Put an element's middle at the middle of the screen. */
 const centre = (el: Locator) =>
   el.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
@@ -88,7 +105,9 @@ for (const [name, path] of [
     await expect.poll(() => scrollY(page)).toBeGreaterThan(before + 50);
     await expect(slider).toHaveValue(value);
 
+    await scrollEnd(page);
     await centre(slider);
+    await scrollEnd(page);
     await swipe(page, start, { x: -box.width * 0.6 });
     await expect(slider).not.toHaveValue(value);
   });
@@ -129,10 +148,18 @@ test("a taller screen (address bar gone) shows no strip under the colour section
   await section.evaluate((el) =>
     scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + 600, behavior: "instant" }),
   );
-  const colour = () => section.evaluate((el) => getComputedStyle(el).backgroundColor);
-  const hex = await page.getByTestId("shift-hex").textContent();
-  const n = parseInt(hex!.slice(1), 16);
-  expect(await colour()).toBe(`rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})`);
+  await scrollEnd(page);
+  // Both read in one go, because the colour follows the scroll position.
+  await expect
+    .poll(() =>
+      section.evaluate((el) => {
+        const hex = el.querySelector("[data-testid=shift-hex]")!.textContent!;
+        const n = parseInt(hex.slice(1), 16);
+        const shown = `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})`;
+        return getComputedStyle(el).backgroundColor === shown;
+      }),
+    )
+    .toBe(true);
 });
 
 for (const size of [SMALL_PHONE, SMALLEST]) {
