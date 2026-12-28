@@ -421,7 +421,7 @@ Nobody credits themselves, with one deliberate exception: release-please opens i
 Separately, `.github/workflows/pr-title.yml` runs on every PR (opened, edited, synchronised) and fails if the PR title is not a valid Conventional Commit.
 
 ### 9.6 Dependabot
-Weekly npm + GitHub Actions updates, grouped (minor/patch together), separate PRs for majors.
+Weekly npm + GitHub Actions updates, grouped (minor/patch together), separate PRs for majors and for `@mediapipe/tasks-vision` (it needs new model checksums).
 
 ---
 

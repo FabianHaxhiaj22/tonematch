@@ -15,6 +15,9 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+        # MediaPipe gets its own PR: every bump needs new checksums in scripts/models.lock.json and
+        # a landmark comparison, so in the group it would fail CI and block the other updates.
+        exclude-patterns: ["@mediapipe/tasks-vision"]
     # Majors held back on purpose (docs/DECISIONS.md D-012). Remove a rule when its reason is gone.
     ignore:
       # Stay on TypeScript 5.x until typescript-eslint supports newer majors.
@@ -26,6 +29,10 @@ updates:
       # Node types must match the Node 24 runtime (.nvmrc). Bump together with Node.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # Vitest 5.1.2 can't read jsdom 31.3.0's blobs (docs/VERSIONS.md). Other versions are still
+      # proposed; remove this once Vitest is fixed.
+      - dependency-name: jsdom
+        versions: ["31.3.0"]
 
   - package-ecosystem: github-actions
     directory: /
