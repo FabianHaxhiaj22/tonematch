@@ -104,7 +104,7 @@ Before the new repo was published, a read-only audit of all history, branches, t
 ## Dependabot version updates (`.github/dependabot.yml`)
 
 - **npm:** weekly (Monday); minor and patch updates grouped into one PR, majors as separate PRs; `@mediapipe/tasks-vision` always in its own PR (`exclude-patterns`, 2026-12-28), because each bump needs new checksums (`pnpm models:fetch --update`) and a landmark comparison, so that PR's CI fails until they are done; commit prefix `chore(deps)`.
-- **Ignored majors** (DECISIONS.md D-012): `typescript` (stay on 5.x until typescript-eslint supports newer), `eslint` (stay on 9 until jsx-a11y supports 10), `@types/node` (must match Node 24). Remove a rule when its reason is gone.
+- **Ignored majors** (DECISIONS.md D-012): `typescript` (stay on 5.x until typescript-eslint supports newer), `eslint` (stay on 9 until jsx-a11y supports 10), `@types/node` (must match Node 24). **Ignored version:** `jsdom` 31.3.0 only (breaks Vitest 5.1.2; 2026-12-28). Remove a rule when its reason is gone.
 
 ## Dismissed security alerts
 

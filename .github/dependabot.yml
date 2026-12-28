@@ -29,6 +29,10 @@ updates:
       # Node types must match the Node 24 runtime (.nvmrc). Bump together with Node.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # Vitest 5.1.2 can't read jsdom 31.3.0's blobs (docs/VERSIONS.md). Other versions are still
+      # proposed; remove this once Vitest is fixed.
+      - dependency-name: jsdom
+        versions: ["31.3.0"]
 
   - package-ecosystem: github-actions
     directory: /
