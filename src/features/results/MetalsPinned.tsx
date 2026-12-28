@@ -71,7 +71,7 @@ export function MetalsPinned({ view }: { view: ResultsView }) {
   return (
     <section
       aria-labelledby="results-metals"
-      className="mx-auto grid w-full max-w-[90rem] items-start gap-x-16 px-4 py-16 md:px-12 lg:grid-cols-2 lg:py-28"
+      className="mx-auto grid w-full max-w-[90rem] grid-cols-[minmax(0,1fr)] items-start gap-x-16 px-4 py-16 md:px-12 lg:grid-cols-2 lg:py-28"
     >
       <div
         aria-hidden="true"
@@ -111,13 +111,13 @@ export function MetalsPinned({ view }: { view: ResultsView }) {
                     data-metal={m.id}
                     data-tier={tier}
                     data-active={i === active || undefined}
-                    className="grid grid-cols-[2.5rem_1fr] gap-x-4 border-l-2 border-l-transparent border-t border-t-line py-7 pl-4 transition-[border-color] duration-500 lg:py-12 lg:data-[active]:border-l-ink"
+                    className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 border-l-2 border-l-transparent border-t border-t-line py-7 pl-4 transition-[border-color] duration-500 lg:py-12 lg:data-[active]:border-l-ink"
                   >
                     <span aria-hidden="true" className="eyebrow pt-2 text-muted">
                       {String(i + 1).padStart(2, "0")}
                     </span>
-                    <div className="grid grid-cols-[1fr_auto] items-start gap-x-4 lg:block">
-                      <p className="font-display text-[clamp(1.75rem,2.6vw,2.5rem)] leading-tight">
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 lg:block">
+                      <p className="font-display text-[clamp(1.75rem,2.6vw,2.5rem)] leading-tight wrap-break-word hyphens-auto">
                         {t(key(m.nameKey))}
                       </p>
                       <p className="col-span-2 mt-2 max-w-[30em] text-muted">

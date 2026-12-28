@@ -33,6 +33,8 @@ const STAGE_FOR_STEP = Object.fromEntries(
 
 /** The white-paper step's hold on the photo: it becomes the thing to tap. */
 export type PhotoTarget = {
+  /** What to do, or how the last tap went, shown above the photo. */
+  note: MessageKey;
   marker: { x: number; y: number } | null;
   describedBy: string;
   onClick: React.MouseEventHandler<HTMLButtonElement>;
@@ -131,8 +133,13 @@ export function ScanPanel({
   const stage = (
     <div className="flex flex-1 flex-col items-center justify-center gap-5 px-4 py-6 md:px-10 lg:min-h-0">
       {target && (
-        <p aria-hidden="true" className="eyebrow tm-rise bg-ink px-5 py-3 text-on-ink">
-          {t("analyze.calibrate.banner")}
+        <p
+          key={target.note}
+          aria-hidden="true"
+          data-testid="calibration-note"
+          className="eyebrow tm-rise max-w-md bg-ink px-5 py-3 text-center text-on-ink"
+        >
+          {t(target.note)}
         </p>
       )}
       <div

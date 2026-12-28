@@ -18,6 +18,8 @@ const HEADLINE_SLIDE = 0.45;
 /** The mesh drifts down and fades while the hero scrolls away. */
 const MESH_DRIFT = 0.35;
 const MESH_FADE_BY = 0.9;
+/** From here up the headline and the mesh move with the scroll (Tailwind's `lg`). */
+const WIDE_QUERY = "(min-width: 1024px)";
 /** Pointer tilt of the mesh at the screen's edge, degrees. */
 const TILT_Y_DEG = 16;
 const TILT_X_DEG = 12;
@@ -30,7 +32,7 @@ const SAMPLE_AT_MS = { forehead: 1300, leftCheek: 2000, rightCheek: 2300 } as co
  * Landing section 1: full-bleed skin colour, the face mesh, a scan line, three skin samples, a
  * readout and the call to action. The mesh tilts with the pointer; the headline halves slide
  * apart as the page scrolls. The readout is the app's own rules applied to the illustration's
- * colour, labelled as an example. Text is ink on the skin colour (contrast), not white.
+ * colour, labelled as an example. On phones the mesh leaves room for the button on the first screen. Text is ink on the skin colour (contrast), not white.
  */
 export function LandingHero({ rankings }: { rankings: Rankings }) {
   const t = useT();
@@ -54,9 +56,13 @@ export function LandingHero({ rankings }: { rankings: Rankings }) {
   useEffect(() => {
     const el = hero.current;
     if (!el || reduced || !active) return;
+    // Phones have no use for them (the hero is a plain column there), and restyling the mesh on
+    // every scrolled frame is what they can least afford.
+    const wide = window.matchMedia?.(WIDE_QUERY);
     let frame = 0;
     const apply = () => {
       frame = 0;
+      if (wide && !wide.matches) return;
       const y = window.scrollY;
       const k = Math.min(y / window.innerHeight, 1);
       el.style.setProperty("--ax", `${-y * HEADLINE_SLIDE}px`);
@@ -140,7 +146,7 @@ export function LandingHero({ rankings }: { rankings: Rankings }) {
 
       <div
         ref={mesh}
-        className="relative mx-auto my-6 flex h-[54svh] min-h-72 w-full items-center justify-center [perspective:1100px] lg:absolute lg:inset-x-0 lg:top-10 lg:bottom-20 lg:my-0 lg:h-auto lg:translate-y-[var(--my,0px)] lg:opacity-[var(--mo,1)]"
+        className="relative mx-auto my-6 flex h-[clamp(12rem,100svh-25rem,54svh)] w-full items-center justify-center [perspective:1100px] lg:absolute lg:inset-x-0 lg:top-10 lg:bottom-20 lg:my-0 lg:h-auto lg:translate-y-[var(--my,0px)] lg:opacity-[var(--mo,1)]"
       >
         <div className="relative aspect-[3/4] h-full max-h-[48.75rem] [transform:rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))] [transition:transform_700ms_var(--tm-ease-out)] lg:h-[min(86vh,48.75rem)]">
           <FaceMesh className="absolute inset-0 size-full overflow-visible" />
@@ -155,7 +161,7 @@ export function LandingHero({ rankings }: { rankings: Rankings }) {
         </div>
       </div>
 
-      <div className="relative z-10 grid gap-1 lg:absolute lg:top-[calc(72px+clamp(2rem,7vh,5.5rem))] lg:right-[clamp(1.25rem,4.5vw,4rem)] lg:justify-items-end lg:text-right">
+      <div className="relative z-10 order-1 mt-8 grid gap-1 lg:mt-0 lg:absolute lg:top-[calc(72px+clamp(2rem,7vh,5.5rem))] lg:right-[clamp(1.25rem,4.5vw,4rem)] lg:justify-items-end lg:text-right">
         <p className="eyebrow">{t("home.hero.example")}</p>
         <dl className="mt-2 grid grid-cols-3 gap-3 lg:grid-cols-1 lg:gap-3.5">
           {stats.map(([label, value], i) => (
@@ -173,8 +179,8 @@ export function LandingHero({ rankings }: { rankings: Rankings }) {
         </dl>
       </div>
 
-      <div className="relative z-10 mt-auto flex flex-col items-start gap-5 pt-8 lg:absolute lg:bottom-[clamp(1.75rem,5vh,3.5rem)] lg:left-[clamp(1.25rem,4.5vw,4rem)] lg:max-w-[min(40rem,55vw)] lg:flex-row lg:items-center lg:gap-7 lg:pt-0">
-        <div>
+      <div className="relative z-10 flex flex-col items-start gap-5 lg:absolute lg:bottom-[clamp(1.75rem,5vh,3.5rem)] lg:left-[clamp(1.25rem,4.5vw,4rem)] lg:max-w-[min(40rem,55vw)] lg:flex-row lg:items-center lg:gap-7 lg:pt-0">
+        <div className="order-1 lg:order-none">
           <p className="max-w-[26em] text-[0.9375rem]">{t("landing.hero.lede")}</p>
           <p className="mt-2 flex items-center gap-2 text-sm font-medium">
             <LockIcon className="shrink-0" />

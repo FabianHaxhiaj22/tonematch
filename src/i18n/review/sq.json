@@ -661,7 +661,7 @@
     "analyze.stage.caption": "reviewed",
     "photo.dropHere": "reviewed",
     "guide.grid.title": "reviewed",
-    "guide.grid.hint": "reviewed",
+    "guide.grid.hint": "needs-native-review",
     "guide.ring.title": "reviewed",
     "guide.bars.title": "reviewed",
     "guide.bars.label": "reviewed",

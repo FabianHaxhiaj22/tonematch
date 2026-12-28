@@ -10,19 +10,20 @@ import { shiftAt } from "@/lib/landing/shift";
 /**
  * Landing section 2: the sticky screen moves through the six depth tones as you scroll, with the
  * colour's hex code in giant type. Pinned by CSS `sticky`; readable as normal flow without it.
+ * The colour fills the whole track, not only the sticky screen: when a phone's address bar slides
+ * away the screen is taller than `svh`, and the strip below would show the page behind.
  * The colours are illustrations of the depth scale, not a measurement.
  */
 export function ColourShift() {
   const t = useT();
   const track = useRef<HTMLElement>(null);
-  const screen = useRef<HTMLDivElement>(null);
   const hex = useRef<HTMLParagraphElement>(null);
   const mark = useRef<HTMLElement>(null);
   const [step, setStep] = useState(0);
 
   useScrollProgress(track, (p) => {
     const s = shiftAt(p);
-    const el = screen.current;
+    const el = track.current;
     if (!el) return;
     el.style.background = s.hex;
     el.style.color = s.text;
@@ -36,13 +37,10 @@ export function ColourShift() {
     <section
       ref={track}
       aria-labelledby="shift-title"
+      style={{ background: DEPTH_TONES[0].hex, color: "#000" }}
       className="relative h-[260svh] lg:h-[320svh]"
     >
-      <div
-        ref={screen}
-        style={{ background: DEPTH_TONES[0].hex, color: "#000" }}
-        className="sticky top-0 grid h-svh place-content-center justify-items-center gap-5 px-4 pt-[72px] text-center short:gap-2"
-      >
+      <div className="sticky top-0 grid h-svh place-content-center justify-items-center gap-5 px-4 pt-[72px] text-center short:gap-2">
         <h2 id="shift-title" className="eyebrow">
           {t(`depth.${tone.depth}` as MessageKey)}
         </h2>

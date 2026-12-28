@@ -205,6 +205,7 @@ test("released by 'Choose another photo'", async ({ page }) => {
 test("released on leaving the page", async ({ page }) => {
   await toAnalyze(page);
   await openCamera(page);
+  await showHeader(page);
   await header(page).click();
   await released(page);
   await page.locator('main a[href="/analyze"]').filter({ visible: true }).first().click();
@@ -312,6 +313,7 @@ test("closing the camera while a live check is still running", async ({ page }) 
 test("leaving with the camera open and coming back shows the starting view", async ({ page }) => {
   await toAnalyze(page);
   await openCamera(page);
+  await showHeader(page);
   await header(page).click();
   await expect(page).toHaveURL("/");
   await page.goBack();

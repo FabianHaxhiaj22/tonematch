@@ -29,8 +29,8 @@ function useHiddenOnScroll(): boolean {
 
 /**
  * Fixed site header: skip link, wordmark (home), the page links, language switch. It slides away
- * on scroll down and returns on scroll up; it also stays while anything in it has focus or the
- * phone menu is open. Below 768 px the links move into the menu button (MobileMenu).
+ * on scroll down and returns on scroll up; it also stays while anything in it has keyboard focus
+ * (not after a tap, or it would never leave again on a phone) or the phone menu is open. Below 768 px the links move into the menu button (MobileMenu).
  */
 export function SiteHeader() {
   const t = useT();
@@ -39,7 +39,7 @@ export function SiteHeader() {
   return (
     <header
       data-hidden={hidden}
-      className="fixed inset-x-0 top-0 z-40 border-b border-line bg-bg/92 backdrop-blur-[10px] focus-within:!translate-y-0 has-[[aria-expanded=true]]:!translate-y-0 data-[hidden=true]:-translate-y-full motion-safe:transition-[translate] motion-safe:duration-[600ms] motion-safe:ease-out"
+      className="fixed inset-x-0 top-0 z-40 border-b border-line bg-bg/92 backdrop-blur-[10px] has-[:focus-visible]:!translate-y-0 has-[[aria-expanded=true]]:!translate-y-0 data-[hidden=true]:-translate-y-full motion-safe:transition-[translate] motion-safe:duration-[600ms] motion-safe:ease-out"
     >
       <a
         href="#main"

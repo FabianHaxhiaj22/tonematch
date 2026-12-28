@@ -144,7 +144,7 @@ export function TryOnBoard({ view }: { view: ResultsView }) {
             type="button"
             onClick={() => setBoard([])}
             disabled={board.length === 0}
-            className="text-sm text-ink underline decoration-line underline-offset-4 hover:decoration-accent disabled:cursor-not-allowed disabled:opacity-40"
+            className="min-h-11 text-sm text-ink underline decoration-line underline-offset-4 hover:decoration-accent disabled:cursor-not-allowed disabled:opacity-40"
           >
             {t("results.tryon.clear")}
           </button>

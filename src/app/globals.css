@@ -3,6 +3,8 @@
 /* A phone held sideways: too short for the full-screen pinned sections' normal layout. The width
    limit keeps a short desktop window as it is. */
 @custom-variant short (@media (max-height: 500px) and (max-width: 1023px));
+/* A small phone held upright (iPhone SE and the like, browser bars showing). */
+@custom-variant low (@media (max-height: 640px) and (max-width: 639px) and (orientation: portrait));
 /* Static design prototypes are not app code: keep their class names out of the CSS build. */
 @source not "../../docs/design";
 @source not "../../docs/redesign";
@@ -201,6 +203,8 @@
   width: 100%;
   height: 28px;
   background: transparent;
+  /* A swipe up or down that starts on the slider scrolls the page. */
+  touch-action: pan-y;
   cursor: pointer;
 
   &::-webkit-slider-runnable-track {

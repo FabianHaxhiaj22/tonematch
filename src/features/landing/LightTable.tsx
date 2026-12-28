@@ -12,6 +12,7 @@ import {
 import { MetalSphere } from "@/components/brand/MetalSphere";
 import { DURATION_S, EASE_OUT } from "@/components/motion/config";
 import { useHoverCapable } from "@/components/motion/useHoverCapable";
+import { useSwipeSafeRange } from "@/components/ui/useSwipeSafeRange";
 import type { MessageKey } from "@/i18n/messages";
 import { depthPhrase, toneSentence, undertonePhrase } from "@/i18n/toneSentence";
 import { useT } from "@/i18n/useT";
@@ -55,6 +56,8 @@ export function LightTable({
   const id = useId().replace(/[^\w-]/g, "");
   const [depthValue, setDepthValue] = useState<number>(DEPTH_SLIDER.initial);
   const [undertoneValue, setUndertoneValue] = useState<number>(UNDERTONE_SLIDER.initial);
+  const depthSwipe = useSwipeSafeRange(setDepthValue);
+  const undertoneSwipe = useSwipeSafeRange(setUndertoneValue);
   const [light, setLight] = useState<{ x: number; y: number }>(LIGHT_REST);
   const listRef = useRef<HTMLOListElement>(null);
   const tops = useRef(new Map<string, number>());
@@ -186,6 +189,7 @@ export function LightTable({
               value={depthValue}
               aria-valuetext={depthPhrase(t, reading.depth)}
               onChange={(e) => setDepthValue(Number(e.target.value))}
+              {...depthSwipe}
               className="tm-range"
               style={{ "--track": depthTrack } as CSSProperties}
             />
@@ -209,6 +213,7 @@ export function LightTable({
               value={undertoneValue}
               aria-valuetext={undertonePhrase(t, reading.undertone)}
               onChange={(e) => setUndertoneValue(Number(e.target.value))}
+              {...undertoneSwipe}
               className="tm-range"
               style={{ "--track": toneTrack } as CSSProperties}
             />

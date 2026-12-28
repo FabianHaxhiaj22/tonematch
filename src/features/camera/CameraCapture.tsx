@@ -51,6 +51,7 @@ export function CameraCapture() {
   const streamRef = useRef<MediaStream | null>(null);
   /** Bumped on every start/stop, so a late getUserMedia result for an old request is dropped. */
   const requestRef = useRef(0);
+  const viewRef = useRef<HTMLDivElement>(null);
   const live = state.name === "live";
 
   function stopTracks() {
@@ -196,6 +197,11 @@ export function CameraCapture() {
 
   const showVideo = state.name === "starting" || state.name === "live";
 
+  // The view opens below the button: bring all of it, the capture button included, on screen.
+  useEffect(() => {
+    if (showVideo) viewRef.current?.scrollIntoView?.({ block: "nearest", behavior: "instant" });
+  }, [showVideo]);
+
   return (
     <section aria-labelledby="camera-title" className="border-t border-ink pt-5 pb-2">
       <h2 id="camera-title" className="font-display text-2xl">
@@ -229,8 +235,8 @@ export function CameraCapture() {
       )}
 
       {/* Always rendered while starting, so the stream has an element to play in. */}
-      <div hidden={!showVideo} className="mt-5">
-        <div className="relative mx-auto aspect-[3/4] max-h-[70vh] w-full max-w-md overflow-hidden rounded-card bg-ink">
+      <div ref={viewRef} hidden={!showVideo} data-testid="camera-view" className="mt-5 scroll-mb-2">
+        <div className="relative mx-auto aspect-[3/4] w-full max-w-[min(28rem,(100svh-14rem)*0.75)] overflow-hidden rounded-card bg-ink">
           <video
             ref={videoRef}
             playsInline
@@ -246,11 +252,24 @@ export function CameraCapture() {
             data-testid="face-oval"
             className="pointer-events-none absolute top-1/2 left-1/2 aspect-[3/4] w-[62%] -translate-x-1/2 -translate-y-1/2 rounded-[50%] border-2 border-accent shadow-[0_0_0_9999px_rgb(0_0_0/0.45)]"
           />
+          {/* In the strip under the oval (19% of the frame), close to the face on any phone. White on
+              the dimmed video, hence the night colours. */}
+          <div className="tm-night absolute inset-x-0 bottom-0 grid h-[19%] place-items-center !bg-none">
+            <button
+              type="button"
+              onClick={() => void capture()}
+              disabled={!live}
+              className={`${BUTTON_PRIMARY} gap-2.5 whitespace-nowrap`}
+            >
+              <CameraIcon />
+              {t("camera.capture")}
+            </button>
+          </div>
         </div>
         <p
           aria-live="polite"
           data-testid="camera-hint"
-          className="mx-auto mt-4 min-h-12 max-w-md text-center text-lg"
+          className="mx-auto mt-3 min-h-12 max-w-md text-center text-lg leading-snug"
         >
           {state.name === "starting"
             ? t("camera.starting")
@@ -258,16 +277,7 @@ export function CameraCapture() {
               ? t(`camera.hints.${hint.shown}`)
               : t("camera.hintsLoading")}
         </p>
-        <div className="mx-auto mt-4 flex max-w-md flex-wrap items-center justify-center gap-x-6 gap-y-3">
-          <button
-            type="button"
-            onClick={() => void capture()}
-            disabled={!live}
-            className={`${BUTTON_PRIMARY} gap-2.5 disabled:opacity-50`}
-          >
-            <CameraIcon />
-            {t("camera.capture")}
-          </button>
+        <div className="mx-auto mt-2 flex max-w-md flex-wrap items-center justify-center gap-x-6 gap-y-2">
           {state.name === "live" && state.nextId && (
             <button
               type="button"
