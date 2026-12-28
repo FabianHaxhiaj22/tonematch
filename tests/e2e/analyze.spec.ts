@@ -377,3 +377,32 @@ test("a scan still running after 60 seconds offers Try again, which restarts it"
   await page.clock.resume();
   await reachCalibration(page);
 });
+
+for (const [device, size] of [
+  ["a phone", { width: 360, height: 586 }],
+  ["a computer", { width: 1366, height: 768 }],
+] as const) {
+  for (const way of ["the Back button", "the logo"] as const) {
+    test(`back to the main screen by ${way} on ${device}: the photo and its report are gone`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size);
+      await page.goto("/");
+      const start = page.getByRole("link", { name: "Start your scan" }).first();
+      await start.click();
+      await expect(heading(page)).toHaveText("Choose a photo");
+      await page.locator("input[type=file]").first().setInputFiles(photos.portrait());
+      await page.getByRole("button", { name: "Skip animation" }).click();
+      await expect(heading(page)).toHaveText("Check your photo", { timeout: 30_000 });
+
+      if (way === "the logo") await page.getByRole("banner").locator('a[href="/"]').click();
+      else await page.goBack();
+      await expect(page).toHaveURL("/");
+      await expect(page.locator('img[src^="blob:"]')).toHaveCount(0);
+
+      await start.click();
+      await expect(heading(page)).toHaveText("Choose a photo");
+      await expect(page.locator('img[src^="blob:"]')).toHaveCount(0);
+    });
+  }
+}

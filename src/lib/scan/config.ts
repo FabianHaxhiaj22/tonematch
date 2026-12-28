@@ -52,3 +52,8 @@ export const CANVAS_MAX_DPR = 2;
 
 /** Decimal places shown in the log for L*, a*, b*. */
 export const LOG_LAB_DECIMALS = 1;
+
+/** Room between a region's name and the face, or another name, in px. */
+export const TAG_GAP_PX = 6;
+/** Least room between a region's name and the edge of the screen, in px. */
+export const TAG_SCREEN_MARGIN_PX = 8;

@@ -56,6 +56,19 @@ export function closeUp(): TestPhoto {
   return photo("close-up.jpg", encode({ width: w, height: h, data }));
 }
 
+/** A tall 9 : 16 crop, as a phone's own camera takes: narrow on the screen, with a small face. */
+export function tall(): TestPhoto {
+  const src = decodeFixture();
+  const w = Math.round((src.height * 9) / 16);
+  const x0 = Math.round((src.width - w) / 2);
+  const data = new Uint8Array(w * src.height * 4);
+  for (let y = 0; y < src.height; y++) {
+    const from = (y * src.width + x0) * 4;
+    data.set(src.data.subarray(from, from + w * 4), y * w * 4);
+  }
+  return photo("tall.jpg", encode({ width: w, height: src.height, data }));
+}
+
 /** Every channel scaled down (an underexposed shot): TOO_DARK. */
 export function darkened(factor = 0.3): TestPhoto {
   const src = decodeFixture();

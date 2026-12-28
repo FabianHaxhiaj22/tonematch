@@ -1,6 +1,13 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { LockIcon } from "@/components/icons";
 import { BUTTON_OUTLINE, BUTTON_PRIMARY, BUTTON_TEXT } from "@/components/ui/buttons";
 import type { MessageKey } from "@/i18n/messages";
@@ -11,10 +18,13 @@ import { MODEL_DOWNLOAD_MB } from "@/lib/models";
 import {
   ANALYSIS_STAGES,
   logLines,
+  placeTags,
   STEP_FOR_STAGE,
   type AnalysisStage,
+  type Box,
   type ScanGeometry,
   type ScanStep,
+  type Size,
 } from "@/lib/scan";
 import type { FlowPhoto } from "@/store/flow";
 import { useScanStore } from "@/store/scan";
@@ -180,12 +190,6 @@ export function ScanPanel({
             {playing && !timeline.complete && !geometry && (
               <span aria-hidden="true" className="tm-sweep" />
             )}
-            {geometry && reached.has("sample") && (
-              <RegionTags
-                geometry={geometry}
-                covered={REGION_TAGS.filter((n) => readings?.regions[n].covered)}
-              />
-            )}
             {loading && (
               <div
                 aria-hidden="true"
@@ -199,6 +203,12 @@ export function ScanPanel({
               </div>
             )}
           </div>
+        )}
+        {!target && geometry && reached.has("sample") && (
+          <RegionTags
+            geometry={geometry}
+            covered={REGION_TAGS.filter((n) => readings?.regions[n].covered)}
+          />
         )}
       </div>
       {playing && (
@@ -369,45 +379,124 @@ function Progress({
 
 const REGION_TAGS: readonly RegionName[] = ["forehead", "rightCheek", "leftCheek"];
 
-/**
- * How far each tag sits from its region's middle: the cheek tags lean outwards (the person's right
- * cheek is on the left of the photo), so long names don't run into each other on a phone.
- */
-const TAG_SHIFT: Record<RegionName, string> = {
-  forehead: "-translate-x-1/2",
-  rightCheek: "-translate-x-3/4",
-  leftCheek: "-translate-x-1/4",
-};
+/** The middle of a flat [x, y, x, y, …] outline, 0–1 in the photo. */
+function middleOf(poly: ArrayLike<number>) {
+  const n = poly.length / 2;
+  let x = 0;
+  let y = 0;
+  for (let p = 0; p < poly.length; p += 2) {
+    x += poly[p]! / n;
+    y += poly[p + 1]! / n;
+  }
+  return { x, y };
+}
 
-/** Each sampled region's name, set on the photo at the region's middle. */
+/**
+ * Each sampled region's name, beside the face with a line to the region (the person's right cheek
+ * is on the left of the photo). The names may stand outside the photo, which is narrow on a phone,
+ * so this sits next to the photo's clipped box, not in it.
+ */
 function RegionTags({ geometry, covered }: { geometry: ScanGeometry; covered: RegionName[] }) {
   const t = useT();
+  const layer = useRef<HTMLDivElement>(null);
+  const tags = useRef<Partial<Record<RegionName, HTMLSpanElement | null>>>({});
+  const names = REGION_TAGS.map((name) => t(key(`analyze.scan.regions.${name}`)));
+  const [placed, setPlaced] = useState<{
+    boxes: Partial<Record<RegionName, Box>>;
+    photo: Size;
+  } | null>(null);
+  const middles = useMemo(
+    () => ({
+      forehead: middleOf(geometry.regions.forehead),
+      rightCheek: middleOf(geometry.regions.rightCheek),
+      leftCheek: middleOf(geometry.regions.leftCheek),
+    }),
+    [geometry],
+  );
+  const label = names.join("|");
+
+  useLayoutEffect(() => {
+    const el = layer.current;
+    const stage = el?.parentElement?.parentElement;
+    if (!el || !stage) return;
+    let left = 1;
+    let right = 0;
+    for (let i = 0; i < geometry.points.length; i += 2) {
+      left = Math.min(left, geometry.points[i]!);
+      right = Math.max(right, geometry.points[i]!);
+    }
+    const place = () => {
+      const photo = { width: el.offsetWidth, height: el.offsetHeight };
+      const input = (name: RegionName) => ({
+        ...middles[name],
+        size: {
+          width: tags.current[name]?.offsetWidth ?? 0,
+          height: tags.current[name]?.offsetHeight ?? 0,
+        },
+      });
+      const boxes = placeTags(
+        { above: input("forehead"), left: input("rightCheek"), right: input("leftCheek") },
+        photo,
+        (stage.clientWidth - photo.width) / 2,
+        { left, right },
+      );
+      setPlaced({
+        photo,
+        boxes: { forehead: boxes.above, rightCheek: boxes.left, leftCheek: boxes.right },
+      });
+    };
+    place();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(place);
+    observer.observe(el);
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, [geometry, middles, label]);
+
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-      {REGION_TAGS.map((name, i) => {
-        const poly = geometry.regions[name];
-        if (poly.length < 6) return null;
-        let x = 0;
-        let y = 0;
-        for (let p = 0; p < poly.length; p += 2) {
-          x += poly[p]!;
-          y += poly[p + 1]!;
-        }
-        const n = poly.length / 2;
-        return (
-          <span
-            key={name}
-            className={`tm-rise absolute -translate-y-1/2 ${TAG_SHIFT[name]} bg-white px-2 py-1 text-[0.6875rem] font-medium tracking-[0.1em] whitespace-nowrap text-[#151413] uppercase ${covered.includes(name) ? "opacity-60 line-through" : ""}`}
-            style={{
-              left: `${(x / n) * 100}%`,
-              top: `${(y / n) * 100}%`,
-              animationDelay: `${i * 220}ms`,
-            }}
-          >
-            {t(key(`analyze.scan.regions.${name}`))}
-          </span>
-        );
-      })}
+    <div
+      ref={layer}
+      aria-hidden="true"
+      data-testid="region-tags"
+      className="pointer-events-none absolute inset-0"
+    >
+      {placed && (
+        <svg className="absolute inset-0 size-full overflow-visible" stroke="#fff" fill="#fff">
+          {REGION_TAGS.map((name) => {
+            const box = placed.boxes[name]!;
+            const x = middles[name].x * placed.photo.width;
+            const y = middles[name].y * placed.photo.height;
+            return (
+              <g key={name}>
+                <line
+                  x1={x}
+                  y1={y}
+                  x2={Math.max(box.left, Math.min(x, box.left + box.width))}
+                  y2={Math.max(box.top, Math.min(y, box.top + box.height))}
+                />
+                <circle cx={x} cy={y} r={2.5} />
+              </g>
+            );
+          })}
+        </svg>
+      )}
+      {REGION_TAGS.map((name, i) => (
+        <span
+          key={name}
+          ref={(el) => {
+            tags.current[name] = el;
+          }}
+          className={`tm-rise absolute bg-white px-2 py-1 text-[0.6875rem] font-medium tracking-[0.1em] whitespace-nowrap text-[#151413] uppercase ${covered.includes(name) ? "opacity-60 line-through" : ""}`}
+          style={{
+            left: placed?.boxes[name]?.left ?? 0,
+            top: placed?.boxes[name]?.top ?? 0,
+            visibility: placed ? undefined : "hidden",
+            animationDelay: `${i * 220}ms`,
+          }}
+        >
+          {names[i]}
+        </span>
+      ))}
     </div>
   );
 }
